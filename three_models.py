@@ -4,8 +4,9 @@ Three models x three inequality measures, static purge of F(1,4), nondurables + 
 4 lags, Minnesota prior (lambda = 0.2), 1981Q4-2019Q4. Surprise = shock 1, news = shock 2.
   A. Small-scale VAR (8):  spending, news, GDP, consumption, bond yield, fed funds, S&P 500, inequality
   B. FAVAR (7 + 4):        spending, news, GDP, consumption, surplus, bond yield, inequality, PC1-PC4
-  C. Large-scale VAR (12): spending, news, GDP, consumption, surplus, bond yield, real exchange rate,
-                           corporate profits, fed funds, consumer confidence, S&P 500, inequality
+  C. Large-scale VAR (13): spending, news, GDP, consumption, surplus, bond yield, real exchange rate,
+                           corporate profits, fed funds, consumer confidence, S&P 500, CPI inflation, inequality
+Inequality measures: standard deviation, 90-10 gap, Gini coefficient.
 Figures: one per model and shock (rows = inequality measures). Table: Tables/Table_Three_Models.csv
 """
 import numpy as np, pandas as pd
@@ -15,7 +16,7 @@ rng=np.random.default_rng(20261207)
 for k in range(NPC): d[f"PC{k+1}"]=fac[:,k]
 MODELS={"A_small":("Small-scale VAR",["GDP","C_ndsv","x10YBOND","FED_FUNDS","SP500"],[]),
         "B_FAVAR":("FAVAR",["GDP","C_ndsv","SUR","x10YBOND"],["PC1","PC2","PC3","PC4"]),
-        "C_large":("Large-scale VAR",["GDP","C_ndsv","SUR","x10YBOND","RER","CP_REAL","FED_FUNDS","CSCICP03USM665S","SP500"],[])}
+        "C_large":("Large-scale VAR",["GDP","C_ndsv","SUR","x10YBOND","RER","CP_REAL","FED_FUNDS","CSCICP03USM665S","SP500","CPIAUCSL_CH1"],[])}
 NAME={"FEDGOV":"Government spending","GDP":"Real GDP","C_ndsv":"Consumption (ND + S)","x10YBOND":"Bond yield","FED_FUNDS":"Fed funds rate"}
 def suff_k(cols,skip,p=4):
     y=d[cols].to_numpy(float); T=len(y)

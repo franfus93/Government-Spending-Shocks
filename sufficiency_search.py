@@ -13,7 +13,7 @@ bsrc=open('baseline_purged.py').read()
 exec(bsrc.split("# ---- baseline (two-step purge) for both inequality measures")[0])
 NPC=fac.shape[1]
 d["LWAGE"]=100*np.log(d.LES1252881600Q); d["LINV"]=d.GPDI
-MEAS3={"standard deviation":"C_SD_LNCONS_SA","90-10 gap":"C_9010_LNCONS_SA","50-10 gap":"C5010x"}
+MEAS3={"standard deviation":"C_SD_LNCONS_SA","90-10 gap":"C_9010_LNCONS_SA","Gini":"GINI"}
 def suff(cols,p=4):
     y=d[cols].to_numpy(float); T=len(y)
     X=np.hstack([np.ones((T-p,1))]+[y[p-l:T-l] for l in range(1,p+1)]); u=y[p:]-X@np.linalg.lstsq(X,y[p:],rcond=None)[0]
