@@ -25,6 +25,11 @@ d["C5010x"]=100*d.C_5010_LNCONS_SA
 def ar1(x):
     x=x-x.mean(); return float(x[1:]@x[:-1]/(x[:-1]@x[:-1]))
 
+def _root(XtXi,Xs):
+    """Square root of inv(X'X); falls back to a QR-based root when X'X is too ill-conditioned for Cholesky."""
+    try: return np.linalg.cholesky((XtXi+XtXi.T)/2)
+    except np.linalg.LinAlgError: return np.linalg.inv(np.linalg.qr(Xs,mode='r'))
+
 def minnesota_irf(y,p,lam,draws,eps=1e-4):
     T,n=y.shape
     delta=np.array([1.0 if ar1(y[:,i])>=0.9 else 0.0 for i in range(n)])
@@ -40,12 +45,14 @@ def minnesota_irf(y,p,lam,draws,eps=1e-4):
         Ys,Xs=np.vstack([Y,Yd]),np.vstack([X,Xd]); df=len(Ys)-k+2
     else:
         Ys,Xs=Y,X; df=T-p-n*p-1
-    XtXi=np.linalg.inv(Xs.T@Xs); B=XtXi@Xs.T@Ys; S=(Ys-Xs@B).T@(Ys-Xs@B); Lx=np.linalg.cholesky(XtXi)
+    XtXi=np.linalg.inv(Xs.T@Xs); B=XtXi@Xs.T@Ys; S=(Ys-Xs@B).T@(Ys-Xs@B); Lx=_root(XtXi,Xs)
     out=np.empty((draws,HOR,n,n)); i=tries=0
     while i<draws:
         tries+=1
         if tries>50*draws: return None,delta
-        Sig=invwishart.rvs(df=df,scale=S,random_state=rng); Ls=np.linalg.cholesky(Sig)
+        Sig=invwishart.rvs(df=df,scale=S,random_state=rng)
+        try: Ls=np.linalg.cholesky((Sig+Sig.T)/2)
+        except np.linalg.LinAlgError: continue
         PI=B+Lx@rng.standard_normal((k,n))@Ls.T
         A=np.zeros((n*p,n*p)); A[:n]=PI[:n*p].T; A[n:,:-n]=np.eye(n*(p-1))
         if np.max(np.abs(np.linalg.eigvals(A)))>=1: continue
