@@ -5,13 +5,14 @@
 %    1  Government Spending (G)
 %    2  Fiscal-news measure Ft(1,4)        <-- ordered second
 %    3  Real GDP
-%    4  Federal Surplus / GDP
-%    5  10-year Treasury yield
-%    6  Real Exchange Rate
-%    7  Corporate Profits (real, after-tax)
-%    8  Federal Funds Rate
-%    9  Consumer Confidence
-%   10  Consumption Inequality (cross-sectional std-dev)
+%    4  Real Aggregate Consumption
+%    5  Federal Surplus / GDP
+%    6  10-year Treasury yield
+%    7  Real Exchange Rate
+%    8  Corporate Profits (real, after-tax)
+%    9  Federal Funds Rate
+%   10  Consumer Confidence
+%   11  Consumption Inequality (cross-sectional std-dev)
 %
 %  Estimation: Bayesian VAR(4) with Jeffreys (diffuse) priors
 %              4 lags, intercept, 5 000 posterior draws
@@ -42,6 +43,7 @@ idx_end   = find(data.TIME == end_sample);
 F            = data(idx_start:idx_end,  2);   % Ft(1,4) – SPF news measure 1
 FEDGOV       = data(idx_start:idx_end,  4);   % Real govt spending
 GDP          = data(idx_start:idx_end,  5);   % Real GDP
+CONS         = data(idx_start:idx_end,  6);   % Real aggregate consumption
 SUR          = data(idx_start:idx_end,  7);   % Federal surplus / GDP
 BONDY        = data(idx_start:idx_end,  9);   % 10-yr Treasury yield
 RER          = data(idx_start:idx_end, 10);   % Real exchange rate
@@ -59,12 +61,12 @@ opt.drawfin = 5000;  % posterior draws
 opt.hor     = 17;    % impulse-response horizons
 
 %% ── 3. Assemble VAR data matrix ──────────────────────────────────────────────────
-vardata = [FEDGOV.FEDGOV, F.F, GDP.GDP, SUR.SUR, BONDY.x10YBOND, ...
+vardata = [FEDGOV.FEDGOV, F.F, GDP.GDP, CONS.CONS, SUR.SUR, BONDY.x10YBOND, ...
            RER.RER, CP_REAL.CP_REAL, FED_FUNDS.FED_FUNDS, ...
            CCI.CSCICP03USM665S, C_SD_LNCONS_SA.C_SD_LNCONS_SA];
 
 VARnames = {'Government Spending'; '$F_t(1,4)$'; 'Real GDP'; ...
-            'Federal Surplus'; 'Bond Yield'; 'Real Exchange Rate'; ...
+            'Aggregate Consumption'; 'Federal Surplus'; 'Bond Yield'; 'Real Exchange Rate'; ...
             'Corporate Profits'; 'Fed Funds Rate'; ...
             'Consumer Confidence'; 'Consumption Inequality'};
 
@@ -136,8 +138,8 @@ conf_large  = 90;
 %% ── 7. Plot IRFs ───────────────────────────────────────────────────────────────
 colorBNDS = [0 0 1];
 
-% Select which VAR variables to plot (indices into the VAR ordering 1..10)
-plot_vars   = [1, 2, 10];
+% Select which VAR variables to plot (indices into the VAR ordering 1..11)
+plot_vars   = [1, 2, 4, 11];
 
 % Select which variables to cumulate ([] = none, e.g. [1 3] for G and GDP)
 cumul_vars  = [];
