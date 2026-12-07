@@ -28,5 +28,5 @@ for pname,tag in [("static purge","static"),("dynamic purge","dynamic")]:
     fig,ax=plt.subplots(2,5,figsize=(17,6.4))
     for r_,(s,name) in enumerate([(0,"Surprise shock"),(1,"News shock")]):
         for c,v in enumerate(["FEDGOV","GDP","C_ndsv","FED_FUNDS",MV]): panel(ax[r_,c],irf[:,:,cols.index(v),s],LAB[v])
-        ax[r_,0].set_title(f"{name} ({pname})",loc='left',fontsize=14,fontweight='bold')
-    fig.tight_layout(); fig.savefig(f'Figures/Baseline_purged_9010_{tag}.png',dpi=140); plt.close(fig)
+        ax[r_,0].text(0,1.05,f"{name} ({pname})",transform=ax[r_,0].transAxes,ha='left',va='bottom',fontsize=14,fontweight='bold').set_in_layout(False)
+    fig.tight_layout(h_pad=2.6,rect=(0,0,1,0.97)); fig.savefig(f'Figures/Baseline_purged_9010_{tag}.png',dpi=140); plt.close(fig)

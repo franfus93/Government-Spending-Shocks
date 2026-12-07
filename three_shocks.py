@@ -46,6 +46,6 @@ for key,(title,rest,pcs) in MODELS.items():
                 for r_,(sn,s) in enumerate(sorted(shocks.items(),key=lambda kv:["surprise","macro news","spending news"].index(kv[0]))):
                     for c,v in enumerate(["FEDGOV","FY","GDP","C_ndsv",rate]): panel(ax[r_,c],irf[:,:,cols.index(v),s],NAME[v])
                     panel(ax[r_,5],irf[:,:,cols.index(mv),s],"Inequality (s.d.)")
-                    ax[r_,0].set_title(f"{title}, ordering {o}: {sn} shock",loc='left',fontsize=13,fontweight='bold')
-                fig.tight_layout(); fig.savefig(f'Figures/Three_shocks_{key}_ordering{o}.png',dpi=130); plt.close(fig)
+                    ax[r_,0].text(0,1.05,f"{title}, ordering {o}: {sn} shock",transform=ax[r_,0].transAxes,ha='left',va='bottom',fontsize=13,fontweight='bold').set_in_layout(False)
+                fig.tight_layout(h_pad=2.6,rect=(0,0,1,0.97)); fig.savefig(f'Figures/Three_shocks_{key}_ordering{o}.png',dpi=130); plt.close(fig)
 pd.DataFrame(rows).to_csv('Tables/Table_Three_Shocks.csv',index=False)

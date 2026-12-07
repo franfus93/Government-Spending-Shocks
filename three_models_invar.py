@@ -50,6 +50,6 @@ for key,(title,rest,pcs) in MODELS.items():
             cols,irf,mv=store[mn]; rate="FED_FUNDS" if "FED_FUNDS" in cols else "x10YBOND"
             for c,v in enumerate(["FEDGOV","FY","GDP","C_ndsv",rate]): panel(ax[r_,c],irf[:,:,cols.index(v),s],NAME[v])
             panel(ax[r_,5],irf[:,:,cols.index(mv),s],f"Inequality ({mn})")
-            ax[r_,0].set_title(f"{title}: {lab} shock, inequality = {mn}",loc='left',fontsize=13,fontweight='bold')
-        fig.tight_layout(); fig.savefig(f'Figures/Three_models_inVAR_{key}_{sname}.png',dpi=130); plt.close(fig)
+            ax[r_,0].text(0,1.05,f"{title}: {lab} shock, inequality = {mn}",transform=ax[r_,0].transAxes,ha='left',va='bottom',fontsize=13,fontweight='bold').set_in_layout(False)
+        fig.tight_layout(h_pad=2.6,rect=(0,0,1,0.97)); fig.savefig(f'Figures/Three_models_inVAR_{key}_{sname}.png',dpi=130); plt.close(fig)
 pd.DataFrame(rows).to_csv('Tables/Table_Three_Models_inVAR.csv',index=False)

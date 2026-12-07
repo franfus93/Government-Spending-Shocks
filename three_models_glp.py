@@ -13,6 +13,9 @@ rng=np.random.default_rng(161616)
 rows=[]
 import sys
 VARIANTS=["stationary flagged","all random walk","stationary demeaned"]
+OUT="Tables/Table_Three_Models_GLP.csv"
+import os
+if os.environ.get("GLP_VARIANT"): VARIANTS=[os.environ["GLP_VARIANT"]]; OUT="/tmp/claude-0/s/659026057820/scratchpad/glp_partial.csv"
 for variant,vname,pre in [(v,a_,b_) for v in VARIANTS for a_,b_ in [("GDP forecast",["FY"]),("four forecasts",LV)]]:
     for key,(title,rest,pcs) in MODELS.items():
         store={}
@@ -37,6 +40,6 @@ for variant,vname,pre in [(v,a_,b_) for v in VARIANTS for a_,b_ in [("GDP foreca
                     cols,irf,mv,rate=store[mn]
                     for cc,v in enumerate(["FEDGOV","GDP","C_ndsv",rate]): panel(ax[r_,cc],irf[:,:,cols.index(v),s],NAME[v])
                     panel(ax[r_,4],irf[:,:,cols.index(mv),s],f"Inequality ({mn})")
-                    ax[r_,0].set_title(f"{title}: {sname} shock, GLP prior ({variant}), F(1,4) after {vname}, inequality = {mn}",loc='left',fontsize=12,fontweight='bold')
-                fig.tight_layout(); fig.savefig(f'Figures/GLP_{tagv}_{key}_{sname}.png',dpi=130); plt.close(fig)
-        pd.DataFrame(rows).to_csv('Tables/Table_Three_Models_GLP.csv',index=False)
+                    ax[r_,0].text(0,1.05,f"{title}: {sname} shock, GLP prior ({variant}), F(1,4) after {vname}, inequality = {mn}",transform=ax[r_,0].transAxes,ha='left',va='bottom',fontsize=12,fontweight='bold').set_in_layout(False)
+                fig.tight_layout(h_pad=2.6,rect=(0,0,1,0.97)); fig.savefig(f'Figures/GLP_{tagv}_{key}_{sname}.png',dpi=130); plt.close(fig)
+        pd.DataFrame(rows).to_csv(OUT,index=False)

@@ -60,5 +60,5 @@ for pname in ("static","dynamic"):
         panel(ax[r_,0],irf[:,:,0,1],"News: government spending"); panel(ax[r_,1],irf[:,:,cols.index("GDP"),1],"News: real GDP")
         panel(ax[r_,2],irf[:,:,cols.index("C_ndsv"),1],"News: consumption (ND + S)"); panel(ax[r_,3],irf[:,:,cols.index(mv),1],f"News: inequality ({mn})")
         panel(ax[r_,4],irf[:,:,cols.index("C_ndsv"),0],"Surprise: consumption (ND + S)"); panel(ax[r_,5],irf[:,:,cols.index(mv),0],f"Surprise: inequality ({mn})")
-        ax[r_,0].set_title(f"Inequality = {mn} ({len(cols)-7} factor(s))",loc='left',fontsize=13,fontweight='bold')
-    fig.tight_layout(); fig.savefig(f'Figures/Baseline_sufficient_FAVAR_{pname}.png',dpi=130); plt.close(fig)
+        ax[r_,0].text(0,1.05,f"Inequality = {mn} ({len(cols)-7} factor(s))",transform=ax[r_,0].transAxes,ha='left',va='bottom',fontsize=13,fontweight='bold').set_in_layout(False)
+    fig.tight_layout(h_pad=2.6,rect=(0,0,1,0.97)); fig.savefig(f'Figures/Baseline_sufficient_FAVAR_{pname}.png',dpi=130); plt.close(fig)

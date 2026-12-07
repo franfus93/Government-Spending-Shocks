@@ -37,14 +37,14 @@ cols,irf=res["C_SD_LNCONS_SA"]; cols2,irf2=res["C5010x"]
 fig,ax=plt.subplots(2,6,figsize=(20,6.4))
 for r_,(s,name) in enumerate([(0,"Surprise shock"),(2,"News shock")]):
     for c,v in enumerate(["FEDGOV","GDP","C_ndsv","FED_FUNDS","C_SD_LNCONS_SA"]): panel(ax[r_,c],irf[:,:,cols.index(v),s],LAB[v])
-    panel(ax[r_,5],irf2[:,:,cols2.index("C5010x"),s],LAB["C5010x"]); ax[r_,0].set_title(name,loc='left',fontsize=14,fontweight='bold')
-fig.tight_layout(); fig.savefig('Figures/Baseline_recommended_main.png',dpi=140); plt.close(fig)
+    panel(ax[r_,5],irf2[:,:,cols2.index("C5010x"),s],LAB["C5010x"]); ax[r_,0].text(0,1.05,name,transform=ax[r_,0].transAxes,ha='left',va='bottom',fontsize=14,fontweight='bold').set_in_layout(False)
+fig.tight_layout(h_pad=2.6,rect=(0,0,1,0.97)); fig.savefig('Figures/Baseline_recommended_main.png',dpi=140); plt.close(fig)
 for s,name,tag in [(0,"Surprise shock","surprise"),(2,"News shock","news")]:
     fig,ax=plt.subplots(4,4,figsize=(15,11.4)); ax=ax.ravel()
     for i,v in enumerate(cols): panel(ax[i],irf[:,:,i,s],LAB[v])
     panel(ax[12],irf2[:,:,cols2.index("C5010x"),s],LAB["C5010x"]); panel(ax[13],res["GINI"][1][:,:,-1,s],LAB["GINI"])
     for j in (14,15): ax[j].axis('off')
-    fig.suptitle(name,x=0.01,ha='left',fontsize=14,fontweight='bold'); fig.tight_layout(); fig.savefig(f'Figures/Baseline_recommended_full_{tag}.png',dpi=140); plt.close(fig)
+    fig.suptitle(name,x=0.01,ha='left',fontsize=14,fontweight='bold'); fig.tight_layout(h_pad=2.6,rect=(0,0,1,0.97)); fig.savefig(f'Figures/Baseline_recommended_full_{tag}.png',dpi=140); plt.close(fig)
 # informational sufficiency: OLS VAR shocks on lags of FRED-QD factors
 y=d[cols].to_numpy(float); p=4; T,n=y.shape
 X=np.hstack([np.ones((T-p,1))]+[y[p-l:T-l] for l in range(1,p+1)]); B=np.linalg.lstsq(X,y[p:],rcond=None)[0]; u=y[p:]-X@B

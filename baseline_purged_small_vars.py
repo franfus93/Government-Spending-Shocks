@@ -34,5 +34,5 @@ for pname in ("static","dynamic"):
         cols,irf,mv=keep[(pname,sn)]
         panel(ax[r_,0],irf[:,:,cols.index("C_ndsv"),1],"News: consumption (ND + services)"); panel(ax[r_,1],irf[:,:,-1,1],"News: inequality (s.d.)")
         panel(ax[r_,2],irf[:,:,cols.index("C_ndsv"),0],"Surprise: consumption (ND + services)"); panel(ax[r_,3],irf[:,:,-1,0],"Surprise: inequality (s.d.)")
-        ax[r_,0].set_title(f"{sn} variables" if sn[0].isdigit() and ":" not in sn else sn.replace(":"," variables:",1),loc='left',fontsize=13,fontweight='bold')
-    fig.tight_layout(); fig.savefig(f'Figures/Baseline_purged_small_VARs_{pname}.png',dpi=130); plt.close(fig)
+        ax[r_,0].text(0,1.05,f"{sn} variables" if sn[0].isdigit() and ":" not in sn else sn.replace(":"," variables:",1),transform=ax[r_,0].transAxes,ha='left',va='bottom',fontsize=13,fontweight='bold').set_in_layout(False)
+    fig.tight_layout(h_pad=2.6,rect=(0,0,1,0.97)); fig.savefig(f'Figures/Baseline_purged_small_VARs_{pname}.png',dpi=130); plt.close(fig)
