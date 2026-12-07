@@ -1,6 +1,6 @@
 """
-baseline_candidate.py
-Candidate baseline: 11-variable VAR, 4 lags, Minnesota prior (lambda = 0.2), 1981Q4-2019Q4.
+baseline_purged.py
+Baseline with the news measure purged before it enters the VAR: 11-variable VAR, 4 lags, Minnesota prior (lambda = 0.2), 1981Q4-2019Q4.
 Order: government spending, F(1,4) purged of the 4-quarter SPF GDP forecast, GDP,
 consumption (nondurables + services), surplus, bond yield, real exchange rate, corporate
 profits, fed funds rate, consumer confidence, consumption inequality.
@@ -44,12 +44,12 @@ for r,(s,name) in enumerate([(0,"Surprise shock"),(1,"News shock")]):
     for c,v in enumerate(MAIN): panel(ax[r,c],irf[:,:,cols.index(v),s],LAB[v])
     panel(ax[r,5],irf2[:,:,cols2.index("C5010x"),s],LAB["C5010x"])
     ax[r,0].set_title(name,loc='left',fontsize=14,fontweight='bold')
-fig.tight_layout(); fig.savefig('Figures/Baseline_candidate_main.png',dpi=140); plt.close(fig)
+fig.tight_layout(); fig.savefig('Figures/Baseline_purged_main.png',dpi=140); plt.close(fig)
 for s,name,tag in [(0,"Surprise shock","surprise"),(1,"News shock","news")]:
     fig,ax=plt.subplots(3,4,figsize=(15,8.7)); ax=ax.ravel()
     for i,v in enumerate(cols): panel(ax[i],irf[:,:,i,s],LAB[v])
     panel(ax[11],irf2[:,:,cols2.index("C5010x"),s],LAB["C5010x"])
-    fig.suptitle(name,x=0.01,ha='left',fontsize=14,fontweight='bold'); fig.tight_layout(); fig.savefig(f'Figures/Baseline_candidate_full_{tag}.png',dpi=140); plt.close(fig)
+    fig.suptitle(name,x=0.01,ha='left',fontsize=14,fontweight='bold'); fig.tight_layout(); fig.savefig(f'Figures/Baseline_purged_full_{tag}.png',dpi=140); plt.close(fig)
 
 # ---- informational sufficiency (Forni-Gambetti 2014): OLS VAR shocks on lags of FRED-QD factors
 y=d[cols].to_numpy(float); p=4; T,n=y.shape
@@ -64,5 +64,28 @@ for s,name in [(0,"surprise"),(1,"news")]:
             b=np.linalg.lstsq(Z,e,rcond=None)[0]; rss=((e-Z@b)**2).sum(); tss=((e-e.mean())**2).sum()
             F=((tss-rss)/j)/(rss/(len(e)-j-1)); r[f"lag_1_{j}"]=1-fdist.cdf(F,j,len(e)-j-1)
         rows.append(r)
-suf=pd.DataFrame(rows); suf.to_csv('Tables/Table_Baseline_candidate_sufficiency.csv',index=False)
+suf=pd.DataFrame(rows); suf.to_csv('Tables/Table_Baseline_purged_sufficiency.csv',index=False)
 print(suf.round(2).to_string(index=False)); print("min p-value:",suf.iloc[:,2:].min().min().round(3), "| share below 0.10:",(suf.iloc[:,2:]<0.10).mean().mean().round(3))
+
+# ---- variants of the pre-VAR purge, same 11-variable system (standard deviation)
+def dyn_purge(extra_lags):
+    """Residual of F on the current GDP forecast and `extra_lags` lags of F and the GDP forecast."""
+    F,FYv=d.F.to_numpy(),d.FY.to_numpy(); L=extra_lags; T_=len(F)
+    Z=np.column_stack([np.ones(T_-L),FYv[L:]]+[F[L-l:T_-l] for l in range(1,L+1)]+[FYv[L-l:T_-l] for l in range(1,L+1)])
+    b=np.linalg.lstsq(Z,F[L:],rcond=None)[0]; res=np.full(T_,np.nan); res[L:]=F[L:]-Z@b
+    return res,b[1]
+prow=[]
+X_=np.column_stack([np.ones(len(d)),d.FY]); slope_static=np.linalg.lstsq(X_,d.F.to_numpy(),rcond=None)[0][1]
+d["F_dyn1"],s1=dyn_purge(1); d["F_dyn4"],s4=dyn_purge(4)
+d["F_lvl_dyn"]=d.F-s4*d.FY                                 # level series, slope from the dynamic regression
+print("slope on the GDP forecast: static %.2f | with 1 lag of F and forecast %.2f | with 4 lags %.2f"%(slope_static,s1,s4))
+for name,nv in [("static purge (levels)","F_p"),("F minus dynamic slope x forecast","F_lvl_dyn"),("residual, 1 lag of F and forecast","F_dyn1"),("residual, 4 lags of F and forecast","F_dyn4")]:
+    cc=["FEDGOV",nv]+REST+["C_SD_LNCONS_SA"]; df=d.dropna(subset=[nv]); ir,_=minnesota_irf(df[cc].to_numpy(float),4,0.2,3000)
+    r={"purge":name}
+    for v,lab in [("GDP","y"),("C_ndsv","c"),("C_SD_LNCONS_SA","ineq"),("FEDGOV","g")]:
+        x=ir[:,:,cc.index(v),1]; q=np.percentile(x,[16,50,84],axis=0)
+        for k in (0,2,4): r[f"{lab}_h{k}"],r[f"{lab}_lo_h{k}"],r[f"{lab}_hi_h{k}"]=q[1,k],q[0,k],q[2,k]
+        r[f"{lab}_prob_neg_cum_0_4"]=(x[:,:5].sum(1)<0).mean()
+    r["surprise_ineq_prob_neg_cum_0_4"]=(ir[:,:5,-1,0].sum(1)<0).mean(); prow.append(r)
+    print(f"{name:36s} C h0 {r['c_h0']:+.2f} h2 {r['c_h2']:+.2f} h4 {r['c_h4']:+.2f}[{r['c_lo_h4']:+.2f},{r['c_hi_h4']:+.2f}] P(C<0) {r['c_prob_neg_cum_0_4']:.2f} | P(Y<0) {r['y_prob_neg_cum_0_4']:.2f} | ineq h0 {r['ineq_h0']:+.2f}[{r['ineq_lo_h0']:+.2f},{r['ineq_hi_h0']:+.2f}] P(rises) {1-r['ineq_prob_neg_cum_0_4']:.2f} | surprise falls {r['surprise_ineq_prob_neg_cum_0_4']:.2f} | P(G>0) {1-r['g_prob_neg_cum_0_4']:.2f}",flush=True)
+pd.DataFrame(prow).to_csv('Tables/Table_Baseline_purged_variants.csv',index=False)
