@@ -44,3 +44,17 @@ for nm,(ser,r2,coef) in V.items():
     if coef: print("   coefficients",nm[:2],coef)
     run(nm,ser,r2,coef)
 run("f internal: unpurged, GDP forecast ordered first",d.F.to_numpy(),0.0,{},before=("FYm",))
+
+# ---- stress test: does the result survive when the GDP growth forecast is itself in the VAR?
+print("stress test: GDP growth forecast added to the VAR")
+for nm in ("b levels and revisions (Romer-Romer)","d GDP growth only, level and revision"):
+    ser,r2,coef=V[nm]
+    for where in ("last","first"):
+        d["NV"]=ser; cols=(["FEDGOV","NV","GDP","C_ndsv"]+sub+[mv,"FYm"]) if where=="last" else (["FEDGOV","FYm","NV","GDP","C_ndsv"]+sub+[mv]); sh=cols.index("NV")
+        irf,_=minnesota_irf(d[cols].to_numpy(float),4,0.2,5000); r={"version":nm+f" + GDP forecast ordered {where}"}
+        for v,l in [("C_ndsv","c"),(mv,"ineq"),("GDP","y"),("FED_FUNDS","rate"),("FYm","fy")]:
+            z=irf[:,:,cols.index(v),sh]; q=np.percentile(z,[16,50,84],axis=0)
+            for kk in (0,2,4,8): r[f"{l}_h{kk}"],r[f"{l}_lo_h{kk}"],r[f"{l}_hi_h{kk}"]=q[1,kk],q[0,kk],q[2,kk]
+            r[f"{l}_prob_pos_cum_0_4"]=(z[:,:5].sum(1)>0).mean(); r[f"{l}_prob_pos_cum_0_8"]=(z[:,:9].sum(1)>0).mean()
+        rows.append(r); pd.DataFrame(rows).to_csv('Tables/Table_Romer_Romer_Purge.csv',index=False)
+        print(f"{nm[:2]} + FY {where:5s} | C h0 {r['c_h0']:+.2f}[{r['c_lo_h0']:+.2f},{r['c_hi_h0']:+.2f}] h4 {r['c_h4']:+.2f}[{r['c_lo_h4']:+.2f},{r['c_hi_h4']:+.2f}] h8 {r['c_h8']:+.2f}[{r['c_lo_h8']:+.2f},{r['c_hi_h8']:+.2f}] falls {1-r['c_prob_pos_cum_0_4']:.2f}/{1-r['c_prob_pos_cum_0_8']:.2f} | Y h0 {r['y_h0']:+.2f} | FY h0 {r['fy_h0']:+.2f}[{r['fy_lo_h0']:+.2f},{r['fy_hi_h0']:+.2f}] h2 {r['fy_h2']:+.2f} h4 {r['fy_h4']:+.2f}[{r['fy_lo_h4']:+.2f},{r['fy_hi_h4']:+.2f}] | ineq h0 {r['ineq_h0']:+.2f}[{r['ineq_lo_h0']:+.2f},{r['ineq_hi_h0']:+.2f}] h4 {r['ineq_h4']:+.2f} P+ {r['ineq_prob_pos_cum_0_4']:.2f} | rate P+ {r['rate_prob_pos_cum_0_4']:.2f}",flush=True)
