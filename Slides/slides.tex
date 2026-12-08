@@ -112,7 +112,7 @@
 \sep
 \item \textbf{Empirics.} U.S.\ consumption inequality from CEX microdata; surprise and news shocks identified from Survey of Professional Forecasters (SPF) data (Forni and Gambetti, 2016).
 \sep
-\item \textbf{Theory.} A two-agent New Keynesian model (Bilbiie, 2008, 2020) with active monetary policy and debt-stabilising fiscal policy, the policy mix that characterises our sample.
+\item \textbf{Theory.} A two-agent New Keynesian (TANK) model (Bilbiie, 2008, 2020) with active monetary policy and debt-stabilising fiscal policy, the policy mix that characterises our sample.
 \end{itemize}
 \end{frame}
 
@@ -180,16 +180,14 @@
 F_t(1,4)=\sum_{h=1}^{4}\hat{E}_t\,\Delta g_{t+h}\qquad\text{($\hat{E}_t\Delta g_{t+h}$: mean forecast of spending growth $h$ quarters ahead)}
 \]
 \begin{itemize}
-\item Spending forecasts also reflect the growth outlook. \textbf{We remove this component} as Romer and Romer (2004) do for monetary policy: we regress $F_t(1,4)$ on the SPF forecast of GDP growth, $F^{y}_t(1,4)$, and on its revision since the previous survey, $n^{y}_t$, and keep the residual:
-\end{itemize}
+\item But $F_t(1,4)$ also reflects the growth outlook: its correlation with the SPF forecast of GDP growth is 0.45. \textbf{We remove this component,} as in Romer and Romer (2004).
+\sep
+\item We regress $F_t(1,4)$ on the SPF forecast of GDP growth, $F^{y}_t(1,4)$, and on its revision since the previous survey, $n^{y}_t$, and keep the residual as our news variable:
 \[
 \tilde F_t=F_t(1,4)-\hat a-\hat b_1\,F^{y}_{t}(1,4)-\hat b_2\,n^{y}_{t}
 \]
-\begin{itemize}
 \item $\tilde F_t$ is unrelated to both the level of expected growth and the news about it.
 \end{itemize}
-\vspace{1mm}
-\fnote{$F^{y}_t(1,4)$: mean forecast of GDP growth over the next four quarters. $n^{y}_t$: its revision, for the quarters covered by both surveys. OLS: $\hat b_1=1.99$, $\hat b_2=-1.82$.}
 \end{frame}
 
 \begin{frame}{VAR and identification}
@@ -240,8 +238,6 @@ F_t(1,4)=\sum_{h=1}^{4}\hat{E}_t\,\Delta g_{t+h}\qquad\text{($\hat{E}_t\Delta g_
 \sep
 \item \textbf{Consumption inequality falls} persistently, as in Anderson et al.\ (2016) and Ma (2019).
 \end{itemize}
-\vspace{1mm}
-\fnote{Median response and 68\% bands. Horizon in quarters. All responses: \hyperlink{app:bvarsurprise}{appendix}.}
 \end{frame}
 
 \begin{frame}{A news shock increases consumption inequality}
@@ -251,10 +247,8 @@ F_t(1,4)=\sum_{h=1}^{4}\hat{E}_t\,\Delta g_{t+h}\qquad\text{($\hat{E}_t\Delta g_
 \begin{itemize}
 \item Government spending rises progressively and peaks after about two years.
 \sep
-\item \textbf{Consumption inequality rises} on announcement and stays higher for about a year. This is the new finding.
+\item \textbf{Consumption inequality rises} on announcement and stays higher for about a year. 
 \end{itemize}
-\vspace{1mm}
-\fnote{Median response and 68\% bands. Horizon in quarters. All responses: \hyperlink{app:bvarfull}{appendix}.}
 \end{frame}
 
 \begin{frame}{Robustness}
@@ -276,33 +270,30 @@ The response of inequality to a news shock holds when we
 % =====================================================================
 % MODEL
 % =====================================================================
-\begin{frame}{The model: two types of households}
+\begin{frame}{The model: a two-agent New Keynesian (TANK) economy}
+\vspace{1mm}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.47\textwidth}
-\centering
-\fcolorbox{navy}{white}{\parbox[t][26mm][t]{0.86\textwidth}{\small\vspace{0.5mm}
-\textbf{\color{navy}Savers} (share $1-\lambda$)\par\vspace{1mm}
+\begin{column}{0.46\textwidth}
+{\color{navy}\textbf{Savers}\hfill{\small share $1-\lambda$}\par\vspace{0.8mm}\hrule height 0.8pt}
+\vspace{2.5mm}
 Hold bonds and own the firms. They smooth consumption, so they react to the \textbf{real interest rate}:
-\vspace{-1.5mm}
-\[c^S_t=E_tc^S_{t+1}-\sigma r_t\]}}
+\[c^S_t=E_tc^S_{t+1}-\sigma r_t\]
 \end{column}
-\begin{column}{0.47\textwidth}
-\centering
-\fcolorbox{accent}{white}{\parbox[t][26mm][t]{0.86\textwidth}{\small\vspace{0.5mm}
-\textbf{\color{accent}Hand-to-mouth households} (share $\lambda$)\par\vspace{1mm}
+\begin{column}{0.46\textwidth}
+{\color{accent}\textbf{Hand-to-mouth households}\hfill{\small share $\lambda$}\par\vspace{0.8mm}\hrule height 0.8pt}
+\vspace{2.5mm}
 Hold no assets and consume their income every period:
-\vspace{-1.5mm}
-\[C^H_t=W_tL^H_t+\frac{\tau^D}{\lambda}D_t-\frac{\alpha}{\lambda}T_t\]}}
+\[C^H_t=W_tL^H_t+\frac{\tau^D}{\lambda}D_t-\frac{\alpha}{\lambda}T_t\]
 \end{column}
 \end{columns}
-\vspace{5mm}
+\vspace{4mm}
 \begin{itemize}
 \item \textbf{Firms:} monopolistic competition and sticky prices. Profits $D_t$ fall when wages rise; $\tau^D$ is the share redistributed to hand-to-mouth households.
 \sep
 \item \textbf{Consumption inequality:} $\ineq_t\equiv c^S_t-c^H_t$.
 \end{itemize}
 \vspace{1mm}
-\fnote{Two-agent New Keynesian model as in Bilbiie (2008, 2020).}
+\fnote{TANK model as in Bilbiie (2008, 2020).}
 \end{frame}
 
 \begin{frame}{Inequality moves against aggregate demand}
