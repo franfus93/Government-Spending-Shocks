@@ -11,7 +11,8 @@ Model
   Bayesian VAR, 4 lags, Minnesota prior (overall tightness 0.2) implemented with dummy observations,
   5,000 posterior draws, 1981Q4-2019Q4. Figures show the median and the 68% band; horizon in quarters.
 
-Figures written to "Slides/Figures Slides/" (news shock only)
+Figures written to "Slides/Figures Slides/"
+  favar_surprise_inequality.png        the same two panels for the surprise shock (innovation to government spending)
   favar_news_inequality.png            government spending and consumption inequality (standard deviation)
   favar_news_inequality_measures.png   consumption inequality: standard deviation, 90-10 gap, Gini
   favar_news_full.png                  all observable variables except the GDP growth forecast, news shock
@@ -200,6 +201,8 @@ if __name__ == "__main__":
     report("fed funds rate", base["FED_FUNDS"])
     for m, v in MEASURES.items():
         report(f"inequality ({m})", res[m][v])
+    figure([(base_surprise["FEDGOV"], "Government Spending"), (base_surprise["C_SD_LNCONS_SA"], "Consumption Inequality")],
+           f"{PREFIX}_surprise_inequality.png")
     figure([(base["FEDGOV"], "Government Spending"), (base["C_SD_LNCONS_SA"], "Consumption Inequality")],
            f"{PREFIX}_news_inequality.png")
     figure([(res[m][v], m) for m, v in MEASURES.items()], f"{PREFIX}_news_inequality_measures.png")
