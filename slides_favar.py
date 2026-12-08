@@ -14,6 +14,8 @@ Model
 Figures written to "Slides/Figures Slides/" (news shock only)
   favar_news_inequality.png            government spending and consumption inequality (standard deviation)
   favar_news_inequality_measures.png   consumption inequality: standard deviation, 90-10 gap, Gini
+  favar_news_full.png                  all observable variables, news shock
+  favar_surprise_full.png              all observable variables, surprise shock (innovation to government spending)
   favar_news_realrate.png              government spending, 10-year real rate, consumption inequality
                                             (the real rate is added to the model; sample from 1982Q1)
 
@@ -131,13 +133,18 @@ def minnesota_irf(y, p=LAGS, lam=LAM, draws=DRAWS, eps=1e-4):
         i += 1
     return out
 
-def news_irfs(d, extras, ineq):
-    """Responses to the spending news shock: dict variable -> array (draw, horizon)."""
+LABELS = {"FEDGOV": "Government Spending", "FY": "GDP Growth Forecast", "F": "$F_t(1,4)$", "GDP": "Real GDP",
+          "C_ndsv": "Consumption", "SUR": "Federal Surplus", "x10YBOND": "Bond Yield", "FED_FUNDS": "Fed Funds Rate",
+          "CSCICP03USM665S": "Consumer Confidence", "RR10": "Real Rate", "C_SD_LNCONS_SA": "Consumption Inequality",
+          "C_9010_LNCONS_SA": "Consumption Inequality", "GINI": "Consumption Inequality"}
+
+def irfs(d, extras, ineq):
+    """Responses to the news shock and to the surprise shock: two dicts, variable -> array (draw, horizon)."""
     cols = ["FEDGOV", "FY", "F", "GDP", "C_ndsv"] + extras + [ineq] + [f"PC{i + 1}" for i in range(NFACTORS)]
     assert d[cols].notna().all().all(), d[cols].isna().sum()
     irf = minnesota_irf(d[cols].to_numpy(float))
-    s = cols.index("F")
-    return {v: irf[:, :, i, s] for i, v in enumerate(cols)}
+    news, surprise = cols.index("F"), cols.index("FEDGOV")
+    return ({v: irf[:, :, i, news] for i, v in enumerate(cols)}, {v: irf[:, :, i, surprise] for i, v in enumerate(cols)})
 
 # ---------------------------------------------------------------- plotting (same look as the other slide figures)
 plt.rcParams.update({"font.family": "serif", "font.serif": ["STIXGeneral", "Times New Roman", "DejaVu Serif"],
@@ -155,12 +162,18 @@ def panel(ax, z, label):
     ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
     ax.set_xlabel(label, fontsize=22)
 
-def figure(panels, name):
-    """panels: list of (responses, label)."""
-    fig, axes = plt.subplots(1, len(panels), figsize=(6.5 * len(panels), 4.6), squeeze=False)
-    for ax, (z, label) in zip(axes[0], panels):
+def figure(panels, name, ncols=None):
+    """panels: list of (responses, label). One row by default; ncols sets a grid for the full set of responses."""
+    if ncols is None:
+        fig, axes = plt.subplots(1, len(panels), figsize=(6.5 * len(panels), 4.6), squeeze=False)
+    else:
+        nrows = -(-len(panels) // ncols)
+        fig, axes = plt.subplots(nrows, ncols, figsize=(4.6 * ncols, 4.0 * nrows), squeeze=False)
+    for ax in axes.flat[len(panels):]:
+        ax.axis("off")
+    for ax, (z, label) in zip(axes.flat, panels):
         panel(ax, z, label)
-    fig.tight_layout(w_pad=3.0)
+    fig.tight_layout(w_pad=3.0 if ncols is None else 1.5, h_pad=1.5)
     path = os.path.join(OUT, name)
     fig.savefig(path, dpi=150)
     plt.close(fig)
@@ -178,8 +191,9 @@ if __name__ == "__main__":
     print(f"sample {d.TIME.min().date()} to {d.TIME.max().date()}, {len(d)} quarters")
 
     # 1. inequality after a news shock: spending and inequality, for each inequality measure
-    res = {m: news_irfs(d, EXTRAS, v) for m, v in MEASURES.items()}
-    base = res["Standard Deviation"]
+    both = {m: irfs(d, EXTRAS, v) for m, v in MEASURES.items()}
+    res = {m: both[m][0] for m in MEASURES}
+    base, base_surprise = both["Standard Deviation"]
     print("news shock, baseline model")
     report("government spending", base["FEDGOV"])
     report("consumption (ND + S)", base["C_ndsv"])
@@ -190,14 +204,23 @@ if __name__ == "__main__":
            f"{PREFIX}_news_inequality.png")
     figure([(res[m][v], m) for m, v in MEASURES.items()], f"{PREFIX}_news_inequality_measures.png")
 
-    # 2. real rate after a news shock: Cleveland Fed 10-year real rate, sample from 1982Q1
+    # 2. full set of responses, news and surprise shocks (factors, if any, are not shown)
+    shown = [v for v in base if not v.startswith("PC")]
+    figure([(base[v], LABELS[v]) for v in shown], f"{PREFIX}_news_full.png", ncols=5)
+    figure([(base_surprise[v], LABELS[v]) for v in shown], f"{PREFIX}_surprise_full.png", ncols=5)
+    print("surprise shock, baseline model")
+    report("government spending", base_surprise["FEDGOV"])
+    report("consumption (ND + S)", base_surprise["C_ndsv"])
+    report("inequality (Standard Deviation)", base_surprise["C_SD_LNCONS_SA"])
+
+    # 3. real rate after a news shock: Cleveland Fed 10-year real rate, sample from 1982Q1
     dr = d[d.RR10.notna()].reset_index(drop=True)
     assert dr.TIME.diff().dropna().dt.days.between(89, 92).all(), "gap in the real-rate sample"
     if REAL_RATE_REPLACES is None:
         extras_rr = EXTRAS + ["RR10"]
     else:
         extras_rr = ["RR10" if v == REAL_RATE_REPLACES else v for v in EXTRAS]
-    rr = news_irfs(dr, extras_rr, "C_SD_LNCONS_SA")
+    rr, _ = irfs(dr, extras_rr, "C_SD_LNCONS_SA")
     print(f"news shock, model with the 10-year real rate, sample {dr.TIME.min().date()} to {dr.TIME.max().date()}")
     report("government spending", rr["FEDGOV"])
     report("10-year real rate", rr["RR10"])

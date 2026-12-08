@@ -156,7 +156,7 @@
 \begin{itemize}
 \item U.S.\ quarterly data, \textbf{1981Q4--2019Q4}.
 \sep
-\item \textbf{Macroeconomic variables:} real federal government spending, real GDP, federal surplus/GDP, 10-year Treasury rate, real exchange rate, federal funds rate, corporate profits, consumer confidence.
+\item \textbf{Macroeconomic variables:} real federal government spending, real GDP, consumption of nondurables and services, federal surplus/GDP, 10-year Treasury rate, federal funds rate, consumer confidence.
 \sep
 \item \textbf{Consumption inequality:} CEX-based indexes of Coibion et al.\ (2017), extended by Mangiante and Meichtry (2025).
   \begin{itemize}
@@ -173,7 +173,7 @@
 F_t(1,H)=\sum_{h=1}^{H}\hat{E}^{I}_t\,\Delta g_{t+h}
 \]
 \begin{itemize}
-\item $\hat{E}^{I}_t\Delta g_{t+h}$: the $h$-quarter-ahead median forecast of spending growth.
+\item $\hat{E}^{I}_t\Delta g_{t+h}$: the $h$-quarter-ahead mean forecast of spending growth.
 \sep
 \item \textbf{Baseline: $F_t(1,4)$.}
 \sep
@@ -183,42 +183,29 @@ F_t(1,H)=\sum_{h=1}^{H}\hat{E}^{I}_t\,\Delta g_{t+h}
 
 \begin{frame}{VAR and identification}
 \begin{itemize}
-\item \textbf{Bayesian VAR:} government spending, $F_t(1,4)$, the other macroeconomic variables, and $c^{sd}_t$. Four lags, uninformative priors.
+\item \textbf{Bayesian VAR:} government spending, the SPF forecast of GDP growth, $F_t(1,4)$, the other macroeconomic variables, and $c^{sd}_t$. Four lags, Minnesota prior.
 \sep
-\item \textbf{Cholesky identification} (Forni and Gambetti, 2016):
+\item \textbf{Recursive identification} (Forni and Gambetti, 2016):
   \begin{itemize}
-  \item shock 1, \textbf{surprise}: the innovation to government spending;
-  \item shock 2, \textbf{news}: the innovation to $F_t(1,4)$ orthogonal to it.
+  \item \textbf{surprise:} the innovation to government spending;
+  \item \textbf{news:} the innovation to $F_t(1,4)$ orthogonal to current spending and to the SPF forecast of GDP growth over the same four quarters.
   \end{itemize}
 \sep
-\item \textbf{Informationally sufficient} (Forni and Gambetti, 2014): the surprise shock is not predicted by the principal components of FRED-QD.
+\item \textbf{Informationally sufficient} (Forni and Gambetti, 2014): neither shock is predicted by the principal components of FRED-QD.
 \end{itemize}
-\end{frame}
-
-\begin{frame}{A surprise shock reduces consumption inequality}
-\centering
-\includegraphics[width=\textwidth]{fig1_surprise.png}
-\vspace{3mm}
-\begin{itemize}
-\item Government spending rises on impact and then gradually declines.
-\sep
-\item \textbf{Consumption inequality falls,} as in Anderson et al.\ (2016) and Ma (2019).
-\end{itemize}
-\vspace{1mm}
-\fnote{Median response and 68\% bands. Horizon in quarters.}
 \end{frame}
 
 \begin{frame}{A news shock increases consumption inequality}
 \centering
-\includegraphics[width=\textwidth]{fig2_news.png}
+\includegraphics[width=0.74\textwidth]{bvar_news_inequality.png}
 \vspace{3mm}
 \begin{itemize}
-\item Government spending rises progressively and peaks after about two years.
+\item Government spending rises progressively and peaks after about two and a half years.
 \sep
-\item \textbf{Consumption inequality rises.} This is the new finding.
+\item \textbf{Consumption inequality rises} on announcement and stays higher for about a year. This is the new finding.
 \end{itemize}
 \vspace{1mm}
-\fnote{Median response and 68\% bands. Horizon in quarters.}
+\fnote{Median response and 68\% bands. Horizon in quarters. All responses: \hyperlink{app:bvarfull}{appendix}.}
 \end{frame}
 
 \begin{frame}{The identified shocks}
@@ -247,17 +234,19 @@ F_t(1,H)=\sum_{h=1}^{H}\hat{E}^{I}_t\,\Delta g_{t+h}
 \end{frame}
 
 \begin{frame}{Robustness}
-The two results hold when we
+The response of inequality to a news shock holds when we
 \vspace{3mm}
 \begin{itemize}
-\item replace $F_t(1,4)$ with the forecast revision $n_t(1,4)$;
+\item replace $c^{sd}_t$ with the 90th--10th percentile difference or the Gini coefficient;
 \sep
-\item replace $c^{sd}_t$ with the Gini coefficient or the 90th--10th percentile difference;
+\item estimate a FAVAR: the VAR augmented with three FRED-QD factors;
 \sep
-\item estimate a FAVAR: a small-scale VAR augmented with five FRED-QD factors.
+\item replace $F_t(1,4)$ with the forecast revision $n_t(1,4)$.
 \end{itemize}
 \vspace{6mm}
-\textbf{A model has to deliver opposite signs for the two components of the same fiscal instrument.}
+\textbf{A model has to deliver opposite signs for the two components of the same fiscal instrument.}\par
+\vspace{3mm}
+\fnote{Figures: \hyperlink{app:measures}{inequality measures}, \hyperlink{app:favar}{FAVAR}.}
 \end{frame}
 
 % =====================================================================
@@ -536,15 +525,15 @@ Fiscally-led & 0.9 & 0 & 0\\
 
 \begin{frame}{Back to the data: the real rate after a news shock}
 \centering
-\includegraphics[width=0.95\textwidth]{figB16_realrate.png}
+\includegraphics[width=0.95\textwidth]{bvar_news_realrate.png}
 \vspace{3mm}
 \begin{itemize}
-\item \textbf{The real rate rises persistently} after a news shock, and consumption inequality rises.
+\item \textbf{The real rate rises for about two years} after a news shock, and consumption inequality rises.
 \sep
 \item This is the pattern of the monetary-led regime, the regime the literature attributes to this sample.
 \end{itemize}
 \vspace{1mm}
-\fnote{VAR with the Cleveland Fed 10-year real rate in place of the 10-year Treasury rate. Median and 68\% bands.}
+\fnote{VAR with the Cleveland Fed 10-year real rate in place of the 10-year Treasury rate, 1982Q1--2019Q4. Median and 68\% bands.}
 \end{frame}
 
 \begin{frame}{Summary}
@@ -575,6 +564,82 @@ Role of the regime & size & \textbf{sign}\\
 \sep
 \item \textbf{Fiscal forward guidance is not distributionally neutral:} its effect depends on the monetary-fiscal mix.
 \end{itemize}
+\end{frame}
+
+% =====================================================================
+% APPENDIX
+% =====================================================================
+\appendix
+
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\centering
+\vspace*{30mm}
+{\LARGE\bfseries\color{navy}Appendix\par}
+\vspace{3mm}
+{\color{accent}\rule{48mm}{1.6pt}\par}
+\end{frame}
+}
+
+\begin{frame}{VAR: all responses to a news shock}
+\hypertarget{app:bvarfull}{}
+\centering
+\includegraphics[width=\textwidth]{bvar_news_full.png}
+\vspace{2mm}
+\fnote{Bayesian VAR, four lags, Minnesota prior, 1981Q4--2019Q4. Median response and 68\% bands. Horizon in quarters.}
+\end{frame}
+
+\begin{frame}{VAR: all responses to a surprise shock}
+\centering
+\includegraphics[width=\textwidth]{bvar_surprise_full.png}
+\vspace{2mm}
+\fnote{Bayesian VAR, four lags, Minnesota prior, 1981Q4--2019Q4. Median response and 68\% bands. Horizon in quarters.}
+\end{frame}
+
+\begin{frame}{VAR: alternative measures of consumption inequality}
+\hypertarget{app:measures}{}
+\centering
+\includegraphics[width=\textwidth]{bvar_news_inequality_measures.png}
+\vspace{3mm}
+\begin{itemize}
+\item Responses to a news shock of the standard deviation, the 90th--10th percentile difference and the Gini coefficient, each from a separate VAR.
+\end{itemize}
+\vspace{1mm}
+\fnote{Median response and 68\% bands. Horizon in quarters.}
+\end{frame}
+
+\begin{frame}{FAVAR: a news shock increases consumption inequality}
+\hypertarget{app:favar}{}
+\centering
+\includegraphics[width=0.74\textwidth]{favar_news_inequality.png}
+\vspace{3mm}
+\begin{itemize}
+\item The VAR without the 10-year Treasury rate, augmented with the first three principal components of FRED-QD.
+\end{itemize}
+\vspace{1mm}
+\fnote{Median response and 68\% bands. Horizon in quarters.}
+\end{frame}
+
+\begin{frame}{FAVAR: the real rate after a news shock}
+\centering
+\includegraphics[width=0.95\textwidth]{favar_news_realrate.png}
+\vspace{3mm}
+\fnote{FAVAR with the Cleveland Fed 10-year real rate added, 1982Q1--2019Q4. Median response and 68\% bands.}
+\end{frame}
+
+\begin{frame}{FAVAR: all responses to a news shock}
+\centering
+\includegraphics[width=\textwidth]{favar_news_full.png}
+\vspace{2mm}
+\fnote{Factor-augmented VAR, four lags, Minnesota prior, 1981Q4--2019Q4. Factors not shown. Median response and 68\% bands.}
+\end{frame}
+
+\begin{frame}{FAVAR: all responses to a surprise shock}
+\centering
+\includegraphics[width=\textwidth]{favar_surprise_full.png}
+\vspace{2mm}
+\fnote{Factor-augmented VAR, four lags, Minnesota prior, 1981Q4--2019Q4. Factors not shown. Median response and 68\% bands.}
 \end{frame}
 
 \end{document}
