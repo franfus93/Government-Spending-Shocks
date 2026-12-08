@@ -14,8 +14,8 @@ Model
 Figures written to "Slides/Figures Slides/" (news shock only)
   favar_news_inequality.png            government spending and consumption inequality (standard deviation)
   favar_news_inequality_measures.png   consumption inequality: standard deviation, 90-10 gap, Gini
-  favar_news_full.png                  all observable variables, news shock
-  favar_surprise_full.png              all observable variables, surprise shock (innovation to government spending)
+  favar_news_full.png                  all observable variables except the GDP growth forecast, news shock
+  favar_surprise_full.png              all observable variables except the GDP growth forecast, surprise shock (innovation to government spending)
   favar_news_realrate.png              government spending, 10-year real rate, consumption inequality
                                             (the real rate is added to the model; sample from 1982Q1)
 
@@ -204,10 +204,12 @@ if __name__ == "__main__":
            f"{PREFIX}_news_inequality.png")
     figure([(res[m][v], m) for m, v in MEASURES.items()], f"{PREFIX}_news_inequality_measures.png")
 
-    # 2. full set of responses, news and surprise shocks (factors, if any, are not shown)
-    shown = [v for v in base if not v.startswith("PC")]
-    figure([(base[v], LABELS[v]) for v in shown], f"{PREFIX}_news_full.png", ncols=5)
-    figure([(base_surprise[v], LABELS[v]) for v in shown], f"{PREFIX}_surprise_full.png", ncols=5)
+    # 2. full set of responses, news and surprise shocks. The SPF GDP growth forecast stays in the model
+    #    but is not plotted; factors, if any, are not plotted either.
+    shown = [v for v in base if v != "FY" and not v.startswith("PC")]
+    ncols = 5 if len(shown) > 8 else 4
+    figure([(base[v], LABELS[v]) for v in shown], f"{PREFIX}_news_full.png", ncols=ncols)
+    figure([(base_surprise[v], LABELS[v]) for v in shown], f"{PREFIX}_surprise_full.png", ncols=ncols)
     print("surprise shock, baseline model")
     report("government spending", base_surprise["FEDGOV"])
     report("consumption (ND + S)", base_surprise["C_ndsv"])
