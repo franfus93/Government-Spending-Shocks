@@ -67,23 +67,23 @@ def real_rate_figure():
     """News shock: nominal rate, ex-ante real rate and its running sum.
     Values recovered from fig7_sufficient.jpg (left panel)."""
     d = pd.read_csv("Tables/model_regimeM_real_rate_news.csv")
-    fig, ax = plt.subplots(figsize=(17, 4.9))
+    fig, ax = plt.subplots(figsize=(10, 5.6))
     ax.axvspan(0, NEWS_LAG, color=ACCENT, alpha=0.07, lw=0)
     ax.axhline(0, color=GREY, lw=0.8)
     ax.plot(d.period, d.nominal_rate, color=GREY, lw=2.2, label="Nominal rate")
     ax.plot(d.period, d.real_rate, color=ACCENT, lw=2.8, ls=(0, (4, 2)), label="Real rate")
     ax.plot(d.period, d.cumulative_real_rate, color=NAVY, lw=3.2, label="Running sum of the real rate")
     end = d.cumulative_real_rate.iloc[-1]
-    ax.annotate(f"sum = +{end:.2f}", xy=(39, end), xytext=(33.5, end - 0.045), color=NAVY, fontsize=18,
+    ax.annotate(f"sum = +{end:.2f}", xy=(39, end), xytext=(29, end - 0.05), color=NAVY, fontsize=18,
                 fontweight="bold", arrowprops=dict(arrowstyle="-", color=NAVY, lw=1))
-    ax.set_xlim(0, 39); ax.set_xticks(range(0, 40, 4)); ax.set_xlabel("Quarters")
+    ax.set_xlim(0, 39); ax.set_xticks(range(0, 40, 8)); ax.set_xlabel("Quarters")
     ax.margins(y=0.08); ax.set_yticks([-0.15, -0.10, -0.05, 0, 0.05]); ax.tick_params(length=3)
     handles, labels = ax.get_legend_handles_labels()
     handles.append(plt.Rectangle((0, 0), 1, 1, color=ACCENT, alpha=0.15, lw=0))
     labels.append("News announced, spending not yet in place")
-    fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False, fontsize=18,
-               bbox_to_anchor=(0.5, 1.04), handlelength=2.6, columnspacing=2.2)
-    fig.tight_layout(rect=(0, 0, 1, 0.92))
+    fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False, fontsize=18,
+               bbox_to_anchor=(0.5, 1.05), handlelength=2.6, columnspacing=2.2)
+    fig.tight_layout(rect=(0, 0, 1, 0.88))
     fig.savefig(f"{OUT}/model_real_rate.png", dpi=200, bbox_inches="tight", transparent=True)
     plt.close(fig)
     print("saved model_real_rate")
