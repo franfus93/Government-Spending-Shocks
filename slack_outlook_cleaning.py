@@ -29,6 +29,7 @@ U = pd.DataFrame([dict(TIME=pd.Timestamp(year=y, month=3 * q, day=1), UN=md.UNRA
 spf = pd.read_excel("Data/SPF_Mean_RGDP_Growth.xlsx")
 spf["TIME"] = pd.to_datetime(dict(year=spf.YEAR, month=3 * spf.QUARTER, day=1))
 spf["SPF1"] = (spf.DRGDP3 + spf.DRGDP4 + spf.DRGDP5 + spf.DRGDP6).shift(1)
+spf["SPF1rev"] = ((spf.DRGDP3 + spf.DRGDP4 + spf.DRGDP5) - (spf.DRGDP4 + spf.DRGDP5 + spf.DRGDP6).shift(1)).shift(1)   # previous round's revision
 
 SPECS = {"baseline: SPF GDP forecast + revision (same survey)": ["FY", "nY"],
          "Greenbook GDP (robustness 1)": ["GB"],
@@ -38,18 +39,20 @@ SPECS = {"baseline: SPF GDP forecast + revision (same survey)": ["FY", "nY"],
          "capacity utilisation + BOS expected activity": ["CU", "BOS"],
          "capacity utilisation + previous-round SPF GDP forecast": ["CU", "SPF1"],
          "unemployment + previous-round SPF GDP forecast": ["UN", "SPF1"],
+         "previous-round SPF GDP forecast only": ["SPF1"],
+         "previous-round SPF GDP forecast + its revision": ["SPF1", "SPF1rev"],
          "capacity utilisation + unemployment + previous-round SPF GDP forecast": ["CU", "UN", "SPF1"],
          "capacity utilisation + unemployment": ["CU", "UN"],
          "capacity utilisation + consumer sentiment (earlier result)": ["CU", "SENT"]}
 PLOT = {"capacity utilisation + Greenbook GDP": "cu_greenbook", "capacity utilisation + previous-round SPF GDP forecast": "cu_spf_lag",
         "unemployment + previous-round SPF GDP forecast": "un_spf_lag",
         "capacity utilisation + unemployment + previous-round SPF GDP forecast": "cu_un_spf_lag",
-        "capacity utilisation + unemployment": "cu_un"}
+        "capacity utilisation + unemployment": "cu_un", "previous-round SPF GDP forecast only": "spf_lag"}
 out = []
 for tag, M in (("bvar", B), ("favar", V)):
     M.OUT = "Figures"
     d0 = M.load_data()
-    for X_ in (G, T, S, U, spf[["TIME", "SPF1"]]): d0 = d0.merge(X_, on="TIME", how="left")
+    for X_ in (G, T, S, U, spf[["TIME", "SPF1", "SPF1rev"]]): d0 = d0.merge(X_, on="TIME", how="left")
     if tag == "bvar": print("correlations:"); print(d0[["F", "FY", "CU", "UN", "GB", "BOS", "SENT", "SPF1"]].corr().round(2).to_string())
     for name, regs in SPECS.items():
         d = d0.copy(); y = d.F.to_numpy(float)
