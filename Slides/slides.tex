@@ -343,7 +343,7 @@ t_t=\rho_Tt_{t-1}+(1-\rho_T)\left(\phi_{TB}\,b^G_{t-1}+\phi_{TG}\,g_t\right),\qq
 \end{itemize}
 \takeaway{While spending is high, the real interest rate is high.}
 \vspace{1mm}
-\fnote{The monetary-led regime of Leeper (1991), the one attributed to our sample (Ascari et al., 2023).}
+\fnote{The monetary-led regime of Leeper (1991), attributed to our sample (Ascari et al., 2023). Fiscally-led alternative: \hyperlink{app:regimeF}{appendix}.}
 \end{frame}
 
 \begin{frame}{Surprise and news work through different channels}
@@ -411,7 +411,7 @@ A news shock raises inequality if and only if it raises the cumulative expected 
 \item \textbf{With active monetary policy} expected real rates rise: savers consume less today, wages fall, and hand-to-mouth households are hit hardest. Inequality \up.
 \end{itemize}
 \vspace{1mm}
-\fnote{The sum runs over the whole horizon, including the period after spending starts, when rates move most. Derivation: \hyperlink{app:news}{appendix}.}
+\fnote{The sum runs over the whole horizon, including the period after spending starts. Derivation: \hyperlink{app:news}{appendix}.\\ If monetary policy were passive, expected real rates would fall and the sign would reverse: \hyperlink{app:regimeF}{appendix}.}
 \end{frame}
 
 \begin{frame}{News and surprise compared}
@@ -684,6 +684,27 @@ Channel & labour income & cumulative expected real rate\\
 \end{frame}
 
 % ---------- model details (formal statements) ----------
+\begin{frame}{What if monetary policy were passive? The fiscally-led regime}
+\hypertarget{app:regimeF}{}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\centering
+\includegraphics[height=60mm]{fig6_regimeF_ineq.jpg}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+\item \textbf{Policy:} $\phi_\pi<1$ and taxes do not respond to debt, so higher spending is not backed by future taxes.
+\sep
+\item Prices jump when spending is announced and \textbf{the real rate falls}: consumption and wages rise at once.
+\sep
+\item \textbf{Inequality \down{} after both shocks.} By Corollary 1, the sign of the news effect follows the sign of the cumulative real rate.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\fnote{Same calibration, with $\phi_\pi=0.9$ and $\phi_{TB}=\phi_{TG}=0$. Blue: surprise. Red dashed: news (four quarters ahead).}
+\end{frame}
+
 \begin{frame}{Proposition 1: news shocks}
 \hypertarget{app:prop1}{}
 \result{\textbf{Proposition 1.} For a news shock at $t=0$, an increase in expected spending $E_0\gt_N$ with $\gt_0$ unchanged,
