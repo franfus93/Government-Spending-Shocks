@@ -292,25 +292,15 @@ The response of inequality to a news shock holds when we
 \ineq_t\;=\;-\,\underbrace{\textcolor{navy}{\frac{\chi-1}{1-\lambda}\,c_t}}_{\makebox[0pt]{\scriptsize aggregate consumption}}\qquad-\qquad\underbrace{\textcolor{accent}{z(\chi-1)q\,\gt_t}}_{\makebox[0pt]{\scriptsize spending in place}}
 \qquad\quad\text{with}\quad \chi\equiv1+\eta\left(1-\frac{\tau^D}{\lambda}\right)
 \]
+\vspace{1mm}
 \begin{itemize}
 \item $\chi$ is the cyclicality of hand-to-mouth income (Bilbiie, 2020): they live off wages, while savers are cushioned by profits.
+\sep
+\item \textbf{Assumption A.1:} inequality is countercyclical, $\chi>1$, and $\lambda\chi<1$. Our calibration gives $\chi=2$.
 \end{itemize}
-\vspace{1mm}
-\centering
-\begin{tikzpicture}[x=28mm,y=1mm]
-\fill[navy!12] (1,-2.2) rectangle (3.333,2.2);
-\draw[ink,thick,-{Latex[length=2mm]}] (0,0)--(4.25,0) node[right,font=\small]{$\chi$};
-\foreach \v/\lab in {1/{$1$},3.333/{$1/\lambda$}} {\draw[ink,thick] (\v,-2.2)--(\v,2.2); \node[below,font=\small] at (\v,-2.4) {\lab};}
-\fill[accent] (2,0) circle (1.3mm);
-\node[above,font=\scriptsize,text=accent] at (2,2.4) {our calibration, $\chi=2$};
-\node[font=\scriptsize,text=slate] at (0.5,4.3) {inequality procyclical};
-\node[font=\scriptsize\bfseries,text=navy] at (2.17,-6.6) {Assumption A.1: inequality is countercyclical};
-\node[font=\scriptsize,text=slate] at (3.85,4.3) {demand logic inverts};
-\end{tikzpicture}
-\par\raggedright
 \takeaway{Under A.1, inequality falls when aggregate consumption rises, and rises when it falls.}
 \vspace{1mm}
-\fnote{$\gt_t$: government spending as a share of steady-state output. $q\equiv1/(1-\lambda)$, $z\equiv\eta\sigma/(1+\eta\sigma)$. A.1: $\chi>1$ and $\lambda\chi<1$.}
+\fnote{$\gt_t$: government spending as a share of steady-state output. $q\equiv1/(1-\lambda)$, $z\equiv\eta\sigma/(1+\eta\sigma)$.}
 \end{frame}
 
 \begin{frame}{Shocks and policy}
