@@ -70,6 +70,7 @@ def load_data():
     g["TIME"] = pd.to_datetime(dict(year=g.YEAR, month=3 * g.QUARTER, day=1))
     g["FY"] = g.DRGDP3 + g.DRGDP4 + g.DRGDP5 + g.DRGDP6
     g["nY"] = (g.DRGDP3 + g.DRGDP4 + g.DRGDP5) - (g.DRGDP4 + g.DRGDP5 + g.DRGDP6).shift(1)
+    g["FY_prev"] = g.FY.shift(1)                                # the same forecast, made in the previous survey round
     # Cleveland Fed 10-year real interest rate (quarterly averages)
     r = pd.read_csv("Data/REAINTRATREARAT10Y.csv")
     r.columns = ["DATE", "RR10"]
@@ -77,8 +78,9 @@ def load_data():
     r["RR10"] = pd.to_numeric(r.RR10, errors="coerce")
     r = r.set_index("DATE").RR10.resample("QS").mean().dropna().reset_index()
     r["TIME"] = r.DATE + pd.offsets.MonthBegin(2)
-    d = (d.merge(f[["TIME", "C_ndsv"]], on="TIME", how="left").merge(g[["TIME", "FY", "nY"]], on="TIME", how="left")
+    d = (d.merge(f[["TIME", "C_ndsv"]], on="TIME", how="left").merge(g[["TIME", "FY", "nY", "FY_prev"]], on="TIME", how="left")
           .merge(r[["TIME", "RR10"]], on="TIME", how="left"))
+    d = d.merge(greenbook_gdp(), on="TIME", how="left")
     d = d[(d.TIME >= START) & (d.TIME <= END)].reset_index(drop=True)
     # fiscal news: F(1,4) cleaned of the level and the revision of the GDP growth forecast (Romer-Romer style)
     X = np.column_stack([np.ones(len(d)), d.FY, d.nY])
@@ -86,9 +88,29 @@ def load_data():
     d["F_cl"] = d.F - X @ b
     print(f"cleaning: F(1,4) = {b[0]:.2f} + {b[1]:.2f} x GDP growth forecast {b[2]:+.2f} x its revision + news measure"
           f"  (R2 = {1 - d.F_cl.var() / d.F.var():.2f})")
+    # robustness: cleaning on forecasts made BEFORE the survey round (predetermined)
+    for col, name, label in (("FY_gb", "F_gb", "Greenbook GDP growth forecast"), ("FY_prev", "F_prev", "previous-round SPF GDP growth forecast")):
+        Xr = np.column_stack([np.ones(len(d)), d[col]])
+        br = np.linalg.lstsq(Xr, d.F, rcond=None)[0]
+        d[name] = d.F - Xr @ br
+        print(f"cleaning ({label}): slope {br[1]:.2f}, R2 = {1 - d[name].var() / d.F.var():.2f}")
     return d
 
 # ---------------------------------------------------------------- Bayesian VAR with a Minnesota prior
+def greenbook_gdp():
+    """Fed staff (Greenbook) forecast of real GDP growth over quarters t+1..t+4, from the latest Greenbook dated
+    before the first day of the second month of quarter t, i.e. before SPF forecasters answer (Philadelphia Fed
+    Greenbook data set). Where the Greenbook does not reach t+4 (five early quarters) the available quarters are scaled up."""
+    gb = pd.read_excel("Data/greenbook/GBweb_Row_Format.xlsx", sheet_name="gRGDP")
+    gb["date"] = pd.to_datetime(gb.GBdate.astype(str), format="%Y%m%d")
+    gb["q"] = [pd.Period(year=int(str(v)[:4]), quarter=int(str(v)[5]), freq="Q") for v in gb.DATE]
+    rows = []
+    for t in pd.period_range("1981Q1", "2019Q4", freq="Q"):
+        row = gb[gb.date < pd.Timestamp(year=t.year, month=3 * (t.quarter - 1) + 2, day=1)].iloc[-1]
+        f = [row.get(f"gRGDPF{(t + k - row.q).n}", np.nan) for k in range(1, 5)]
+        rows.append(dict(TIME=pd.Timestamp(year=t.year, month=3 * t.quarter, day=1), FY_gb=4 * np.nanmean(f)))
+    return pd.DataFrame(rows)
+
 def ar1(x):
     x = x - x.mean()
     return float(x[1:] @ x[:-1] / (x[:-1] @ x[:-1]))
@@ -299,3 +321,17 @@ if __name__ == "__main__":
     report("inequality (Standard Deviation)", ic["C_SD_LNCONS_SA"])
     figure([(ic["FEDGOV"], "Government Spending"), (ic["C_ndsv"], "Consumption"),
             (ic["C_SD_LNCONS_SA"], "Consumption Inequality")], f"{PREFIX}_internal_news.png")
+
+
+    # 7. robustness: cleaning on predetermined GDP growth forecasts (Greenbook; previous SPF round)
+    for news_var, tag, label in (("F_gb", "greenbook", "Greenbook GDP growth forecast"),
+                                 ("F_prev", "prevspf", "previous-round SPF GDP growth forecast")):
+        rb, rb_sur = irfs(d, EXTRAS, "C_SD_LNCONS_SA", news=news_var)
+        print(f"news shock, F(1,4) cleaned of the {label}")
+        report("government spending", rb["FEDGOV"])
+        report("consumption (ND + S)", rb["C_ndsv"])
+        report("fed funds rate", rb["FED_FUNDS"])
+        report("inequality (Standard Deviation)", rb["C_SD_LNCONS_SA"])
+        report("surprise: inequality", rb_sur["C_SD_LNCONS_SA"])
+        figure([(rb["FEDGOV"], "Government Spending"), (rb["C_ndsv"], "Consumption"),
+                (rb["C_SD_LNCONS_SA"], "Consumption Inequality")], f"{PREFIX}_{tag}_news.png")

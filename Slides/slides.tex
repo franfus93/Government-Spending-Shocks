@@ -262,6 +262,8 @@ The response of inequality to a news shock holds when we
 \sep
 \item leave $F_t(1,4)$ unadjusted and control for the GDP growth forecast inside the VAR;\applink{app:internal}
 \sep
+\item clean $F_t(1,4)$ with growth forecasts made \emph{before} the survey round: the Fed staff (Greenbook) forecast,\applink{app:greenbook} or the previous round's SPF forecast;\applink{app:prevspf}
+\sep
 \item estimate a FAVAR: the VAR augmented with three FRED-QD factors.\applink{app:favar}
 \end{itemize}
 
@@ -585,6 +587,30 @@ Channel & labour income & cumulative expected real rate\\
 \vspace{3mm}
 \begin{itemize}
 \item $F_t(1,4)$ enters unadjusted, and the SPF forecast of GDP growth is ordered before it. The news shock is then orthogonal to growth news in the same quarter, with weights estimated inside the VAR.
+\end{itemize}
+\vspace{1mm}
+\fnote{News shock. Median response and 68\% bands. Horizon in quarters. \back}
+\end{frame}
+
+\begin{frame}{Robustness: cleaning with the Fed staff growth forecast}
+\hypertarget{app:greenbook}{}
+\centering
+\includegraphics[width=0.95\textwidth]{bvar_greenbook_news.png}
+\vspace{3mm}
+\begin{itemize}
+\item $F_t(1,4)$ is cleaned with the Greenbook forecast of GDP growth from the latest Greenbook completed before the survey round, so fiscal news arriving during the survey cannot have moved it (Romer and Romer, 2004).
+\end{itemize}
+\vspace{1mm}
+\fnote{News shock. Median response and 68\% bands. Horizon in quarters. \back}
+\end{frame}
+
+\begin{frame}{Robustness: cleaning with the previous SPF round}
+\hypertarget{app:prevspf}{}
+\centering
+\includegraphics[width=0.95\textwidth]{bvar_prevspf_news.png}
+\vspace{3mm}
+\begin{itemize}
+\item $F_t(1,4)$ is cleaned with the SPF forecast of GDP growth made one survey round earlier: the same forecasters' growth outlook, fixed before the current fiscal news arrives.
 \end{itemize}
 \vspace{1mm}
 \fnote{News shock. Median response and 68\% bands. Horizon in quarters. \back}
