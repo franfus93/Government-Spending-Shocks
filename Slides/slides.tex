@@ -11,7 +11,7 @@
 \graphicspath{{Figures Slides/}}
 
 % ---------- talk details (edit here) ----------
-\newcommand{\talkshort}{Fiscal anticipation and inequality: the role of the monetary-fiscal mix}
+\newcommand{\talkshort}{Fiscal anticipation and inequality}
 \newcommand{\talkdate}{December 2026}
 
 % ---------- colours ----------
@@ -53,6 +53,8 @@
 % helpers
 \newcommand{\fnote}[1]{{\scriptsize\color{slate}#1\par}}
 \newcommand{\takeaway}[1]{\vspace{2.5mm}{\color{navy}\bfseries #1\par}}
+\newcommand{\applink}[1]{\,\hyperlink{#1}{\textcolor{accent}{\footnotesize[figure]}}}
+\newcommand{\back}{\hyperlink{main:robust}{\textcolor{accent}{[back]}}}
 \newcommand{\up}{\textcolor{accent}{\textbf{rises}}}
 \newcommand{\down}{\textcolor{navy}{\textbf{falls}}}
 \newcommand{\gt}{\tilde g}
@@ -72,11 +74,9 @@
 \centering
 \vspace*{8mm}
 {\color{navy}\hrule height 1pt}
-\vspace{11mm}
+\vspace{13mm}
 {\LARGE\bfseries\color{navy}Fiscal anticipation and inequality\par}
-\vspace{2.5mm}
-{\large\bfseries\color{slate}The role of the monetary-fiscal mix\par}
-\vspace{9mm}
+\vspace{11mm}
 \begin{tabular}{@{}c@{\hspace{12mm}}c@{\hspace{12mm}}c@{}}
 {\normalsize Vedanta Dhamija} & {\normalsize Francesco Fusari} & {\normalsize Roshni Tara}\\[0.8mm]
 {\footnotesize\color{slate}Bank of England} & {\footnotesize\color{slate}Newcastle University Business School} & {\footnotesize\color{slate}Bank of England}
@@ -100,7 +100,7 @@
 \sep
 \item Fiscal shocks therefore have a \textbf{surprise} and a \textbf{news} component, which propagate through distinct channels.
 \sep
-\item At the aggregate level, anticipated spending is contractionary or expansionary at announcement depending on the monetary-fiscal regime (Ascari et al., 2023).
+\item At the aggregate level, anticipated spending is contractionary at announcement when monetary policy is active (Ascari et al., 2023).
 \sep
 \item \textbf{The distributional effects of anticipation are underexplored.} The evidence concerns surprise shocks, which reduce consumption inequality.
 \end{itemize}
@@ -112,11 +112,7 @@
 \sep
 \item \textbf{Empirics.} U.S.\ consumption inequality from CEX microdata; surprise and news shocks identified as in Forni and Gambetti (2016).
 \sep
-\item \textbf{Theory.} A two-agent New Keynesian model (Bilbiie, 2008, 2020) under two policy mixes (Leeper, 1991):
-  \begin{itemize}
-  \item \textbf{monetary-led:} Taylor principle and fiscal discipline;
-  \item \textbf{fiscally-led:} exogenous fiscal policy and an accommodating central bank.
-  \end{itemize}
+\item \textbf{Theory.} A two-agent New Keynesian model (Bilbiie, 2008, 2020) with active monetary policy and debt-stabilising fiscal policy, the policy mix that characterises our sample.
 \end{itemize}
 \end{frame}
 
@@ -126,12 +122,9 @@
 \sep
 \item \textbf{Model.} The inequality response to either shock is determined by the response of aggregate consumption.
 \sep
-\item \textbf{News} moves consumption only through the expected path of real interest rates, which the policy regime determines.
-  \begin{itemize}
-  \item Monetary-led regime: inequality rises. Fiscally-led regime: inequality falls.
-  \end{itemize}
+\item \textbf{News} moves consumption only through expected real interest rates. With active monetary policy they rise, so consumption falls and inequality rises.
 \sep
-\item \textbf{Surprise} spending raises labour income at once, in both regimes: inequality falls.
+\item \textbf{Surprise} spending raises labour income at once, so inequality falls.
 \end{itemize}
 \end{frame}
 
@@ -143,12 +136,12 @@
   \item Anticipated shocks: De Giorgi and Gambetti (2012), without joint identification.
   \end{itemize}
 \sep
-\item \textbf{Which distributional effects of fiscal foresight depend on the policy mix, and which do not.}
+\item \textbf{A mechanism for the opposite signs:} implemented spending works through labour income, announced spending through expected real interest rates.
   \begin{itemize}
   \item Bilbiie (2008, 2020); Beck-Friis and Willems (2017); Ascari et al.\ (2023); Bilbiie et al.\ (2024).
   \end{itemize}
 \sep
-\item \textbf{A testable implication of the policy regime} in the cross-section of consumption.
+\item \textbf{A prediction we take back to the data:} after a news shock the real interest rate should rise. It does.
 \end{itemize}
 \end{frame}
 
@@ -159,43 +152,88 @@
 \begin{itemize}
 \item U.S.\ quarterly data, \textbf{1981Q4--2019Q4}.
 \sep
+\item This period is regarded as a \textbf{monetary-led regime:} monetary policy is active and fiscal policy stabilises debt (Ascari et al., 2023).
+\sep
 \item \textbf{Macroeconomic variables:} real federal government spending, real GDP, consumption of nondurables and services, federal surplus/GDP, 10-year Treasury rate, federal funds rate, consumer confidence.
 \sep
 \item \textbf{Consumption inequality:} CEX-based indexes of Coibion et al.\ (2017), extended by Mangiante and Meichtry (2025).
-  \begin{itemize}
-  \item Main measure: the cross-sectional standard deviation of household real consumption, $c^{sd}_t$.
-  \end{itemize}
 \end{itemize}
+\end{frame}
+
+\begin{frame}{Measuring consumption inequality}
+\begin{itemize}
+\item \textbf{Source:} the Consumer Expenditure Survey (CEX). Households are interviewed once per quarter, for up to five quarters, and report their spending over the previous three months.
+\sep
+\item \textbf{What counts as consumption:} nondurables, services and selected durables, such as household appliances, televisions and furniture.
+  \begin{itemize}
+  \item House and car purchases are excluded: they resemble investment.
+  \end{itemize}
+\sep
+\item \textbf{Main measure:} the cross-sectional standard deviation of household real consumption, $c^{sd}_t$.
+\sep
+\item \textbf{Alternatives:} the 90th--10th percentile difference and the Gini coefficient.
+\end{itemize}
+\vspace{1mm}
+\fnote{Indexes of Coibion et al.\ (2017), extended to December 2019 by Mangiante and Meichtry (2025).}
 \end{frame}
 
 \begin{frame}{Fiscal news from the Survey of Professional Forecasters}
 \begin{itemize}
-\item SPF forecasts of government spending growth give a series that responds contemporaneously to fiscal news (Forni and Gambetti, 2016):
+\item SPF forecasts of government spending growth respond contemporaneously to fiscal news (Forni and Gambetti, 2016):
 \end{itemize}
 \[
-F_t(1,H)=\sum_{h=1}^{H}\hat{E}^{I}_t\,\Delta g_{t+h}
+F_t(1,4)=\sum_{h=1}^{4}\hat{E}_t\,\Delta g_{t+h}\qquad\text{($\hat{E}_t\Delta g_{t+h}$: mean forecast of spending growth $h$ quarters ahead)}
 \]
 \begin{itemize}
-\item $\hat{E}^{I}_t\Delta g_{t+h}$: the $h$-quarter-ahead mean forecast of spending growth.
-\sep
-\item \textbf{Baseline: $F_t(1,4)$.}
-\sep
-\item Alternative: the forecast revision $n_t(1,H)=F_t(1,H)-F_{t-1}(2,H+1)$, which compares two survey rounds over the same calendar quarters.
+\item Spending forecasts also move with the outlook. \textbf{We remove this cyclical component,} using the forecast of GDP growth made in the previous quarter:
 \end{itemize}
+\[
+\tilde F_t=F_t(1,4)-\hat b\,F^{y}_{t-1}(1,4)
+\]
+\begin{itemize}
+\item Last quarter's forecast is predetermined, so news about growth arriving in quarter $t$ does not enter $\tilde F_t$.
+\end{itemize}
+\vspace{1mm}
+\fnote{$F^{y}_{t-1}(1,4)$: SPF mean forecast of GDP growth over the following four quarters. $\hat b$: OLS slope (1.58).}
 \end{frame}
 
 \begin{frame}{VAR and identification}
 \begin{itemize}
-\item \textbf{Bayesian VAR:} government spending, the SPF forecast of GDP growth, $F_t(1,4)$, the other macroeconomic variables, and $c^{sd}_t$. Four lags, Minnesota prior.
+\item \textbf{Bayesian VAR:} government spending, $\tilde F_t$, real GDP, consumption, the other macroeconomic variables, and $c^{sd}_t$. Four lags, Minnesota prior.
 \sep
 \item \textbf{Recursive identification} (Forni and Gambetti, 2016):
   \begin{itemize}
   \item \textbf{surprise:} the innovation to government spending;
-  \item \textbf{news:} the innovation to $F_t(1,4)$ orthogonal to current spending and to the SPF forecast of GDP growth over the same four quarters.
+  \item \textbf{news:} the innovation to $\tilde F_t$ orthogonal to it.
   \end{itemize}
 \sep
-\item \textbf{Informationally sufficient} (Forni and Gambetti, 2014): neither shock is predicted by the principal components of FRED-QD.
+\item \textbf{Informational sufficiency} (Forni and Gambetti, 2014): neither shock is predicted by the principal components of FRED-QD at the 5\% level.
 \end{itemize}
+\end{frame}
+
+\begin{frame}{The identified shocks}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\centering
+\textbf{Surprise shock}\par\vspace{1mm}
+\includegraphics[width=0.92\textwidth]{bvar_shock_surprise.png}
+\begin{itemize}
+\item[1.] Reagan's nondefense cuts (1983Q4)
+\item[2.] Military procurement (1994Q3, 1999Q4)
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\textbf{News shock}\par\vspace{1mm}
+\includegraphics[width=0.92\textwidth]{bvar_shock_news.png}
+\begin{itemize}
+\item[1.] Emergency Deficit Control Act (1986Q1)
+\item[2.] Fall of the Berlin Wall (1989Q4)
+\item[3.] Afghanistan War (2001Q4)
+\item[4.] Obama fiscal stimulus (2009Q1)
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}{A surprise shock reduces consumption inequality}
@@ -208,7 +246,7 @@ F_t(1,H)=\sum_{h=1}^{H}\hat{E}^{I}_t\,\Delta g_{t+h}
 \item \textbf{Consumption inequality falls} persistently, as in Anderson et al.\ (2016) and Ma (2019).
 \end{itemize}
 \vspace{1mm}
-\fnote{Median response and 68\% bands. Horizon in quarters.}
+\fnote{Median response and 68\% bands. Horizon in quarters. All responses: \hyperlink{app:bvarsurprise}{appendix}.}
 \end{frame}
 
 \begin{frame}{A news shock increases consumption inequality}
@@ -216,7 +254,7 @@ F_t(1,H)=\sum_{h=1}^{H}\hat{E}^{I}_t\,\Delta g_{t+h}
 \includegraphics[width=0.74\textwidth]{bvar_news_inequality.png}
 \vspace{3mm}
 \begin{itemize}
-\item Government spending rises progressively and peaks after about two and a half years.
+\item Government spending rises progressively and peaks after about two years.
 \sep
 \item \textbf{Consumption inequality rises} on announcement and stays higher for about a year. This is the new finding.
 \end{itemize}
@@ -224,45 +262,21 @@ F_t(1,H)=\sum_{h=1}^{H}\hat{E}^{I}_t\,\Delta g_{t+h}
 \fnote{Median response and 68\% bands. Horizon in quarters. All responses: \hyperlink{app:bvarfull}{appendix}.}
 \end{frame}
 
-\begin{frame}{The identified shocks}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.48\textwidth}
-\centering
-\textbf{Surprise shock}\par\vspace{1mm}
-\includegraphics[width=0.92\textwidth]{figB10_shock_surprise.png}
-\begin{itemize}
-\item[1.] Reagan's nondefense cuts (1983Q4)
-\item[2.] Military procurement (1994Q3, 1999Q4)
-\end{itemize}
-\end{column}
-\begin{column}{0.48\textwidth}
-\centering
-\textbf{News shock}\par\vspace{1mm}
-\includegraphics[width=0.92\textwidth]{figB11_shock_news.png}
-\begin{itemize}
-\item[1.] Emergency Deficit Control Act (1986Q1)
-\item[2.] Fall of the Berlin Wall (1989Q4)
-\item[3.] Afghanistan War (2001Q4)
-\item[4.] Obama fiscal stimulus (2009Q1)
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-
 \begin{frame}{Robustness}
+\hypertarget{main:robust}{}
 The response of inequality to a news shock holds when we
 \vspace{3mm}
 \begin{itemize}
-\item replace $c^{sd}_t$ with the 90th--10th percentile difference or the Gini coefficient;
+\item replace $c^{sd}_t$ with the 90th--10th percentile difference or the Gini coefficient;\applink{app:measures}
 \sep
-\item estimate a FAVAR: the VAR augmented with three FRED-QD factors;
+\item replace $\tilde F_t$ with the forecast revision $n_t(1,4)$;\applink{app:n}
 \sep
-\item replace $F_t(1,4)$ with the forecast revision $n_t(1,4)$.
+\item control for the current forecast of GDP growth inside the VAR, instead of removing last quarter's;\applink{app:internal}
+\sep
+\item estimate a FAVAR: the VAR augmented with three FRED-QD factors.\applink{app:favar}
 \end{itemize}
-\vspace{6mm}
-\textbf{A model has to deliver opposite signs for the two components of the same fiscal instrument.}\par
-\vspace{3mm}
-\fnote{Figures: \hyperlink{app:measures}{inequality measures}, \hyperlink{app:favar}{FAVAR}.}
+\vspace{5mm}
+\textbf{A model has to deliver opposite signs for the two components of the same fiscal instrument.}
 \end{frame}
 
 % =====================================================================
@@ -271,27 +285,23 @@ The response of inequality to a news shock holds when we
 \begin{frame}{The model: two types of households}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.47\textwidth}
-\hbox{\fcolorbox{navy}{white}{\parbox[t][38mm][t]{0.93\textwidth}{\vspace{1mm}
-\textbf{\color{navy}Savers} (share $1-\lambda$)\par\vspace{1.5mm}
-\begin{itemize}
-\item Hold government bonds and own the firms.
-\item Smooth consumption, so they react to the \textbf{real interest rate}:
-\end{itemize}
-\vspace{-1mm}
-\[c^S_t=E_tc^S_{t+1}-\sigma r_t\]}}}
+\centering
+\fcolorbox{navy}{white}{\parbox[t][26mm][t]{0.86\textwidth}{\small\vspace{0.5mm}
+\textbf{\color{navy}Savers} (share $1-\lambda$)\par\vspace{1mm}
+Hold bonds and own the firms. They smooth consumption, so they react to the \textbf{real interest rate}:
+\vspace{-1.5mm}
+\[c^S_t=E_tc^S_{t+1}-\sigma r_t\]}}
 \end{column}
 \begin{column}{0.47\textwidth}
-\hbox{\fcolorbox{accent}{white}{\parbox[t][38mm][t]{0.93\textwidth}{\vspace{1mm}
-\textbf{\color{accent}Hand-to-mouth households} (share $\lambda$)\par\vspace{1.5mm}
-\begin{itemize}
-\item Hold no assets.
-\item Consume their income every period:
-\end{itemize}
-\vspace{-1mm}
-\[C^H_t=W_tL^H_t+\frac{\tau^D}{\lambda}D_t-\frac{\alpha}{\lambda}T_t\]}}}
+\centering
+\fcolorbox{accent}{white}{\parbox[t][26mm][t]{0.86\textwidth}{\small\vspace{0.5mm}
+\textbf{\color{accent}Hand-to-mouth households} (share $\lambda$)\par\vspace{1mm}
+Hold no assets and consume their income every period:
+\vspace{-1.5mm}
+\[C^H_t=W_tL^H_t+\frac{\tau^D}{\lambda}D_t-\frac{\alpha}{\lambda}T_t\]}}
 \end{column}
 \end{columns}
-\vspace{3mm}
+\vspace{5mm}
 \begin{itemize}
 \item \textbf{Firms:} monopolistic competition and sticky prices. Profits $D_t$ fall when wages rise; $\tau^D$ is the share redistributed to hand-to-mouth households.
 \sep
@@ -316,28 +326,24 @@ The response of inequality to a news shock holds when we
 \fnote{$\gt_t$: government spending as a share of steady-state output. $q\equiv1/(1-\lambda)$, $z\equiv\eta\sigma/(1+\eta\sigma)$.}
 \end{frame}
 
-\begin{frame}{Two shocks and two policy regimes}
+\begin{frame}{Shocks and policy}
 \begin{itemize}
-\item Government spending, with anticipation lag $j$:
+\item \textbf{Government spending,} with anticipation lag $j$:
 \[
 g_t=\rho_G\,g_{t-1}+\varepsilon_{G,t-j},\qquad j=0\ \ \text{\textbf{surprise}},\qquad j=4\ \ \text{\textbf{news}, announced one year ahead}
 \]
+\item \textbf{Monetary policy is active:} the central bank raises the real rate when inflation rises.
+\[
+r^N_t=\rho_Rr^N_{t-1}+(1-\rho_R)\left(\phi_\pi\pi_t+\phi_yy_t\right),\qquad \phi_\pi>1
+\]
+\item \textbf{Fiscal policy stabilises debt:} higher spending is backed by future taxes.
+\[
+t_t=\rho_Tt_{t-1}+(1-\rho_T)\left(\phi_{TB}\,b^G_{t-1}+\phi_{TG}\,g_t\right),\qquad \phi_{TB}>0
+\]
 \end{itemize}
-\begin{center}
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{40mm}>{\raggedright\arraybackslash}p{47mm}>{\raggedright\arraybackslash}p{47mm}@{}}
-\toprule
- & \textbf{Monetary-led regime} & \textbf{Fiscally-led regime}\\
-\midrule
-Taylor rule & fights inflation, $\phi_\pi>1$ & accommodates, $\phi_\pi<1$\\
-Tax rule & taxes rise with debt & taxes do not respond\\
-Higher spending is & backed by future taxes & unbacked: inflation erodes the debt\\
-\textbf{Real rate while spending is high} & \up & \down\\[0.5mm]
-\bottomrule
-\end{tabular}
-\end{center}
+\takeaway{While spending is high, the real interest rate is high.}
 \vspace{1mm}
-\fnote{Regimes as in Leeper (1991). Policy rules: \hyperlink{app:policy}{appendix}.}
+\fnote{The monetary-led regime of Leeper (1991), the one attributed to our sample (Ascari et al., 2023).}
 \end{frame}
 
 \begin{frame}{Surprise and news work through different channels}
@@ -363,7 +369,7 @@ Higher spending is & backed by future taxes & unbacked: inflation erodes the deb
 \begin{itemize}
 \item \textbf{Labour income channel:} only for spending that is actually in place.
 \sep
-\item \textbf{Expectations channel:} the only channel for news, and this is where the policy regime enters.
+\item \textbf{Expectations channel:} the only channel for news, and this is where monetary policy enters.
 \end{itemize}
 \end{frame}
 
@@ -395,36 +401,38 @@ Inequality falls on impact \textbf{if and only if the output multiplier exceeds}
 \begin{frame}{News: it all comes down to the expected real rate}
 \begin{itemize}
 \item At announcement nobody's income has changed: consumption moves only because savers revise the real rates they expect.
-\sep
-\item \textbf{Higher expected real rates:} savers consume less today, wages fall, and hand-to-mouth households are hit hardest.
 \end{itemize}
 \result{\textbf{Corollary 1.} For a transitory news shock,
 \[
 \frac{d\ineq_0}{d\gt_N}=\frac{\sigma(\chi-1)}{1-\lambda\chi}\,\frac{d\sum_{j=0}^{\infty}E_0r_j}{d\gt_N}.
 \]
 A news shock raises inequality if and only if it raises the cumulative expected real rate.}
+\begin{itemize}
+\item \textbf{With active monetary policy} expected real rates rise: savers consume less today, wages fall, and hand-to-mouth households are hit hardest. Inequality \up.
+\end{itemize}
+\vspace{1mm}
 \fnote{The sum runs over the whole horizon, including the period after spending starts, when rates move most. Derivation: \hyperlink{app:news}{appendix}.}
 \end{frame}
 
-\begin{frame}{The regime: the sign for news, the size for surprises}
+\begin{frame}{News and surprise compared}
 \begin{center}
 \renewcommand{\arraystretch}{1.5}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{36mm}>{\raggedright\arraybackslash}p{38mm}>{\raggedright\arraybackslash}p{34mm}>{\raggedright\arraybackslash}p{24mm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{19mm}>{\raggedright\arraybackslash}p{58mm}>{\raggedright\arraybackslash}p{28mm}>{\raggedright\arraybackslash}p{19mm}@{}}
 \toprule
-\textbf{After a news shock} & \textbf{Cumulative expected real rate} & \textbf{Consumption today} & \textbf{Inequality}\\
+ & \textbf{What moves at once} & \textbf{Consumption} & \textbf{Inequality}\\
 \midrule
-Monetary-led regime & \up & \down & \up\\
-Fiscally-led regime & \down & \up & \down\\
+\textbf{News} & only expected real rates, which rise & \down & \up\\
+\textbf{Surprise} & labour income, on top of real rates & direct effect $>0$ & \down\\
 \bottomrule
 \end{tabular}
 \end{center}
 \begin{itemize}
-\item \textbf{Surprise:} the direct effect of spending pushes consumption up in both regimes; the real rate response only changes by how much.
+\item \textbf{Surprise:} spending pushes consumption up directly; higher real rates work against it but do not overturn the fall in inequality.
 \end{itemize}
 \[
 \frac{dc_0}{d\gt_0}=\underbrace{\frac{\lambda z(\chi-1)}{1-\lambda\chi}}_{\text{direct demand effect}\,>\,0}-\underbrace{\sigma\frac{1-\lambda}{1-\lambda\chi}\frac{d\sum_{j=0}^{\infty}E_0r_j}{d\gt_0}}_{\text{real rate response}}
 \]
-\fnote{Under our calibration both regimes clear the threshold of \hyperlink{app:prop2}{Proposition 2}, so a surprise reduces inequality in both.}
+\fnote{Under our calibration the output multiplier clears the threshold of \hyperlink{app:prop2}{Proposition 2}.}
 \end{frame}
 
 \begin{frame}{Calibration}
@@ -446,12 +454,12 @@ $N$ & Anticipation (quarters) & 4\\
 \end{column}
 \begin{column}{0.46\textwidth}
 {\small
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}llr@{}}
 \toprule
-Regime & $\phi_\pi$ & $\phi_{TB}$ & $\phi_{TG}$\\
-\midrule
-Monetary-led & 1.5 & 0.33 & 0.1\\
-Fiscally-led & 0.9 & 0 & 0\\
+$\phi_\pi$ & Taylor rule, inflation & 1.5\\
+$\rho_R$ & Interest-rate smoothing & 0.8\\
+$\phi_{TB}$ & Tax rule, debt & 0.33\\
+$\phi_{TG}$ & Tax rule, spending & 0.1\\
 \bottomrule
 \end{tabular}}
 \vspace{5mm}
@@ -462,10 +470,7 @@ Fiscally-led & 0.9 & 0 & 0\\
 \end{columns}
 \end{frame}
 
-% =====================================================================
-% NUMERICAL
-% =====================================================================
-\begin{frame}{Monetary-led regime: aggregate responses}
+\begin{frame}{Model: aggregate responses}
 \begin{columns}[c,onlytextwidth]
 \begin{column}{0.52\textwidth}
 \centering
@@ -485,7 +490,7 @@ Fiscally-led & 0.9 & 0 & 0\\
 \fnote{Blue: surprise. Red dashed: news, announced four quarters ahead; the vertical line marks implementation.}
 \end{frame}
 
-\begin{frame}{Monetary-led regime: consumption inequality}
+\begin{frame}{Model: consumption inequality}
 \begin{columns}[c,onlytextwidth]
 \begin{column}{0.48\textwidth}
 \centering
@@ -505,60 +510,24 @@ Fiscally-led & 0.9 & 0 & 0\\
 \takeaway{This is the pattern we find in the data.}
 \end{frame}
 
-\begin{frame}{Fiscally-led regime: aggregate responses}
-\begin{columns}[c,onlytextwidth]
-\begin{column}{0.52\textwidth}
-\centering
-\includegraphics[height=66mm]{fig5_regimeF.jpg}
-\end{column}
-\begin{column}{0.44\textwidth}
-\begin{itemize}
-\item \textbf{The two shocks look almost the same.}
-\sep
-\item Spending is not backed by taxes, so prices jump when it is announced and erode the real value of government debt.
-\sep
-\item The central bank does not react: \textbf{the real rate falls}, and consumption and wages rise at once.
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Fiscally-led regime: consumption inequality}
-\begin{columns}[c,onlytextwidth]
-\begin{column}{0.48\textwidth}
-\centering
-\includegraphics[height=66mm]{fig6_regimeF_ineq.jpg}
-\end{column}
-\begin{column}{0.48\textwidth}
-\begin{itemize}
-\item \textbf{Inequality \down{} after both shocks.}
-\sep
-\item News raises demand already at announcement, so hand-to-mouth households gain from the start.
-\sep
-\item Whether spending is anticipated or not makes almost no difference.
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-
 \begin{frame}{Does the real rate really explain it?}
 \begin{columns}[c,onlytextwidth]
-\begin{column}{0.60\textwidth}
+\begin{column}{0.50\textwidth}
 \centering
-\includegraphics[width=\textwidth]{fig7_sufficient.jpg}
+\includegraphics[height=60mm]{fig7_sufficient_M.jpg}
 \end{column}
-\begin{column}{0.36\textwidth}
+\begin{column}{0.46\textwidth}
 \begin{itemize}
-\item Add up the real rate responses over time: the sum is \textbf{positive in the monetary-led regime} and \textbf{negative in the fiscally-led regime}.
+\item Add up the real rate responses to a news shock over time: \textbf{the sum is positive.}
 \sep
-\item This sum alone accounts for about \textbf{93\%} of the impact response of inequality in each regime.
+\item This sum alone accounts for about \textbf{93\%} of the impact response of inequality.
 \sep
-\item The policy rate itself falls on impact in both regimes, so it says little about the regime.
+\item The policy rate itself \emph{falls} on impact, because the economy contracts. Its impact response says little about the policy stance.
 \end{itemize}
 \end{column}
 \end{columns}
 \vspace{2mm}
-\fnote{Responses to a news shock announced four quarters ahead: nominal rate, ex-ante real rate and running cumulative real rate.}
+\fnote{News shock announced four quarters ahead. Blue: nominal rate. Red dashed: ex-ante real rate. Black: running cumulative real rate.}
 \end{frame}
 
 \begin{frame}{Back to the data: the real rate after a news shock}
@@ -568,7 +537,7 @@ Fiscally-led & 0.9 & 0 & 0\\
 \begin{itemize}
 \item \textbf{The real rate rises for about two years} after a news shock, and consumption inequality rises.
 \sep
-\item This is the pattern of the monetary-led regime, the regime the literature attributes to this sample.
+\item This is what the model predicts under active monetary policy.
 \end{itemize}
 \vspace{1mm}
 \fnote{VAR with the Cleveland Fed 10-year real rate in place of the 10-year Treasury rate, 1982Q1--2019Q4. Median and 68\% bands.}
@@ -576,17 +545,15 @@ Fiscally-led & 0.9 & 0 & 0\\
 
 \begin{frame}{Summary}
 \begin{center}
-\renewcommand{\arraystretch}{1.7}
-\begin{tabular}{@{}l@{\hspace{10mm}}l@{\hspace{10mm}}l@{}}
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}l@{\hspace{12mm}}l@{\hspace{12mm}}l@{}}
 \toprule
 \textbf{Consumption inequality} & \textbf{Surprise shock} & \textbf{News shock}\\
 \midrule
 Data, 1981Q4--2019Q4 & \down & \up\\
-Model, monetary-led regime & \down & \up{} until implementation\\
-Model, fiscally-led regime & \down & \down\\
+Model, active monetary policy & \down & \up{} until implementation\\
 \midrule
 Channel & labour income & cumulative expected real rate\\
-Role of the regime & size & \textbf{sign}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -596,11 +563,11 @@ Role of the regime & size & \textbf{sign}\\
 \begin{itemize}
 \item Surprise and news shocks to government spending move consumption inequality in \textbf{opposite directions}.
 \sep
-\item Implemented spending works through labour income; announced spending works through the expected real rate path, which the policy regime governs.
+\item Implemented spending works through labour income; announced spending works through the expected path of real interest rates.
 \sep
-\item Pooling anticipated and unanticipated shocks, or policy regimes, averages over responses of opposite sign.
+\item Pooling anticipated and unanticipated shocks averages over responses of opposite sign.
 \sep
-\item \textbf{Fiscal forward guidance is not distributionally neutral:} its effect depends on the monetary-fiscal mix.
+\item \textbf{Fiscal announcements are not distributionally neutral:} with active monetary policy they raise inequality before any spending takes place.
 \end{itemize}
 \end{frame}
 
@@ -629,13 +596,14 @@ Role of the regime & size & \textbf{sign}\\
 \end{frame}
 
 \begin{frame}{VAR: all responses to a surprise shock}
+\hypertarget{app:bvarsurprise}{}
 \centering
 \includegraphics[width=\textwidth]{bvar_surprise_full.png}
 \vspace{2mm}
 \fnote{Bayesian VAR, four lags, Minnesota prior, 1981Q4--2019Q4. Median response and 68\% bands. Horizon in quarters.}
 \end{frame}
 
-\begin{frame}{VAR: alternative measures of consumption inequality}
+\begin{frame}{Robustness: alternative measures of consumption inequality}
 \hypertarget{app:measures}{}
 \centering
 \includegraphics[width=\textwidth]{bvar_news_inequality_measures.png}
@@ -644,7 +612,31 @@ Role of the regime & size & \textbf{sign}\\
 \item Responses to a news shock of the standard deviation, the 90th--10th percentile difference and the Gini coefficient, each from a separate VAR.
 \end{itemize}
 \vspace{1mm}
-\fnote{Median response and 68\% bands. Horizon in quarters.}
+\fnote{Median response and 68\% bands. Horizon in quarters. \back}
+\end{frame}
+
+\begin{frame}{Robustness: the forecast revision as the news variable}
+\hypertarget{app:n}{}
+\centering
+\includegraphics[width=0.74\textwidth]{bvar_n_news_inequality.png}
+\vspace{3mm}
+\begin{itemize}
+\item $n_t(1,4)$ compares two survey rounds over the same calendar quarters. Inequality rises on announcement; the response is shorter-lived, as the revision carries less news about future spending.
+\end{itemize}
+\vspace{1mm}
+\fnote{News shock. Median response and 68\% bands. Horizon in quarters. \back}
+\end{frame}
+
+\begin{frame}{Robustness: controlling for the growth forecast inside the VAR}
+\hypertarget{app:internal}{}
+\centering
+\includegraphics[width=0.95\textwidth]{bvar_internal_news.png}
+\vspace{3mm}
+\begin{itemize}
+\item $F_t(1,4)$ enters unadjusted, and the current SPF forecast of GDP growth is ordered before it. The news shock is then orthogonal to growth news in the same quarter.
+\end{itemize}
+\vspace{1mm}
+\fnote{News shock. Median response and 68\% bands. Horizon in quarters. \back}
 \end{frame}
 
 \begin{frame}{FAVAR: a surprise shock reduces consumption inequality}
@@ -656,7 +648,7 @@ Role of the regime & size & \textbf{sign}\\
 \item The VAR without the 10-year Treasury rate, augmented with the first three principal components of FRED-QD.
 \end{itemize}
 \vspace{1mm}
-\fnote{Median response and 68\% bands. Horizon in quarters.}
+\fnote{Median response and 68\% bands. Horizon in quarters. \back}
 \end{frame}
 
 \begin{frame}{FAVAR: a news shock increases consumption inequality}
@@ -667,7 +659,7 @@ Role of the regime & size & \textbf{sign}\\
 \item The VAR without the 10-year Treasury rate, augmented with the first three principal components of FRED-QD.
 \end{itemize}
 \vspace{1mm}
-\fnote{Median response and 68\% bands. Horizon in quarters.}
+\fnote{Median response and 68\% bands. Horizon in quarters. \back}
 \end{frame}
 
 \begin{frame}{FAVAR: the real rate after a news shock}
@@ -692,24 +684,6 @@ Role of the regime & size & \textbf{sign}\\
 \end{frame}
 
 % ---------- model details (formal statements) ----------
-\begin{frame}{Model details: policy and regimes}
-\hypertarget{app:policy}{}
-\begin{itemize}
-\item \textbf{Government spending,} with anticipation lag $j$:
-\[
-g_t=\rho_G\,g_{t-1}+\varepsilon_{G,t-j},\qquad j=0\ \text{surprise},\quad j>0\ \text{news}
-\]
-\item \textbf{Tax rule and Taylor rule:}
-\[
-t_t=\rho_Tt_{t-1}+(1-\rho_T)\left(\phi_{TB}\,b^G_{t-1}+\phi_{TG}\,g_t\right),\qquad
-r^N_t=\rho_Rr^N_{t-1}+(1-\rho_R)\left(\phi_\pi\pi_t+\phi_yy_t\right)
-\]
-\item \textbf{Monetary-led regime (M):} $\phi_\pi>1$, taxes stabilise debt.
-\sep
-\item \textbf{Fiscally-led regime (F):} $\phi_\pi<1$, taxes do not stabilise debt.
-\end{itemize}
-\end{frame}
-
 \begin{frame}{Proposition 1: news shocks}
 \hypertarget{app:prop1}{}
 \result{\textbf{Proposition 1.} For a news shock at $t=0$, an increase in expected spending $E_0\gt_N$ with $\gt_0$ unchanged,

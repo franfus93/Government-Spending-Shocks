@@ -3,21 +3,23 @@ slides_favar.py
 Figures for the slides: FAVAR (appendix of the presentation).
 
 Model
-  Factor-augmented VAR ("FAVAR A"), 9 observables and 3 factors.
-  Order: government spending, SPF GDP growth forecast, F(1,4), real GDP, consumption (nondurables + services),
-  federal surplus, fed funds rate, consumer confidence, consumption inequality, and the first three FRED-QD principal components.
-  Recursive identification: the spending news shock is the innovation to F(1,4), ordered after current spending
-  and the SPF GDP growth forecast.
+  Factor-augmented VAR, 8 observables and 3 factors.
+  Fiscal news: F(1,4), the SPF mean forecast of federal spending growth over the next four quarters, purged of last quarter's
+  SPF mean forecast of GDP growth over the following four quarters (OLS residual; the slope is printed when the script runs).
+  Order: government spending, purged F(1,4), real GDP, consumption (nondurables + services), federal surplus,
+  fed funds rate, consumer confidence,
+  consumption inequality, and the first three FRED-QD principal components.
+  Recursive identification: surprise = innovation to government spending; news = innovation to purged F(1,4).
   Bayesian VAR, 4 lags, Minnesota prior (overall tightness 0.2) implemented with dummy observations,
   5,000 posterior draws, 1981Q4-2019Q4. Figures show the median and the 68% band; horizon in quarters.
 
 Figures written to "Slides/Figures Slides/"
-  favar_surprise_inequality.png        the same two panels for the surprise shock (innovation to government spending)
-  favar_news_inequality.png            government spending and consumption inequality (standard deviation)
-  favar_news_inequality_measures.png   consumption inequality: standard deviation, 90-10 gap, Gini
-  favar_news_full.png                  all observable variables except the GDP growth forecast, news shock
-  favar_surprise_full.png              all observable variables except the GDP growth forecast, surprise shock (innovation to government spending)
-  favar_news_realrate.png              government spending, 10-year real rate, consumption inequality
+  favar_surprise_inequality.png        government spending and consumption inequality (s.d.), surprise shock
+  favar_news_inequality.png            the same two panels, news shock
+  favar_news_inequality_measures.png   inequality after news: standard deviation, 90-10 gap, Gini
+  favar_news_full.png                  all observable variables, news shock
+  favar_surprise_full.png              all observable variables, surprise shock
+  favar_news_realrate.png              government spending, 10-year real rate, consumption inequality, news shock
                                             (the real rate is added to the model; sample from 1982Q1)
 
 Data needed (all in Data/): data.xlsx, FRED-QD.csv, SPF_Mean_RGDP_Growth.xlsx, REAINTRATREARAT10Y.csv
@@ -43,6 +45,10 @@ REAL_RATE_REPLACES = None               # variable the real rate replaces; None 
 OUT = os.path.join("Slides", "Figures Slides")
 PREFIX = "favar"
 MEASURES = {"Standard Deviation": "C_SD_LNCONS_SA", "90-10 Gap": "C_9010_LNCONS_SA", "Gini": "GINI"}
+LABELS = {"FEDGOV": "Government Spending", "FY": "GDP Growth Forecast", "F": "$F_t(1,4)$", "F_pre": "$F_t(1,4)$", "N": "$n_t(1,4)$",
+          "GDP": "Real GDP", "C_ndsv": "Consumption", "SUR": "Federal Surplus", "x10YBOND": "Bond Yield", "FED_FUNDS": "Fed Funds Rate",
+          "CSCICP03USM665S": "Consumer Confidence", "RR10": "Real Rate", "C_SD_LNCONS_SA": "Consumption Inequality",
+          "C_9010_LNCONS_SA": "Consumption Inequality", "GINI": "Consumption Inequality"}
 rng = np.random.default_rng(SEED)
 
 # ---------------------------------------------------------------- data
@@ -54,10 +60,11 @@ def load_data():
     f = pd.read_csv("Data/FRED-QD.csv").iloc[2:].copy()
     f["TIME"] = pd.to_datetime(f.sasdate, format="%m/%d/%Y")
     f["C_ndsv"] = 100 * np.log(f.PCNDx.astype(float) + f.PCESVx.astype(float))
-    # SPF mean forecast of real GDP growth over the next four quarters, built like F(1,4)
+    # SPF mean forecast of real GDP growth over the next four quarters, built like F(1,4), and its first lag
     g = pd.read_excel("Data/SPF_Mean_RGDP_Growth.xlsx")
     g["TIME"] = pd.to_datetime(dict(year=g.YEAR, month=3 * g.QUARTER, day=1))
     g["FY"] = g.DRGDP3 + g.DRGDP4 + g.DRGDP5 + g.DRGDP6
+    g["FY_lag"] = g.FY.shift(1)
     # Cleveland Fed 10-year real interest rate (quarterly averages)
     r = pd.read_csv("Data/REAINTRATREARAT10Y.csv")
     r.columns = ["DATE", "RR10"]
@@ -65,16 +72,21 @@ def load_data():
     r["RR10"] = pd.to_numeric(r.RR10, errors="coerce")
     r = r.set_index("DATE").RR10.resample("QS").mean().dropna().reset_index()
     r["TIME"] = r.DATE + pd.offsets.MonthBegin(2)
-    d = (d.merge(f[["TIME", "C_ndsv"]], on="TIME", how="left").merge(g[["TIME", "FY"]], on="TIME", how="left")
+    d = (d.merge(f[["TIME", "C_ndsv"]], on="TIME", how="left").merge(g[["TIME", "FY", "FY_lag"]], on="TIME", how="left")
           .merge(r[["TIME", "RR10"]], on="TIME", how="left"))
     d = d[(d.TIME >= START) & (d.TIME <= END)].reset_index(drop=True)
+    # fiscal news: F(1,4) purged of last quarter's GDP growth forecast (predetermined outlook)
+    X = np.column_stack([np.ones(len(d)), d.FY_lag])
+    b = np.linalg.lstsq(X, d.F, rcond=None)[0]
+    d["F_pre"] = d.F - b[1] * d.FY_lag
+    print(f"purge: F(1,4) = {b[0]:.2f} + {b[1]:.2f} x last quarter's GDP growth forecast + news measure")
     # FRED-QD factors (EM principal components, as in get_factors.m), taken from test_macro_orthogonality.py
     import io, contextlib
     src = open("test_macro_orthogonality.py").read()
-    a, b = src.index("def prepare_missing"), src.index("# ── 3.")
+    a, b_ = src.index("def prepare_missing"), src.index("# ── 3.")
     ns = {"np": np, "pd": pd, "DATA_DIR": "Data"}
     with contextlib.redirect_stdout(io.StringIO()):
-        exec(src[a:b], ns)
+        exec(src[a:b_], ns)
     fac = ns["factor"]
     assert len(fac) == len(d), (len(fac), len(d))
     for i in range(NFACTORS):
@@ -86,11 +98,11 @@ def ar1(x):
     x = x - x.mean()
     return float(x[1:] @ x[:-1] / (x[:-1] @ x[:-1]))
 
-def minnesota_irf(y, p=LAGS, lam=LAM, draws=DRAWS, eps=1e-4):
-    """Posterior draws of Cholesky impulse responses, array (draw, horizon, variable, shock).
-    Normal-inverse-Wishart Minnesota prior with dummy observations (Banbura, Giannone and Reichlin, 2010):
-    prior mean a random walk for persistent series (AR(1) coefficient >= 0.9) and white noise otherwise,
-    lag decay 1/l, diffuse intercept. Explosive draws are discarded."""
+def posterior(y, p=LAGS, lam=LAM, eps=1e-4):
+    """Normal-inverse-Wishart posterior under a Minnesota prior with dummy observations (Banbura, Giannone and
+    Reichlin, 2010): prior mean a random walk for persistent series (AR(1) coefficient >= 0.9) and white noise
+    otherwise, lag decay 1/l, diffuse intercept. Returns posterior mean coefficients B, scale S, degrees of
+    freedom, a square root of inv(X'X), and the data matrices."""
     T, n = y.shape
     delta = np.array([1.0 if ar1(y[:, i]) >= 0.9 else 0.0 for i in range(n)])
     sig = np.empty(n)
@@ -113,6 +125,13 @@ def minnesota_irf(y, p=LAGS, lam=LAM, draws=DRAWS, eps=1e-4):
         Lx = np.linalg.cholesky((XtXi + XtXi.T) / 2)
     except np.linalg.LinAlgError:
         Lx = np.linalg.inv(np.linalg.qr(Xs, mode="r"))
+    return B, S, df, Lx, X, Y
+
+def minnesota_irf(y, p=LAGS, draws=DRAWS):
+    """Posterior draws of Cholesky impulse responses, array (draw, horizon, variable, shock). Explosive draws are discarded."""
+    n = y.shape[1]
+    B, S, df, Lx, _, _ = posterior(y, p)
+    k = n * p + 1
     out = np.empty((draws, HOR, n, n))
     i = 0
     while i < draws:
@@ -134,18 +153,16 @@ def minnesota_irf(y, p=LAGS, lam=LAM, draws=DRAWS, eps=1e-4):
         i += 1
     return out
 
-LABELS = {"FEDGOV": "Government Spending", "FY": "GDP Growth Forecast", "F": "$F_t(1,4)$", "GDP": "Real GDP",
-          "C_ndsv": "Consumption", "SUR": "Federal Surplus", "x10YBOND": "Bond Yield", "FED_FUNDS": "Fed Funds Rate",
-          "CSCICP03USM665S": "Consumer Confidence", "RR10": "Real Rate", "C_SD_LNCONS_SA": "Consumption Inequality",
-          "C_9010_LNCONS_SA": "Consumption Inequality", "GINI": "Consumption Inequality"}
+def columns(extras, ineq, news="F_pre", before_news=()):
+    return ["FEDGOV"] + list(before_news) + [news, "GDP", "C_ndsv"] + extras + [ineq] + [f"PC{i + 1}" for i in range(NFACTORS)]
 
-def irfs(d, extras, ineq):
+def irfs(d, extras, ineq, news="F_pre", before_news=()):
     """Responses to the news shock and to the surprise shock: two dicts, variable -> array (draw, horizon)."""
-    cols = ["FEDGOV", "FY", "F", "GDP", "C_ndsv"] + extras + [ineq] + [f"PC{i + 1}" for i in range(NFACTORS)]
+    cols = columns(extras, ineq, news, before_news)
     assert d[cols].notna().all().all(), d[cols].isna().sum()
     irf = minnesota_irf(d[cols].to_numpy(float))
-    news, surprise = cols.index("F"), cols.index("FEDGOV")
-    return ({v: irf[:, :, i, news] for i, v in enumerate(cols)}, {v: irf[:, :, i, surprise] for i, v in enumerate(cols)})
+    s_news, s_sur = cols.index(news), cols.index("FEDGOV")
+    return ({v: irf[:, :, i, s_news] for i, v in enumerate(cols)}, {v: irf[:, :, i, s_sur] for i, v in enumerate(cols)})
 
 # ---------------------------------------------------------------- plotting (same look as the other slide figures)
 plt.rcParams.update({"font.family": "serif", "font.serif": ["STIXGeneral", "Times New Roman", "DejaVu Serif"],
@@ -191,7 +208,7 @@ if __name__ == "__main__":
     d = load_data()
     print(f"sample {d.TIME.min().date()} to {d.TIME.max().date()}, {len(d)} quarters")
 
-    # 1. inequality after a news shock: spending and inequality, for each inequality measure
+    # 1. inequality after the two shocks: spending and inequality; inequality measures after news
     both = {m: irfs(d, EXTRAS, v) for m, v in MEASURES.items()}
     res = {m: both[m][0] for m in MEASURES}
     base, base_surprise = both["Standard Deviation"]
@@ -201,22 +218,21 @@ if __name__ == "__main__":
     report("fed funds rate", base["FED_FUNDS"])
     for m, v in MEASURES.items():
         report(f"inequality ({m})", res[m][v])
+    print("surprise shock, baseline model")
+    report("government spending", base_surprise["FEDGOV"])
+    report("consumption (ND + S)", base_surprise["C_ndsv"])
+    report("inequality (Standard Deviation)", base_surprise["C_SD_LNCONS_SA"])
     figure([(base_surprise["FEDGOV"], "Government Spending"), (base_surprise["C_SD_LNCONS_SA"], "Consumption Inequality")],
            f"{PREFIX}_surprise_inequality.png")
     figure([(base["FEDGOV"], "Government Spending"), (base["C_SD_LNCONS_SA"], "Consumption Inequality")],
            f"{PREFIX}_news_inequality.png")
     figure([(res[m][v], m) for m, v in MEASURES.items()], f"{PREFIX}_news_inequality_measures.png")
 
-    # 2. full set of responses, news and surprise shocks. The SPF GDP growth forecast stays in the model
-    #    but is not plotted; factors, if any, are not plotted either.
-    shown = [v for v in base if v != "FY" and not v.startswith("PC")]
+    # 2. full set of responses, news and surprise shocks (factors, if any, are not plotted)
+    shown = [v for v in base if not v.startswith("PC")]
     ncols = 5 if len(shown) > 8 else 4
     figure([(base[v], LABELS[v]) for v in shown], f"{PREFIX}_news_full.png", ncols=ncols)
     figure([(base_surprise[v], LABELS[v]) for v in shown], f"{PREFIX}_surprise_full.png", ncols=ncols)
-    print("surprise shock, baseline model")
-    report("government spending", base_surprise["FEDGOV"])
-    report("consumption (ND + S)", base_surprise["C_ndsv"])
-    report("inequality (Standard Deviation)", base_surprise["C_SD_LNCONS_SA"])
 
     # 3. real rate after a news shock: Cleveland Fed 10-year real rate, sample from 1982Q1
     dr = d[d.RR10.notna()].reset_index(drop=True)
