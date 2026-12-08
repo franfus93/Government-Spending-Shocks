@@ -43,7 +43,8 @@ SPECS = {"baseline: SPF GDP forecast + revision (same survey)": ["FY", "nY"],
          "capacity utilisation + consumer sentiment (earlier result)": ["CU", "SENT"]}
 PLOT = {"capacity utilisation + Greenbook GDP": "cu_greenbook", "capacity utilisation + previous-round SPF GDP forecast": "cu_spf_lag",
         "unemployment + previous-round SPF GDP forecast": "un_spf_lag",
-        "capacity utilisation + unemployment + previous-round SPF GDP forecast": "cu_un_spf_lag"}
+        "capacity utilisation + unemployment + previous-round SPF GDP forecast": "cu_un_spf_lag",
+        "capacity utilisation + unemployment": "cu_un"}
 out = []
 for tag, M in (("bvar", B), ("favar", V)):
     M.OUT = "Figures"
