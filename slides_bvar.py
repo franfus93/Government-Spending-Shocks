@@ -1,0 +1,194 @@
+"""
+slides_bvar.py
+Figures for the slides: BVAR (main body of the presentation).
+
+Model
+  VAR without factors ("BVAR V1"), 10 variables.
+  Order: government spending, SPF GDP growth forecast, F(1,4), real GDP, consumption (nondurables + services),
+  federal surplus, 10-year bond yield, fed funds rate, consumer confidence, consumption inequality.
+  Recursive identification: the spending news shock is the innovation to F(1,4), ordered after current spending
+  and the SPF GDP growth forecast.
+  Bayesian VAR, 4 lags, Minnesota prior (overall tightness 0.4) implemented with dummy observations,
+  5,000 posterior draws, 1981Q4-2019Q4. Figures show the median and the 68% band; horizon in quarters.
+
+Figures written to "Slides/Figures Slides/" (news shock only)
+  bvar_news_inequality.png            government spending and consumption inequality (standard deviation)
+  bvar_news_inequality_measures.png   consumption inequality: standard deviation, 90-10 gap, Gini
+  bvar_news_realrate.png              government spending, 10-year real rate, consumption inequality
+                                            (the real rate replaces the 10-year bond yield; sample from 1982Q1)
+
+Data needed (all in Data/): data.xlsx, FRED-QD.csv, SPF_Mean_RGDP_Growth.xlsx, REAINTRATREARAT10Y.csv
+Run from the repository root:  python slides_bvar.py
+"""
+import os, warnings
+import numpy as np
+import pandas as pd
+from scipy.stats import invwishart
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.ticker import FormatStrFormatter
+warnings.filterwarnings("ignore")
+
+# ---------------------------------------------------------------- settings
+LAGS, LAM, DRAWS, HOR, SEED = 4, 0.4, 5000, 17, 2026
+START, END = "1981-12-01", "2019-12-01"            # quarters are dated by their last month, as in data.xlsx
+EXTRAS = ["SUR", "x10YBOND", "FED_FUNDS", "CSCICP03USM665S"]
+NFACTORS = 0
+REAL_RATE_REPLACES = "x10YBOND"               # variable the real rate replaces; None = add it to the model
+OUT = os.path.join("Slides", "Figures Slides")
+PREFIX = "bvar"
+MEASURES = {"Standard Deviation": "C_SD_LNCONS_SA", "90-10 Gap": "C_9010_LNCONS_SA", "Gini": "GINI"}
+rng = np.random.default_rng(SEED)
+
+# ---------------------------------------------------------------- data
+def load_data():
+    d = pd.read_excel("Data/data.xlsx", sheet_name="Import")
+    d = d[d.TIME.notna()].copy()
+    d["TIME"] = pd.to_datetime(d.TIME)
+    # consumption of nondurables and services (FRED-QD), 100 x log
+    f = pd.read_csv("Data/FRED-QD.csv").iloc[2:].copy()
+    f["TIME"] = pd.to_datetime(f.sasdate, format="%m/%d/%Y")
+    f["C_ndsv"] = 100 * np.log(f.PCNDx.astype(float) + f.PCESVx.astype(float))
+    # SPF mean forecast of real GDP growth over the next four quarters, built like F(1,4)
+    g = pd.read_excel("Data/SPF_Mean_RGDP_Growth.xlsx")
+    g["TIME"] = pd.to_datetime(dict(year=g.YEAR, month=3 * g.QUARTER, day=1))
+    g["FY"] = g.DRGDP3 + g.DRGDP4 + g.DRGDP5 + g.DRGDP6
+    # Cleveland Fed 10-year real interest rate (quarterly averages)
+    r = pd.read_csv("Data/REAINTRATREARAT10Y.csv")
+    r.columns = ["DATE", "RR10"]
+    r["DATE"] = pd.to_datetime(r.DATE)
+    r["RR10"] = pd.to_numeric(r.RR10, errors="coerce")
+    r = r.set_index("DATE").RR10.resample("QS").mean().dropna().reset_index()
+    r["TIME"] = r.DATE + pd.offsets.MonthBegin(2)
+    d = (d.merge(f[["TIME", "C_ndsv"]], on="TIME", how="left").merge(g[["TIME", "FY"]], on="TIME", how="left")
+          .merge(r[["TIME", "RR10"]], on="TIME", how="left"))
+    d = d[(d.TIME >= START) & (d.TIME <= END)].reset_index(drop=True)
+    return d
+
+# ---------------------------------------------------------------- Bayesian VAR with a Minnesota prior
+def ar1(x):
+    x = x - x.mean()
+    return float(x[1:] @ x[:-1] / (x[:-1] @ x[:-1]))
+
+def minnesota_irf(y, p=LAGS, lam=LAM, draws=DRAWS, eps=1e-4):
+    """Posterior draws of Cholesky impulse responses, array (draw, horizon, variable, shock).
+    Normal-inverse-Wishart Minnesota prior with dummy observations (Banbura, Giannone and Reichlin, 2010):
+    prior mean a random walk for persistent series (AR(1) coefficient >= 0.9) and white noise otherwise,
+    lag decay 1/l, diffuse intercept. Explosive draws are discarded."""
+    T, n = y.shape
+    delta = np.array([1.0 if ar1(y[:, i]) >= 0.9 else 0.0 for i in range(n)])
+    sig = np.empty(n)
+    for i in range(n):
+        Xi = np.column_stack([np.ones(T - p)] + [y[p - l:T - l, i] for l in range(1, p + 1)])
+        e = y[p:, i] - Xi @ np.linalg.lstsq(Xi, y[p:, i], rcond=None)[0]
+        sig[i] = e.std(ddof=p + 1)
+    Y = y[p:]
+    X = np.hstack([y[p - l:T - l] for l in range(1, p + 1)] + [np.ones((T - p, 1))])
+    k = n * p + 1
+    Yd = np.vstack([np.diag(delta * sig) / lam, np.zeros((n * (p - 1), n)), np.diag(sig), np.zeros((1, n))])
+    Xd = np.vstack([np.hstack([np.kron(np.diag(np.arange(1, p + 1)), np.diag(sig)) / lam, np.zeros((n * p, 1))]),
+                    np.zeros((n, k)), np.hstack([np.zeros((1, n * p)), [[eps]]])])
+    Ys, Xs = np.vstack([Y, Yd]), np.vstack([X, Xd])
+    df = len(Ys) - k + 2
+    XtXi = np.linalg.inv(Xs.T @ Xs)
+    B = XtXi @ Xs.T @ Ys
+    S = (Ys - Xs @ B).T @ (Ys - Xs @ B)
+    try:
+        Lx = np.linalg.cholesky((XtXi + XtXi.T) / 2)
+    except np.linalg.LinAlgError:
+        Lx = np.linalg.inv(np.linalg.qr(Xs, mode="r"))
+    out = np.empty((draws, HOR, n, n))
+    i = 0
+    while i < draws:
+        Sig = invwishart.rvs(df=df, scale=S, random_state=rng)
+        try:
+            Ls = np.linalg.cholesky((Sig + Sig.T) / 2)
+        except np.linalg.LinAlgError:
+            continue
+        PI = B + Lx @ rng.standard_normal((k, n)) @ Ls.T
+        A = np.zeros((n * p, n * p))
+        A[:n] = PI[:n * p].T
+        A[n:, :-n] = np.eye(n * (p - 1))
+        if np.max(np.abs(np.linalg.eigvals(A))) >= 1:
+            continue
+        M = np.eye(n * p)
+        for h in range(HOR):
+            out[i, h] = M[:n, :n] @ Ls
+            M = M @ A
+        i += 1
+    return out
+
+def news_irfs(d, extras, ineq):
+    """Responses to the spending news shock: dict variable -> array (draw, horizon)."""
+    cols = ["FEDGOV", "FY", "F", "GDP", "C_ndsv"] + extras + [ineq] + [f"PC{i + 1}" for i in range(NFACTORS)]
+    assert d[cols].notna().all().all(), d[cols].isna().sum()
+    irf = minnesota_irf(d[cols].to_numpy(float))
+    s = cols.index("F")
+    return {v: irf[:, :, i, s] for i, v in enumerate(cols)}
+
+# ---------------------------------------------------------------- plotting (same look as the other slide figures)
+plt.rcParams.update({"font.family": "serif", "font.serif": ["STIXGeneral", "Times New Roman", "DejaVu Serif"],
+                     "mathtext.fontset": "stix", "font.size": 20, "axes.linewidth": 0.8})
+
+def panel(ax, z, label):
+    lo, med, hi = np.percentile(z, [16, 50, 84], axis=0)
+    h = np.arange(len(med))
+    ax.fill_between(h, lo, hi, facecolor=(0.8, 0.8, 1.0), edgecolor="k", linewidth=0.8)
+    ax.plot(h, med, "k-.", linewidth=1.8)
+    ax.axhline(0, color="r", linewidth=1.0)
+    ax.set_xlim(0, len(med) - 1)
+    ax.set_xticks([0, 5, 10, 15])
+    ax.margins(y=0)
+    ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
+    ax.set_xlabel(label, fontsize=22)
+
+def figure(panels, name):
+    """panels: list of (responses, label)."""
+    fig, axes = plt.subplots(1, len(panels), figsize=(6.5 * len(panels), 4.6), squeeze=False)
+    for ax, (z, label) in zip(axes[0], panels):
+        panel(ax, z, label)
+    fig.tight_layout(w_pad=3.0)
+    path = os.path.join(OUT, name)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    print("saved", path)
+
+def report(tag, z):
+    lo, med, hi = np.percentile(z, [16, 50, 84], axis=0)
+    print(f"  {tag:34s} impact {med[0]:+.2f} [{lo[0]:+.2f}, {hi[0]:+.2f}]   quarter 4 {med[4]:+.2f} [{lo[4]:+.2f}, {hi[4]:+.2f}]"
+          f"   quarter 8 {med[8]:+.2f} [{lo[8]:+.2f}, {hi[8]:+.2f}]   P(cumulated over first year > 0) {(z[:, :5].sum(1) > 0).mean():.2f}")
+
+# ---------------------------------------------------------------- main
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    d = load_data()
+    print(f"sample {d.TIME.min().date()} to {d.TIME.max().date()}, {len(d)} quarters")
+
+    # 1. inequality after a news shock: spending and inequality, for each inequality measure
+    res = {m: news_irfs(d, EXTRAS, v) for m, v in MEASURES.items()}
+    base = res["Standard Deviation"]
+    print("news shock, baseline model")
+    report("government spending", base["FEDGOV"])
+    report("consumption (ND + S)", base["C_ndsv"])
+    report("fed funds rate", base["FED_FUNDS"])
+    for m, v in MEASURES.items():
+        report(f"inequality ({m})", res[m][v])
+    figure([(base["FEDGOV"], "Government Spending"), (base["C_SD_LNCONS_SA"], "Consumption Inequality")],
+           f"{PREFIX}_news_inequality.png")
+    figure([(res[m][v], m) for m, v in MEASURES.items()], f"{PREFIX}_news_inequality_measures.png")
+
+    # 2. real rate after a news shock: Cleveland Fed 10-year real rate, sample from 1982Q1
+    dr = d[d.RR10.notna()].reset_index(drop=True)
+    assert dr.TIME.diff().dropna().dt.days.between(89, 92).all(), "gap in the real-rate sample"
+    if REAL_RATE_REPLACES is None:
+        extras_rr = EXTRAS + ["RR10"]
+    else:
+        extras_rr = ["RR10" if v == REAL_RATE_REPLACES else v for v in EXTRAS]
+    rr = news_irfs(dr, extras_rr, "C_SD_LNCONS_SA")
+    print(f"news shock, model with the 10-year real rate, sample {dr.TIME.min().date()} to {dr.TIME.max().date()}")
+    report("government spending", rr["FEDGOV"])
+    report("10-year real rate", rr["RR10"])
+    report("inequality (Standard Deviation)", rr["C_SD_LNCONS_SA"])
+    figure([(rr["FEDGOV"], "Government Spending"), (rr["RR10"], "Real Rate"),
+            (rr["C_SD_LNCONS_SA"], "Consumption Inequality")], f"{PREFIX}_news_realrate.png")
