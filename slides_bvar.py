@@ -4,12 +4,13 @@ Figures for the slides: BVAR (main body of the presentation).
 
 Model
   VAR without factors, 9 variables.
-  Fiscal news: F(1,4), the SPF mean forecast of federal spending growth over the next four quarters, purged of last quarter's
-  SPF mean forecast of GDP growth over the following four quarters (OLS residual; the slope is printed when the script runs).
-  Order: government spending, purged F(1,4), real GDP, consumption (nondurables + services), federal surplus,
+  Fiscal news: F(1,4), the SPF mean forecast of federal spending growth over the next four quarters, cleaned of the growth
+  outlook as in Romer and Romer (2004): OLS residual of F(1,4) on the SPF mean forecast of GDP growth over the same four
+  quarters and on the revision of that forecast since the previous survey (coefficients printed when the script runs).
+  Order: government spending, cleaned F(1,4), real GDP, consumption (nondurables + services), federal surplus,
   10-year bond yield, fed funds rate, consumer confidence,
   consumption inequality.
-  Recursive identification: surprise = innovation to government spending; news = innovation to purged F(1,4).
+  Recursive identification: surprise = innovation to government spending; news = innovation to cleaned F(1,4).
   Bayesian VAR, 4 lags, Minnesota prior (overall tightness 0.2) implemented with dummy observations,
   5,000 posterior draws, 1981Q4-2019Q4. Figures show the median and the 68% band; horizon in quarters.
 
@@ -23,7 +24,7 @@ Figures written to "Slides/Figures Slides/"
                                             (the real rate replaces the 10-year bond yield; sample from 1982Q1)
   bvar_shock_surprise.png, bvar_shock_news.png   the identified shock series, with the episodes marked on the slide
   bvar_n_news_inequality.png                robustness: the forecast revision n(1,4) as the news variable
-  bvar_internal_news.png                    robustness: unpurged F(1,4) with the current GDP growth forecast ordered before
+  bvar_internal_news.png                    robustness: unadjusted F(1,4) with the GDP growth forecast ordered before
                                             it inside the VAR (spending, consumption, inequality)
 
 Data needed (all in Data/): data.xlsx, FRED-QD.csv, SPF_Mean_RGDP_Growth.xlsx, REAINTRATREARAT10Y.csv
@@ -48,7 +49,7 @@ REAL_RATE_REPLACES = "x10YBOND"               # variable the real rate replaces;
 OUT = os.path.join("Slides", "Figures Slides")
 PREFIX = "bvar"
 MEASURES = {"Standard Deviation": "C_SD_LNCONS_SA", "90-10 Gap": "C_9010_LNCONS_SA", "Gini": "GINI"}
-LABELS = {"FEDGOV": "Government Spending", "FY": "GDP Growth Forecast", "F": "$F_t(1,4)$", "F_pre": "$F_t(1,4)$", "N": "$n_t(1,4)$",
+LABELS = {"FEDGOV": "Government Spending", "FY": "GDP Growth Forecast", "F": "$F_t(1,4)$", "F_cl": "$F_t(1,4)$", "N": "$n_t(1,4)$",
           "GDP": "Real GDP", "C_ndsv": "Consumption", "SUR": "Federal Surplus", "x10YBOND": "Bond Yield", "FED_FUNDS": "Fed Funds Rate",
           "CSCICP03USM665S": "Consumer Confidence", "RR10": "Real Rate", "C_SD_LNCONS_SA": "Consumption Inequality",
           "C_9010_LNCONS_SA": "Consumption Inequality", "GINI": "Consumption Inequality"}
@@ -63,11 +64,12 @@ def load_data():
     f = pd.read_csv("Data/FRED-QD.csv").iloc[2:].copy()
     f["TIME"] = pd.to_datetime(f.sasdate, format="%m/%d/%Y")
     f["C_ndsv"] = 100 * np.log(f.PCNDx.astype(float) + f.PCESVx.astype(float))
-    # SPF mean forecast of real GDP growth over the next four quarters, built like F(1,4), and its first lag
+    # SPF mean forecast of real GDP growth over the next four quarters, built like F(1,4), and its revision:
+    # the forecast for quarters t+1..t+3 made in t minus the forecast for the same quarters made in t-1
     g = pd.read_excel("Data/SPF_Mean_RGDP_Growth.xlsx")
     g["TIME"] = pd.to_datetime(dict(year=g.YEAR, month=3 * g.QUARTER, day=1))
     g["FY"] = g.DRGDP3 + g.DRGDP4 + g.DRGDP5 + g.DRGDP6
-    g["FY_lag"] = g.FY.shift(1)
+    g["nY"] = (g.DRGDP3 + g.DRGDP4 + g.DRGDP5) - (g.DRGDP4 + g.DRGDP5 + g.DRGDP6).shift(1)
     # Cleveland Fed 10-year real interest rate (quarterly averages)
     r = pd.read_csv("Data/REAINTRATREARAT10Y.csv")
     r.columns = ["DATE", "RR10"]
@@ -75,14 +77,15 @@ def load_data():
     r["RR10"] = pd.to_numeric(r.RR10, errors="coerce")
     r = r.set_index("DATE").RR10.resample("QS").mean().dropna().reset_index()
     r["TIME"] = r.DATE + pd.offsets.MonthBegin(2)
-    d = (d.merge(f[["TIME", "C_ndsv"]], on="TIME", how="left").merge(g[["TIME", "FY", "FY_lag"]], on="TIME", how="left")
+    d = (d.merge(f[["TIME", "C_ndsv"]], on="TIME", how="left").merge(g[["TIME", "FY", "nY"]], on="TIME", how="left")
           .merge(r[["TIME", "RR10"]], on="TIME", how="left"))
     d = d[(d.TIME >= START) & (d.TIME <= END)].reset_index(drop=True)
-    # fiscal news: F(1,4) purged of last quarter's GDP growth forecast (predetermined outlook)
-    X = np.column_stack([np.ones(len(d)), d.FY_lag])
+    # fiscal news: F(1,4) cleaned of the level and the revision of the GDP growth forecast (Romer-Romer style)
+    X = np.column_stack([np.ones(len(d)), d.FY, d.nY])
     b = np.linalg.lstsq(X, d.F, rcond=None)[0]
-    d["F_pre"] = d.F - b[1] * d.FY_lag
-    print(f"purge: F(1,4) = {b[0]:.2f} + {b[1]:.2f} x last quarter's GDP growth forecast + news measure")
+    d["F_cl"] = d.F - X @ b
+    print(f"cleaning: F(1,4) = {b[0]:.2f} + {b[1]:.2f} x GDP growth forecast {b[2]:+.2f} x its revision + news measure"
+          f"  (R2 = {1 - d.F_cl.var() / d.F.var():.2f})")
     return d
 
 # ---------------------------------------------------------------- Bayesian VAR with a Minnesota prior
@@ -145,10 +148,10 @@ def minnesota_irf(y, p=LAGS, draws=DRAWS):
         i += 1
     return out
 
-def columns(extras, ineq, news="F_pre", before_news=()):
+def columns(extras, ineq, news="F_cl", before_news=()):
     return ["FEDGOV"] + list(before_news) + [news, "GDP", "C_ndsv"] + extras + [ineq] + [f"PC{i + 1}" for i in range(NFACTORS)]
 
-def irfs(d, extras, ineq, news="F_pre", before_news=()):
+def irfs(d, extras, ineq, news="F_cl", before_news=()):
     """Responses to the news shock and to the surprise shock: two dicts, variable -> array (draw, horizon)."""
     cols = columns(extras, ineq, news, before_news)
     assert d[cols].notna().all().all(), d[cols].isna().sum()
@@ -201,7 +204,7 @@ def shock_series(d, extras, ineq):
     L = np.linalg.cholesky(S / (df - len(cols) - 1))
     eta = np.linalg.solve(L, (Y - X @ B).T).T
     eta = eta / eta.std(axis=0)
-    return d.TIME.iloc[LAGS:].reset_index(drop=True), eta[:, cols.index("FEDGOV")], eta[:, cols.index("F_pre")]
+    return d.TIME.iloc[LAGS:].reset_index(drop=True), eta[:, cols.index("FEDGOV")], eta[:, cols.index("F_cl")]
 
 def shock_figure(dates, shock, events, name):
     """events: list of (label, 'YYYY-MM-01')."""
@@ -288,7 +291,7 @@ if __name__ == "__main__":
     figure([(nn["FEDGOV"], "Government Spending"), (nn["C_SD_LNCONS_SA"], "Consumption Inequality")],
            f"{PREFIX}_n_news_inequality.png")
 
-    # 6. robustness: internal correction (unpurged F(1,4), current GDP growth forecast ordered before it)
+    # 6. robustness: internal correction (unadjusted F(1,4), GDP growth forecast ordered before it)
     ic, _ = irfs(d, EXTRAS, "C_SD_LNCONS_SA", news="F", before_news=("FY",))
     print("news shock, internal correction")
     report("government spending", ic["FEDGOV"])
