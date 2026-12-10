@@ -335,3 +335,5 @@ if __name__ == "__main__":
         report("surprise: inequality", rb_sur["C_SD_LNCONS_SA"])
         figure([(rb["FEDGOV"], "Government Spending"), (rb["C_ndsv"], "Consumption"),
                 (rb["C_SD_LNCONS_SA"], "Consumption Inequality")], f"{PREFIX}_{tag}_news.png")
+        full = [v for v in rb if not v.startswith("PC")]
+        figure([(rb[v], LABELS.get(v, "$F_t(1,4)$")) for v in full], f"{PREFIX}_{tag}_news_full.png", ncols=5 if len(full) > 8 else 4)
