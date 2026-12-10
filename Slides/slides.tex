@@ -96,13 +96,13 @@
 % =====================================================================
 \begin{frame}{Motivation}
 \begin{itemize}
-\item \textbf{Fiscal policy is anticipated.} Spending and tax changes are announced well before they \\ take effect, and agents adjust in advance.
+\item \textbf{Fiscal policy is anticipated.} Spending and tax changes are announced well before they take effect, and agents adjust in advance (Ramey, 2011; Leeper et al., 2013).
 \sep
-\item Fiscal shocks  have a \textbf{surprise} and a \textbf{news} component,  propagating through distinct channels.
+\item Fiscal shocks have a \textbf{surprise} and a \textbf{news} component, propagating through distinct channels (Forni and Gambetti, 2016; Ben Zeev and Pappa, 2017).
 \sep
-\item At the aggregate level, anticipated spending is contractionary at announcement when  monetary policy is active (Ascari et al., 2023).
+\item At the aggregate level, anticipated spending is contractionary at announcement when monetary policy is active (Ascari et al., 2023).
 \sep
-\item \textbf{The distributional effects of fiscal anticipation are underexplored.} The evidence concerns surprise shocks, which reduce consumption inequality (Gal\'i et al., 2007).
+\item \textbf{The distributional effects of fiscal anticipation are underexplored.} The evidence concerns surprise shocks, which reduce consumption inequality (Anderson et al., 2016; Ma, 2019).
 \end{itemize}
 \end{frame}
 
@@ -120,7 +120,7 @@
 \begin{itemize}
 \item \textbf{Data.} Surprise shocks reduce consumption inequality; news shocks increase it.
 \sep
-\item \textbf{Model.} A two-agent New Keynesian model with active monetary policy delivers the same pattern.
+\item \textbf{Model.} A TANK model with active monetary policy delivers the same pattern.
 \sep
 \item \textbf{Mechanism.} The two shocks work through different channels:
   \begin{itemize}
@@ -176,13 +176,13 @@
 
 \begin{frame}{Fiscal news from the Survey of Professional Forecasters}
 \begin{itemize}
-\item SPF forecasts of government spending growth respond contemporaneously to fiscal news (Forni and Gambetti, 2016):
+\item Spending growth forecasts  react contemporaneously to fiscal news (Forni and Gambetti, 2016):
 \end{itemize}
 \[
 F_t(1,4)=\sum_{h=1}^{4}\hat{E}_t\,\Delta g_{t+h}\qquad\text{($\hat{E}_t\Delta g_{t+h}$: mean forecast of spending growth $h$ quarters ahead)}
 \]
 \begin{itemize}
-\item But $F_t(1,4)$ also reflects the growth outlook: its correlation with the SPF forecast of GDP growth is 0.45. \textbf{We remove this component,} as in Romer and Romer (2004).
+\item  $F_t(1,4)$ also reflects the growth outlook: its correlation with the SPF forecast of GDP growth  \\ is 0.45. \textbf{We remove this component}.
 \sep
 \item We regress $F_t(1,4)$ on the SPF forecast of GDP growth, $F^{y}_t(1,4)$, and on its revision since the previous survey, $n^{y}_t$, and keep the residual as our news variable:
 \[
@@ -311,10 +311,13 @@ The response of inequality to a news shock holds when we
 
 \begin{frame}{Shocks and policy}
 \begin{itemize}
-\item \textbf{Government spending,} with anticipation lag $j$:
+\item \textbf{Government spending} is hit by two shocks:
 \[
-g_t=\rho_G\,g_{t-1}+\varepsilon_{G,t-j},\qquad j=0\ \ \text{\textbf{surprise}},\qquad j=4\ \ \text{\textbf{news}, announced one year ahead}
+g_t=\rho_G\,g_{t-1}+\varepsilon^{sur}_{t}+\varepsilon^{news}_{t-N},\qquad N=4
 \]
+$\varepsilon^{sur}_{t}$: \textbf{surprise}, raises spending at once.\quad
+$\varepsilon^{news}_{t-N}$: \textbf{news}, announced $N$ quarters in advance.
+\sep
 \item \textbf{Monetary policy is active:} the central bank raises the real rate when inflation rises.
 \[
 r^N_t=\rho_Rr^N_{t-1}+(1-\rho_R)\left(\phi_\pi\pi_t+\phi_yy_t\right),\qquad \phi_\pi>1
@@ -323,11 +326,10 @@ r^N_t=\rho_Rr^N_{t-1}+(1-\rho_R)\left(\phi_\pi\pi_t+\phi_yy_t\right),\qquad \phi
 \[
 t_t=\rho_Tt_{t-1}+(1-\rho_T)\left(\phi_{TB}\,b^G_{t-1}+\phi_{TG}\,g_t\right),\qquad \phi_{TB}>0
 \]
-\item \textbf{Implication:} while spending is high, the real interest rate is high.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Surprise and news work through different channels}
+\begin{frame}{The mechanism at a glance}
 \centering
 \begin{tikzpicture}[
   box/.style={draw=navy,rounded corners=1.5pt,align=center,font=\footnotesize,inner sep=2pt,minimum height=8.5mm,text width=27mm},
@@ -374,6 +376,8 @@ Inequality falls on impact \textbf{if and only if the output multiplier exceeds}
 \begin{itemize}
 \item \textbf{The difference is the labour income channel.} A surprise reduces inequality even if consumption is mildly crowded out; news reduces it only if consumption rises.
 \end{itemize}
+\vspace{1mm}
+\fnote{$\gt_0$: spending today. $\gt_N$: spending $N$ quarters ahead, announced today ($N=4$). Both as a share of steady-state output.}
 \end{frame}
 
 \begin{frame}{News shocks and the expected real rate}
@@ -387,7 +391,9 @@ Inequality falls on impact \textbf{if and only if the output multiplier exceeds}
 \]
 A news shock raises inequality if and only if it raises the cumulative expected real rate.}
 \begin{itemize}
-\item \textbf{With active monetary policy} the cumulative expected real rate rises: savers consume less today, wages fall, and hand-to-mouth households are hit hardest. Inequality \up.
+\item \textbf{Active monetary policy:} when the announced spending arrives, inflation rises and the central bank raises the policy rate by more. Expected real rates go up.
+\item \textbf{Savers} see this coming and consume less today.
+\item \textbf{Hand-to-mouth households} are hit hardest, as demand and wages fall. Inequality \up.
 \end{itemize}
 \end{frame}
 
@@ -496,7 +502,7 @@ Implied $\chi=2$ and $\lambda\chi=0.6$: \textbf{Assumption A.1 holds.}
 
 \begin{frame}{Back to the data: real rates after a news shock}
 \centering
-\includegraphics[width=\textwidth]{bvar_news_realrate.png}
+\includegraphics[width=\textwidth]{Figures Slides/bvar_news_realrate (1).png}
 \vspace{-5mm}
 \begin{itemize}
 \item \textbf{Real rates rise on announcement} at both the 1-year and the 10-year horizon, and stay higher for about two years. Consumption inequality rises with them.
@@ -668,9 +674,9 @@ Channel & labour income & cumulative expected real rate\\
 
 \begin{frame}{FAVAR: the real rate after a news shock}
 \centering
-\includegraphics[width=\textwidth]{favar_news_realrate.png}
+\includegraphics[width=0.95\textwidth]{favar_news_realrate.png}
 \vspace{3mm}
-\fnote{FAVAR with the Cleveland Fed 1-year and 10-year real rates (last month of each quarter) added, 1982Q1--2019Q4. Median response and 68\% bands.}
+\fnote{FAVAR with the Cleveland Fed 10-year real rate added, 1982Q1--2019Q4. Median response and 68\% bands.}
 \end{frame}
 
 \begin{frame}{FAVAR: all responses to a news shock}
