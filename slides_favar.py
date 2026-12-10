@@ -68,13 +68,15 @@ def load_data():
     g["FY"] = g.DRGDP3 + g.DRGDP4 + g.DRGDP5 + g.DRGDP6
     g["nY"] = (g.DRGDP3 + g.DRGDP4 + g.DRGDP5) - (g.DRGDP4 + g.DRGDP5 + g.DRGDP6).shift(1)
     g["FY_prev"] = g.FY.shift(1)                                # the same forecast, made in the previous survey round
-    # Cleveland Fed 10-year real interest rate (quarterly averages)
-    r = pd.read_csv("Data/REAINTRATREARAT10Y.csv")
+    # Cleveland Fed 10-year real interest rate, monthly: the value for the LAST month of each quarter.
+    # SPF forecasts, which date the news, are collected in the middle of the quarter's second month, so the
+    # third-month rate is observed after the news is out (a quarterly average would mix in pre-news months).
+    r = pd.read_csv("Data/REAINTRATREARAT10Y_monthly.csv")
     r.columns = ["DATE", "RR10"]
     r["DATE"] = pd.to_datetime(r.DATE)
     r["RR10"] = pd.to_numeric(r.RR10, errors="coerce")
-    r = r.set_index("DATE").RR10.resample("QS").mean().dropna().reset_index()
-    r["TIME"] = r.DATE + pd.offsets.MonthBegin(2)
+    r = r[r.DATE.dt.month % 3 == 0].dropna().copy()
+    r["TIME"] = r.DATE
     d = (d.merge(f[["TIME", "C_ndsv"]], on="TIME", how="left").merge(g[["TIME", "FY", "nY", "FY_prev"]], on="TIME", how="left")
           .merge(r[["TIME", "RR10"]], on="TIME", how="left"))
     d = d.merge(greenbook_gdp(), on="TIME", how="left")
