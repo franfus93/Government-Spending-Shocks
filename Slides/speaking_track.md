@@ -1,13 +1,13 @@
 # Fiscal anticipation and consumption inequality: speaking track
 
-Target length: 45 to 50 minutes. The timings below add up to about 47 minutes, which leaves a small buffer for questions during the talk.
+Target length: 45 to 50 minutes. The timings below add up to about 48 minutes, which leaves a small buffer for questions during the talk.
 
 | Part | Slides | Minutes |
 |---|---|---|
 | Introduction | 1 to 5 | 7 |
 | Data and identification | 6 to 10 | 9 |
 | Empirical results | 11 to 13 | 7 |
-| The model | 14 to 21 | 14 |
+| The model | 14 to 21 | 14.5 |
 | Model results and back to the data | 22 to 25 | 7 |
 | Summary and conclusion | 26 to 27 | 3 |
 
@@ -185,7 +185,7 @@ Takeaway: the inequality result does not depend on the choices made.
 
 ---
 
-## The model (14 minutes)
+## The model (14.5 minutes)
 
 Transition line:
 
