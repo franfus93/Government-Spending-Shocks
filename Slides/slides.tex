@@ -337,28 +337,30 @@ t_t=\rho_Tt_{t-1}+(1-\rho_T)\left(\phi_{TB}\,b^G_{t-1}+\phi_{TG}\,g_t\right),\qq
   box/.style={draw=navy,rounded corners=1.5pt,align=center,font=\footnotesize,inner sep=2pt,minimum height=9mm,text width=26mm},
   who/.style={box,minimum height=7.6mm,text width=37mm},
   hot/.style={box,draw=accent,very thick,text width=21mm,minimum height=11mm},
-  chan/.style={font=\footnotesize\itshape,text=accent,anchor=east},
+  note/.style={font=\scriptsize,text=accent,align=center,text width=62mm,anchor=north},
   arr/.style={-{Latex[length=2mm]},navy,thick}]
 % ---------- surprise ----------
 \node[font=\small\bfseries,text=navy,anchor=west] at (-1.4,1.35) {Surprise: \textit{spending rises today}};
-\node[chan] at (12.9,1.35) {labour income channel};
 \node[box] (s1) at (0,0) {Government buys more goods};
 \node[box] (s2) at (3.5,0) {Wages and hours rise};
 \node[who] (s3a) at (7.75,0.52) {\textbf{Hand-to-mouth}\\wages rise, consume more};
 \node[who] (s3b) at (7.75,-0.52) {\textbf{Savers}\\real rates rise, consume less};
 \node[hot] (s4) at (11.75,0) {Inequality \down};
 \draw[arr] (s1)--(s2);
+\draw[accent,thick] (-1.35,-0.62)--(4.85,-0.62);
+\node[note] at (1.75,-0.66) {\textbf{Labour income channel:} works only when spending is actually in place};
 \draw[arr] (s2.east)--(s3a.west); \draw[arr] (s2.east)--(s3b.west);
 \draw[arr] (s3a.east)--(s4.west); \draw[arr] (s3b.east)--(s4.west);
 % ---------- news ----------
 \node[font=\small\bfseries,text=navy,anchor=west] at (-1.4,-2.05) {News: \textit{spending is announced, nothing is bought yet}};
-\node[chan] at (12.9,-2.05) {expectations channel};
 \node[box] (n1) at (0,-3.4) {Savers expect higher real rates};
 \node[box] (n2) at (3.5,-3.4) {They consume less: wages fall};
 \node[who] (n3a) at (7.75,-2.88) {\textbf{Hand-to-mouth}\\live off wages, lose most};
 \node[who] (n3b) at (7.75,-3.92) {\textbf{Savers}\\cushioned by profits, lose less};
 \node[hot] (n4) at (11.75,-3.4) {Inequality \up};
 \draw[arr] (n1)--(n2);
+\draw[accent,thick] (-1.35,-4.02)--(4.85,-4.02);
+\node[note] at (1.75,-4.06) {\textbf{Expectations channel:} the only one at work for news; monetary policy enters here};
 \draw[arr] (n2.east)--(n3a.west); \draw[arr] (n2.east)--(n3b.west);
 \draw[arr] (n3a.east)--(n4.west); \draw[arr] (n3b.east)--(n4.west);
 \end{tikzpicture}
