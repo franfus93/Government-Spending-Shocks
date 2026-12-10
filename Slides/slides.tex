@@ -333,27 +333,35 @@ t_t=\rho_Tt_{t-1}+(1-\rho_T)\left(\phi_{TB}\,b^G_{t-1}+\phi_{TG}\,g_t\right),\qq
 \begin{frame}{The mechanism at a glance}
 \centering
 \begin{tikzpicture}[
-  box/.style={draw=navy,rounded corners=1.5pt,align=center,font=\footnotesize,inner sep=2pt,minimum height=8.5mm,text width=27mm},
-  hot/.style={box,draw=accent,very thick},
+  box/.style={draw=navy,rounded corners=1.5pt,align=center,font=\footnotesize,inner sep=2pt,minimum height=9mm,text width=27mm},
+  who/.style={box,minimum height=7.6mm,text width=39mm},
+  hot/.style={box,draw=accent,very thick,text width=21mm,minimum height=11mm},
   arr/.style={-{Latex[length=2mm]},navy,thick}]
-\node[font=\small\bfseries,text=navy,anchor=west] at (-1.75,0.85) {Surprise: \textit{spending rises today}};
+% ---------- surprise ----------
+\node[font=\small\bfseries,text=navy,anchor=west] at (-1.45,1.25) {Surprise: \textit{spending rises today}};
 \node[box] (s1) at (0,0) {Government buys more goods};
-\node[box] (s2) at (3.6,0) {Firms hire: wages and hours rise};
-\node[box] (s3) at (7.2,0) {Hand-to-mouth\\income rises at once};
-\node[hot] (s4) at (10.8,0) {Inequality \down};
-\draw[arr] (s1)--(s2); \draw[arr] (s2)--(s3); \draw[arr] (s3)--(s4);
-\node[font=\small\bfseries,text=navy,anchor=west] at (-1.75,-1.15) {News: \textit{spending is announced, nothing is bought yet}};
-\node[box] (n1) at (0,-2.0) {Nobody's income has changed};
-\node[box] (n2) at (3.6,-2.0) {Savers revise the real rates they expect};
-\node[box] (n3) at (7.2,-2.0) {Savers change their spending today};
-\node[hot] (n4) at (10.8,-2.0) {Inequality moves against demand};
-\draw[arr] (n1)--(n2); \draw[arr] (n2)--(n3); \draw[arr] (n3)--(n4);
+\node[box] (s2) at (3.45,0) {Firms hire: wages and hours rise};
+\node[who] (s3a) at (7.75,0.46) {\textbf{Hand-to-mouth:} income rises,\\they consume more};
+\node[who] (s3b) at (7.75,-0.46) {\textbf{Savers:} real rates rise,\\they consume less};
+\node[hot] (s4) at (11.75,0) {Inequality \down};
+\draw[arr] (s1)--(s2);
+\draw[arr] (s2.east)--(s3a.west); \draw[arr] (s2.east)--(s3b.west);
+\draw[arr] (s3a.east)--(s4.west); \draw[arr] (s3b.east)--(s4.west);
+% ---------- news ----------
+\node[font=\small\bfseries,text=navy,anchor=west] at (-1.45,-1.55) {News: \textit{spending is announced, nothing is bought yet}};
+\node[box] (n1) at (0,-2.8) {Savers expect higher real rates, and consume less today};
+\node[box] (n2) at (3.45,-2.8) {Demand falls: wages and hours fall};
+\node[who] (n3a) at (7.75,-2.34) {\textbf{Hand-to-mouth:} wages fall,\\consumption falls most};
+\node[who] (n3b) at (7.75,-3.26) {\textbf{Savers:} cushioned by profits,\\consumption falls less};
+\node[hot] (n4) at (11.75,-2.8) {Inequality \up};
+\draw[arr] (n1)--(n2);
+\draw[arr] (n2.east)--(n3a.west); \draw[arr] (n2.east)--(n3b.west);
+\draw[arr] (n3a.east)--(n4.west); \draw[arr] (n3b.east)--(n4.west);
 \end{tikzpicture}
-\vspace{4mm}
+\vspace{3mm}
 \begin{itemize}
-\item \textbf{Labour income channel:} only for spending that is actually in place.
-\item \textbf{Expectations channel:} the only channel for news, and this is where monetary policy enters.
-\item After a surprise both are at work: real rates rise and savers cut back, but the labour income channel dominates.
+\item \textbf{Labour income channel:} spending in place raises wages, which lifts hand-to-mouth households.
+\item \textbf{Expectations channel:} news lowers demand via expected real rates, hitting wage earners most.
 \end{itemize}
 \end{frame}
 
