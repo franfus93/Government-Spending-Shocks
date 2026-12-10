@@ -23,15 +23,15 @@ How to use this: the text is written to be spoken, not read out. Each slide has 
 
 ### 2. Motivation (1.5 minutes)
 
-Takeaway: we know news and surprise differ in the aggregate; we do not know what news does to inequality.
+Takeaway: spending changes are partly surprises and partly announced; we know how the two differ in the aggregate, but for inequality we only know the surprise half.
 
-> "Let me start with why we look at this. Fiscal policy is rarely a surprise. A spending bill is debated, passed and announced months or years before the money is spent, and households and firms react when they hear about it, not when the cheque is written. This is the fiscal foresight point made by Ramey and by Leeper and co-authors.
+> "Let me start with why we look at this. Changes in government spending come in two kinds. Some are genuine surprises. Many are not: a spending bill is debated, passed and announced months or years before the money is spent, and households and firms react when they hear about it, not when the cheque is written.
 >
-> So a change in government spending really has two parts: the part nobody saw coming, the surprise, and the part that was announced in advance, the news. These two need not work in the same way.
+> So a spending shock has two parts: the part nobody saw coming, the surprise, and the part that was announced in advance, the news. There is no reason these should work in the same way.
 >
-> We already know they differ at the aggregate level. Ascari and co-authors show that when monetary policy is active, announced spending is contractionary at the time of the announcement: the economy shrinks before the spending arrives.
+> At the aggregate level we know they do not. With active monetary policy, a surprise increase in spending is expansionary, while Ascari and co-authors show that announced spending is contractionary at the time of the announcement: the economy shrinks before the spending arrives.
 >
-> What we know much less about is who bears that. The evidence on inequality is about surprise shocks, and it says they reduce consumption inequality. Whether the same is true of announcements is an open question, and that is the question of this paper."
+> For inequality we only know half of the picture. The evidence is about surprise shocks, and it says they reduce consumption inequality. What announcements do is an open question, and that is the question of this paper."
 
 ### 3. This paper (1.5 minutes)
 
@@ -45,17 +45,17 @@ Takeaway: one question, an empirical part and a model.
 
 ### 4. Main results (2 minutes)
 
-Takeaway: opposite signs, and one sentence of intuition for each.
+Takeaway: opposite signs, and one sentence of intuition for each. The slide only has the headline; the intuition below is spoken.
 
 > "Here is the punchline, so you know where we are going.
 >
 > In the data, the two shocks move inequality in opposite directions. A surprise increase in spending reduces consumption inequality. A news shock increases it.
 >
-> The model explains this with one idea. Poorer households live off their wages. So they gain the most when demand is strong and lose the most when it is weak. Inequality therefore moves against aggregate demand.
+> A two-agent New Keynesian model with active monetary policy delivers the same pattern, and it tells us why: the two shocks work through different channels.
 >
-> With a surprise, the government is buying goods today. Demand and wages go up at once, and inequality falls.
+> With a surprise, the government is buying goods today. That raises wages, and poorer households, who live off their wages, benefit most. Inequality falls.
 >
-> With news, nothing has been bought yet. But savers understand that once the spending arrives, real interest rates will be higher, and they cut their consumption today. Demand and wages fall, and inequality rises.
+> With news, nothing has been bought yet. But savers expect higher real interest rates once the spending arrives, and they cut their consumption today. Demand falls before any spending takes place, and the households who live off wages lose most. Inequality rises.
 >
 > I will spend most of the model part of the talk making that second step precise."
 
@@ -101,7 +101,7 @@ Takeaway: the news variable is a spending forecast with the growth outlook remov
 
 > "Now the key ingredient: how do we measure fiscal news?
 >
-> We follow Forni and Gambetti. Every quarter, professional forecasters are asked what they expect federal spending growth to be over the coming quarters. We add up their forecasts for the next four quarters. If something is announced that will raise spending next year, this number moves today, before spending does. That is what makes it a measure of news.
+> We follow Forni and Gambetti. Every quarter, professional forecasters are asked what they expect federal spending growth to be over the coming quarters. We add up their forecasts for the next four quarters. These forecasts react immediately to fiscal news: if something is announced that will raise spending next year, this number moves today, before spending does. That is what makes it a measure of news.
 >
 > There is a concern, though. Forecasters' view of spending also reflects their view of the economy. The correlation between this spending forecast and their forecast of GDP growth is 0.45. If we used the raw series, part of what we call fiscal news would just be news about growth.
 >
@@ -145,6 +145,8 @@ Takeaway: confirms the existing result.
 >
 > On the right, consumption inequality falls, and it stays lower for a long time. This is in line with what Anderson and co-authors and Ma find, so on the surprise side we confirm the existing evidence. I think of this slide as a check that our set-up reproduces what is known."
 
+The slide has an "all responses" link to the full set of responses in the appendix, with a link back.
+
 ### 12. A news shock increases consumption inequality (2.5 minutes)
 
 Takeaway: the new result. Slow down here.
@@ -157,7 +159,9 @@ Takeaway: the new result. Slow down here.
 >
 > So we have the same policy instrument, more government spending in both cases, and the opposite effect on inequality, depending only on whether the spending is already happening or has only been announced.
 >
-> If you look at the full set of responses, which is in the appendix, the rest of the picture is consistent with a contraction on announcement: interest rates rise, and consumption declines over the first year."
+> If you look at the full set of responses, which is one click away in the appendix, the rest of the picture is consistent with a contraction on announcement: interest rates rise, and consumption declines over the first year."
+
+Use the "all responses" link here if someone asks about consumption or interest rates; the appendix slide links back.
 
 If asked about consumption: it is about zero on impact and falls within the first year. In the baseline the probability of a fall over the first year is about 0.9. It is weaker under the alternative cleanings, around 0.8.
 
@@ -223,7 +227,7 @@ Takeaway: two shocks, active monetary policy, debt-stabilising fiscal policy.
 
 > "Three ingredients complete the model.
 >
-> Government spending is hit by two shocks. A surprise shock raises spending immediately. A news shock is announced today and raises spending four quarters later.
+> Government spending is hit by two shocks, and they are separate objects in the model, as they are in the data. A surprise shock raises spending immediately. A news shock is announced today and raises spending four quarters later.
 >
 > Monetary policy is active. The central bank follows a Taylor rule and responds to inflation more than one for one.
 >
@@ -231,17 +235,17 @@ Takeaway: two shocks, active monetary policy, debt-stabilising fiscal policy.
 >
 > This combination is the monetary-led regime, which is the one that matches our sample."
 
-### 17. The mechanism in a nutshell (2 minutes)
+### 17. The mechanism at a glance (2.5 minutes)
 
-Takeaway: the diagram. Point at the boxes.
+Takeaway: the diagram. Point at the boxes, left to right, one row at a time.
 
 > "Before the formal results, here is the mechanism in pictures.
 >
-> Top row, the surprise. The government buys more goods. Firms hire, so wages and hours go up. The income of hand-to-mouth households rises at once. Inequality falls. I will call this the labour income channel.
+> Top row, the surprise. The government buys more goods. Firms need more labour, so wages and hours go up. Now look at what happens to the two groups. Hand-to-mouth households see their wages rise and consume more. Savers face higher real interest rates and consume less. The gap between them narrows from both sides, and inequality falls. This is the labour income channel, and it works only when spending is actually in place.
 >
-> Bottom row, the news. Spending is announced but nothing is bought yet. So nobody's income has changed. The only thing that has changed is what savers expect about future real interest rates. They adjust their spending today, and inequality moves against demand. I will call this the expectations channel.
->
-> The labour income channel only operates for spending that is actually in place. The expectations channel is the only one available to news, and it is where monetary policy comes in."
+> Bottom row, the news. Spending is announced but nothing is bought yet. The first thing that changes is what savers expect: higher real rates once the spending arrives. So they consume less today. That lowers demand, and wages fall. Again look at the two groups. Hand-to-mouth households live off wages, so they lose the most. Savers are cushioned by profits, so they lose less. The gap widens, and inequality rises. This is the expectations channel. It is the only one at work for news, and it is where monetary policy comes in."
+
+If asked why savers cut back after a surprise as well: real rates rise in both cases. After a surprise that weakens demand somewhat, but the direct effect of spending on wages dominates.
 
 ### 18. When does a fiscal shock raise inequality? (2 minutes)
 
@@ -254,6 +258,8 @@ Takeaway: two propositions, one condition each.
 > On the right, the surprise shock. Inequality falls on impact if and only if the output multiplier is larger than a threshold, and that threshold is below one. With our calibration it is one half.
 >
 > The difference between the two is the labour income channel. A surprise can reduce inequality even if private consumption is somewhat crowded out, because the spending itself supports wages. News has no such help. It reduces inequality only if consumption actually rises."
+
+On notation, if asked: g-tilde-zero is spending today, and g-tilde-N is spending N quarters ahead as announced today, with N equal to four. Both are measured as a share of steady-state output.
 
 ### 19. News shocks and the expected real rate (2.5 minutes)
 
@@ -271,7 +277,7 @@ Takeaway: the corollary. News works only through expected real rates.
 >
 > That lowers demand and wages now, and hand-to-mouth households are hit hardest. Inequality rises."
 
-### 20. News shocks versus surprise shocks (1 minute)
+### 20. News shocks vs surprise shocks (1 minute)
 
 Takeaway: a side-by-side recap.
 
@@ -313,31 +319,37 @@ Takeaway: inequality rises during anticipation and reverses at implementation.
 
 ### 24. A sufficient statistic: the cumulative real rate (2 minutes)
 
-Takeaway: the plot shows the term in the corollary, and it is positive.
+Takeaway: each line in the plot is a term in the corollary, and the sum is positive.
 
-> "Let me connect this to the corollary, because it makes a sharp prediction.
+> "Let me connect this to the corollary, because it makes a sharp prediction. The formula is on the right, and the plot shows its terms.
 >
 > The dashed line is the real interest rate that savers expect for each quarter after the announcement. It is slightly negative before spending starts, because the economy is contracting and inflation is falling. Then it turns positive and stays positive for a long time.
 >
-> The navy line adds these up. Its end point is the sum in the formula on the right. And it is positive.
+> The navy line adds these up quarter by quarter. Its end point is the sum in the formula. And it is positive.
 >
 > So real rates fall before spending starts and rise afterwards, the second part dominates, the sum is positive, and that is why inequality rises on announcement. In the model this sum accounts for most of the impact response of inequality."
 
 Note for yourself: the slide says 93 percent. Confirm that number against the simulation output before quoting it. Reading the figures gives about 82 percent.
 
+If asked about the policy rate: the grey line shows it falls slightly on impact, because the economy contracts. So the policy rate on impact says little about the policy stance; what matters is the expected path.
+
 ### 25. Back to the data: real rates after a news shock (2 minutes)
 
-Takeaway: the model's mechanism has an observable implication, and it holds.
+Takeaway: the model's mechanism has an observable implication, and it holds at both ends of the yield curve.
 
 > "The model therefore tells us what to look for in the data: real interest rates should rise after a news shock. So we go back to the VAR and add real rates.
 >
-> We use the Cleveland Fed's estimates of the one-year and the ten-year real rate. The ten-year rate is the natural counterpart of the model's sum, because a long-term rate is the market's own average of the short rates expected over its life.
+> We use the Cleveland Fed's estimates of the one-year and the ten-year real rate. We measure them in the last month of each quarter, after the forecasters' survey, so that they reflect the news.
 >
 > And this is what we find. Both real rates rise when the news arrives, and they stay higher for about two years. Consumption inequality rises with them.
+>
+> The ten-year rate is the natural counterpart of the model's sum. A long-term rate is the market's own average of the short rates expected over its life, so it already does the adding up that the navy line did on the previous slide.
 >
 > So the mechanism in the model has an observable implication, and the data bear it out."
 
 If asked how the shapes compare with the model: the ten-year rate has the same hump shape as the long rate the model implies. The one-year rate rises immediately in the data, while in the model the short rate dips first. The reason is that in the model nothing is spent for exactly four quarters, whereas in the data spending starts building up from the first quarter.
+
+If asked whether this depends on the Cleveland Fed's estimates: the result is similar with the fed funds rate less year-on-year PCE inflation.
 
 ---
 
@@ -386,6 +398,10 @@ Note for yourself: on the pre-2009 sample the consumption fall and the surprise 
 **Why a two-agent model and not a full heterogeneous-agent model?**
 
 > "Because it gives closed-form results. The propositions and the corollary tell you exactly which condition delivers which sign. A richer model would add realism on the distribution, but the mechanism, that poorer households' income is more cyclical, is the same."
+
+**The real rate in your model falls before spending starts. Do you see that in the data?**
+
+> "Not in the short rate. In the data the one-year real rate rises as soon as the news arrives. The model's dip comes from assuming that nothing is spent for exactly four quarters. In the data spending starts building up from the first quarter, so the tightening comes sooner. What the model and the data agree on is the long rate: it rises on announcement and has the same hump shape."
 
 **Is the real rate evidence causal?**
 
