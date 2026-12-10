@@ -77,8 +77,13 @@ def load_data():
     r["RR10"] = pd.to_numeric(r.RR10, errors="coerce")
     r = r[r.DATE.dt.month % 3 == 0].dropna().copy()
     r["TIME"] = r.DATE
+    r1 = pd.read_csv("Data/REAINTRATREARAT1YE_monthly.csv")        # Cleveland Fed 1-year real rate, same timing
+    r1.columns = ["TIME", "RR1"]
+    r1["TIME"] = pd.to_datetime(r1.TIME)
+    r1["RR1"] = pd.to_numeric(r1.RR1, errors="coerce")
+    r = r.merge(r1[r1.TIME.dt.month % 3 == 0].dropna(), on="TIME", how="left")
     d = (d.merge(f[["TIME", "C_ndsv"]], on="TIME", how="left").merge(g[["TIME", "FY", "nY", "FY_prev"]], on="TIME", how="left")
-          .merge(r[["TIME", "RR10"]], on="TIME", how="left"))
+          .merge(r[["TIME", "RR10", "RR1"]], on="TIME", how="left"))
     d = d.merge(greenbook_gdp(), on="TIME", how="left")
     d = d[(d.TIME >= START) & (d.TIME <= END)].reset_index(drop=True)
     # fiscal news: F(1,4) cleaned of the level and the revision of the GDP growth forecast (Romer-Romer style)
@@ -268,10 +273,13 @@ if __name__ == "__main__":
         extras_rr = EXTRAS + ["RR10"]
     else:
         extras_rr = ["RR10" if v == REAL_RATE_REPLACES else v for v in EXTRAS]
+    extras_rr = extras_rr + ["RR1"]                              # 1-year real rate alongside the 10-year one
+    assert dr.RR1.notna().all()
     rr, _ = irfs(dr, extras_rr, "C_SD_LNCONS_SA")
     print(f"news shock, model with the 10-year real rate, sample {dr.TIME.min().date()} to {dr.TIME.max().date()}")
     report("government spending", rr["FEDGOV"])
+    report("1-year real rate", rr["RR1"])
     report("10-year real rate", rr["RR10"])
     report("inequality (Standard Deviation)", rr["C_SD_LNCONS_SA"])
-    figure([(rr["FEDGOV"], "Government Spending"), (rr["RR10"], "Real Rate"),
-            (rr["C_SD_LNCONS_SA"], "Consumption Inequality")], f"{PREFIX}_news_realrate.png")
+    figure([(rr["FEDGOV"], "Government Spending"), (rr["RR1"], "1-Year Real Rate"), (rr["RR10"], "10-Year Real Rate"),
+            (rr["C_SD_LNCONS_SA"], "Consumption Inequality")], f"{PREFIX}_news_realrate.png", ncols=4)
