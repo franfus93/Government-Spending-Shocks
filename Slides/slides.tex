@@ -461,10 +461,27 @@ Implied $\chi=2$ and $\lambda\chi=0.6$: \textbf{Assumption A.1 holds.}
 \end{frame}
 
 \begin{frame}{A sufficient statistic: the cumulative real rate}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.56\textwidth}
 \centering
-\includegraphics[height=50mm]{model_real_rate.png}
+\includegraphics[width=\textwidth]{model_real_rate.png}
+\end{column}
+\begin{column}{0.41\textwidth}
+\textbf{\color{navy}What the plot shows} (Corollary 1)
+\[
+\frac{d\ineq_0}{d\gt_N}=\frac{\sigma(\chi-1)}{1-\lambda\chi}\;
+\underbrace{\textcolor{navy}{\sum_{j=0}^{\infty}}\textcolor{accent}{E_0r_j}}_{\makebox[0pt]{\scriptsize end point of the navy line}}
+\]
+\vspace{1mm}
 \begin{itemize}
-\item Savers react to the whole expected path of real rates. Added up over time, \textbf{the sum is positive.}
+\item \textcolor{accent}{\textbf{Dashed line:}} $E_0r_j$, the real rate savers expect for each quarter $j$.
+\item \textcolor{navy}{\textbf{Navy line:}} its running sum. The end point is the sum in the formula.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{itemize}
+\item Real rates fall before spending starts and rise after it. \textbf{The sum is positive,} so inequality rises.
 \item This sum alone accounts for about \textbf{93\%} of the impact response of inequality.
 \item The policy rate \emph{falls} on impact, as the economy contracts: it says little about the policy stance.
 \end{itemize}

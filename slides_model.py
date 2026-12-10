@@ -71,10 +71,10 @@ def real_rate_figure():
     ax.axvspan(0, NEWS_LAG, color=ACCENT, alpha=0.07, lw=0)
     ax.axhline(0, color=GREY, lw=0.8)
     ax.plot(d.period, d.nominal_rate, color=GREY, lw=2.2, label="Nominal rate")
-    ax.plot(d.period, d.real_rate, color=ACCENT, lw=2.8, ls=(0, (4, 2)), label="Real rate")
-    ax.plot(d.period, d.cumulative_real_rate, color=NAVY, lw=3.2, label="Running sum of the real rate")
+    ax.plot(d.period, d.real_rate, color=ACCENT, lw=2.8, ls=(0, (4, 2)), label=r"Real rate expected at announcement, $E_0 r_j$")
+    ax.plot(d.period, d.cumulative_real_rate, color=NAVY, lw=3.2, label="Its running sum")
     end = d.cumulative_real_rate.iloc[-1]
-    ax.annotate(f"sum = +{end:.2f}", xy=(39, end), xytext=(29, end - 0.05), color=NAVY, fontsize=18,
+    ax.annotate(rf"$\sum_j E_0 r_j$ = +{end:.2f}", xy=(39, end), xytext=(29, end - 0.05), color=NAVY, fontsize=18,
                 fontweight="bold", arrowprops=dict(arrowstyle="-", color=NAVY, lw=1))
     ax.set_xlim(0, 39); ax.set_xticks(range(0, 40, 8)); ax.set_xlabel("Quarters")
     ax.margins(y=0.08); ax.set_yticks([-0.15, -0.10, -0.05, 0, 0.05]); ax.tick_params(length=3)
