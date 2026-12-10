@@ -272,7 +272,7 @@ The response of inequality to a news shock holds when we
 % =====================================================================
 % MODEL
 % =====================================================================
-\begin{frame}{The model: a two-agent New Keynesian (TANK) economy}
+\begin{frame}{A two-agent New Keynesian (TANK) economy}
 \begin{itemize}
 \item Based on Bilbiie (2008, 2020), with two types of households.
 \sep
@@ -289,23 +289,16 @@ The response of inequality to a news shock holds when we
 \begin{frame}{Inequality moves against aggregate demand}
 \begin{itemize}
 \item With a balanced budget and uniform taxation, inequality has two drivers:
-\end{itemize}
 \[
 \ineq_t\;=\;-\,\underbrace{\textcolor{navy}{\frac{\chi-1}{1-\lambda}\,c_t}}_{\makebox[0pt]{\scriptsize aggregate consumption}}\qquad-\qquad\underbrace{\textcolor{accent}{z(\chi-1)q\,\gt_t}}_{\makebox[0pt]{\scriptsize spending in place}}
 \qquad\quad\text{with}\quad \chi\equiv1+\eta\left(1-\frac{\tau^D}{\lambda}\right)
 \]
-\vspace{1mm}
-\begin{itemize}
 \item $\chi$ is the cyclicality of hand-to-mouth income (Bilbiie, 2020): they live off wages, while savers are cushioned by profits.
 \sep
 \item \textbf{Assumption A.1:} inequality is countercyclical, $\chi>1$, and $\lambda\chi<1$. Our calibration gives $\chi=2$.
+\item For given spending, inequality moves against consumption; spending itself lowers it.
+\item \textbf{News:} spending has not moved yet, so only the first term is at work. \textbf{Surprise:} both terms are.
 \end{itemize}
-\begin{itemize}
-\item \textbf{News:} spending has not moved yet ($\gt_t=0$), so only the first term is at work. \textbf{Surprise:} both terms are.
-\end{itemize}
-\takeaway{For given spending, inequality moves against consumption; spending itself lowers it.}
-\vspace{1mm}
-\fnote{$\gt_t$: government spending as a share of steady-state output. $q\equiv1/(1-\lambda)$, $z\equiv\eta\sigma/(1+\eta\sigma)$.}
 \end{frame}
 
 \begin{frame}{Shocks and policy}
@@ -322,40 +315,37 @@ r^N_t=\rho_Rr^N_{t-1}+(1-\rho_R)\left(\phi_\pi\pi_t+\phi_yy_t\right),\qquad \phi
 \[
 t_t=\rho_Tt_{t-1}+(1-\rho_T)\left(\phi_{TB}\,b^G_{t-1}+\phi_{TG}\,g_t\right),\qquad \phi_{TB}>0
 \]
+\item \textbf{Implication:} while spending is high, the real interest rate is high.
 \end{itemize}
-\takeaway{While spending is high, the real interest rate is high.}
-\vspace{1mm}
-\fnote{The monetary-led regime of Leeper (1991), attributed to our sample (Ascari et al., 2023). Fiscally-led alternative: \hyperlink{app:regimeF}{appendix}.}
 \end{frame}
 
 \begin{frame}{Surprise and news work through different channels}
 \centering
 \begin{tikzpicture}[
-  box/.style={draw=navy,rounded corners=1.5pt,align=center,font=\footnotesize,inner sep=2.2pt,minimum height=9.5mm,text width=25mm},
+  box/.style={draw=navy,rounded corners=1.5pt,align=center,font=\footnotesize,inner sep=2pt,minimum height=8.5mm,text width=27mm},
   hot/.style={box,draw=accent,very thick},
   arr/.style={-{Latex[length=2mm]},navy,thick}]
-\node[font=\small\bfseries,text=navy,anchor=west] at (-1.75,1.25) {Surprise: spending rises today};
+\node[font=\small\bfseries,text=navy,anchor=west] at (-1.75,0.85) {Surprise: \textit{spending rises today}};
 \node[box] (s1) at (0,0) {Government buys more goods};
 \node[box] (s2) at (3.6,0) {Firms hire: wages and hours rise};
-\node[box] (s3) at (7.2,0) {Hand-to-mouth income rises at once};
+\node[box] (s3) at (7.2,0) {Hand-to-mouth\\income rises at once};
 \node[hot] (s4) at (10.8,0) {Inequality \down};
 \draw[arr] (s1)--(s2); \draw[arr] (s2)--(s3); \draw[arr] (s3)--(s4);
-\node[font=\small\bfseries,text=navy,anchor=west] at (-1.75,-1.45) {News: spending is announced, nothing is bought yet};
-\node[box] (n1) at (0,-2.7) {Nobody's income has changed};
-\node[box] (n2) at (3.6,-2.7) {Savers revise the real rates they expect};
-\node[box] (n3) at (7.2,-2.7) {Savers change their spending today};
-\node[hot] (n4) at (10.8,-2.7) {Inequality moves against demand};
+\node[font=\small\bfseries,text=navy,anchor=west] at (-1.75,-1.15) {News: \textit{spending is announced, nothing is bought yet}};
+\node[box] (n1) at (0,-2.0) {Nobody's income has changed};
+\node[box] (n2) at (3.6,-2.0) {Savers revise the real rates they expect};
+\node[box] (n3) at (7.2,-2.0) {Savers change their spending today};
+\node[hot] (n4) at (10.8,-2.0) {Inequality moves against demand};
 \draw[arr] (n1)--(n2); \draw[arr] (n2)--(n3); \draw[arr] (n3)--(n4);
 \end{tikzpicture}
-\vspace{3mm}
+\vspace{4mm}
 \begin{itemize}
 \item \textbf{Labour income channel:} only for spending that is actually in place.
-\sep
 \item \textbf{Expectations channel:} the only channel for news, and this is where monetary policy enters.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Propositions 1 and 2: what each shock needs}
+\begin{frame}{When does a fiscal shock raise inequality?}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.48\textwidth}
 \centering
@@ -376,13 +366,12 @@ Inequality falls on impact \textbf{if and only if the output multiplier exceeds}
 \begin{itemize}
 \item \textbf{The difference is the labour income channel.} A surprise reduces inequality even if consumption is mildly crowded out; news reduces it only if consumption rises.
 \end{itemize}
-\vspace{1mm}
-\fnote{Under Assumption A.1. Full statements: \hyperlink{app:prop1}{appendix}.}
 \end{frame}
 
-\begin{frame}{News: it all comes down to the expected real rate}
+\begin{frame}{News shocks and the expected real rate}
 \begin{itemize}
-\item At announcement nobody's income has changed: consumption moves only because savers revise the real rates they expect.
+\item At announcement, spending has not started: there is no direct effect on anyone's income.
+\item Consumption moves only because savers revise the real rates they expect.
 \end{itemize}
 \result{\textbf{Corollary 1.} For a transitory news shock,
 \[
@@ -390,21 +379,19 @@ Inequality falls on impact \textbf{if and only if the output multiplier exceeds}
 \]
 A news shock raises inequality if and only if it raises the cumulative expected real rate.}
 \begin{itemize}
-\item \textbf{With active monetary policy} expected real rates rise: savers consume less today, wages fall, and hand-to-mouth households are hit hardest. Inequality \up.
+\item \textbf{With active monetary policy} the cumulative expected real rate rises: savers consume less today, wages fall, and hand-to-mouth households are hit hardest. Inequality \up.
 \end{itemize}
-\vspace{1mm}
-\fnote{The sum runs over the whole horizon, including the period after spending starts. Derivation: \hyperlink{app:news}{appendix}.\\ If monetary policy were passive, expected real rates would fall and the sign would reverse: \hyperlink{app:regimeF}{appendix}.}
 \end{frame}
 
-\begin{frame}{News and surprise compared}
+\begin{frame}{News shocks \textit{vs} surprise shocks}
 \begin{center}
 \renewcommand{\arraystretch}{1.5}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{19mm}>{\raggedright\arraybackslash}p{58mm}>{\raggedright\arraybackslash}p{28mm}>{\raggedright\arraybackslash}p{19mm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{19mm}>{\raggedright\arraybackslash}p{28mm}>{\raggedright\arraybackslash}p{19mm}>{\raggedright\arraybackslash}p{58mm}@{}}
 \toprule
- & \textbf{What moves at once} & \textbf{Consumption} & \textbf{Inequality}\\
+ & \textbf{Consumption} & \textbf{Inequality} & \textbf{Mechanism}\\
 \midrule
-\textbf{News} & only expected real rates, which rise & \down & \up\\
-\textbf{Surprise} & labour income, on top of real rates & direct effect $>0$ & \down\\
+\textbf{News} & \down & \up & only expected real rates, which rise\\
+\textbf{Surprise} & direct effect $>0$ & \down & labour income, on top of real rates\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -414,53 +401,55 @@ A news shock raises inequality if and only if it raises the cumulative expected 
 \[
 \frac{dc_0}{d\gt_0}=\underbrace{\frac{\lambda z(\chi-1)}{1-\lambda\chi}}_{\text{direct demand effect}\,>\,0}-\underbrace{\sigma\frac{1-\lambda}{1-\lambda\chi}\frac{d\sum_{j=0}^{\infty}E_0r_j}{d\gt_0}}_{\text{real rate response}}
 \]
-\fnote{Under our calibration the output multiplier clears the threshold of \hyperlink{app:prop2}{Proposition 2}.}
 \end{frame}
 
 \begin{frame}{Calibration}
-\begin{columns}[c,onlytextwidth]
-\begin{column}{0.50\textwidth}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\centering
 {\small
+\textbf{\color{navy}Households, firms and shocks}\\[2mm]
 \begin{tabular}{@{}llr@{}}
 \toprule
 $\lambda$ & Share of hand-to-mouth & 0.3\\
 $\sigma,\ \eta$ & EIS, inverse Frisch & 1, 1\\
 $\tau^D$ & Profit redistribution & 0\\
 $\theta$ & Calvo parameter & 0.75\\
-$G/Y$ & Spending-to-GDP & 0.2\\
-$B/4Y$ & Debt-to-annual-GDP & 0.57\\
 $\rho_G$ & Spending persistence & 0.9\\
 $N$ & Anticipation (quarters) & 4\\
 \bottomrule
 \end{tabular}}
 \end{column}
-\begin{column}{0.46\textwidth}
+\begin{column}{0.48\textwidth}
+\centering
 {\small
+\textbf{\color{navy}Fiscal and monetary policy}\\[2mm]
 \begin{tabular}{@{}llr@{}}
 \toprule
+$G/Y$ & Spending-to-GDP & 0.2\\
+$B/4Y$ & Debt-to-annual-GDP & 0.57\\
 $\phi_\pi$ & Taylor rule, inflation & 1.5\\
 $\rho_R$ & Interest-rate smoothing & 0.8\\
 $\phi_{TB}$ & Tax rule, debt & 0.33\\
 $\phi_{TG}$ & Tax rule, spending & 0.1\\
 \bottomrule
 \end{tabular}}
-\vspace{5mm}
-\begin{itemize}
-\item Implied $\chi=2$ and $\lambda\chi=0.6$: Assumption A.1 holds.
-\end{itemize}
 \end{column}
 \end{columns}
+\vspace{6mm}
+\centering
+Implied $\chi=2$ and $\lambda\chi=0.6$: \textbf{Assumption A.1 holds.}
 \end{frame}
 
 \begin{frame}{Model: aggregate responses}
 \centering
 \includegraphics[width=\textwidth,height=54mm,keepaspectratio]{model_aggregate.png}
+\vspace{-0.5cm}
 \begin{itemize}
 \item \textbf{Surprise:} the economy expands at once, and the central bank tightens.
 \item \textbf{News:} the economy \emph{contracts} until spending starts, as in Ascari et al.\ (2023).
 \end{itemize}
 \end{frame}
-
 \begin{frame}{Model: consumption inequality}
 \centering
 \includegraphics[width=\textwidth]{model_inequality.png}
@@ -469,11 +458,9 @@ $\phi_{TG}$ & Tax rule, spending & 0.1\\
 \item \textbf{News:} inequality \up{} while spending is anticipated, because wages fall.
 \item \textbf{When spending starts, the response reverses:} the labour income channel switches on.
 \end{itemize}
-\raggedright
-\takeaway{This is the pattern we find in the data.}
 \end{frame}
 
-\begin{frame}{Does the real rate really explain it?}
+\begin{frame}{A sufficient statistic: the cumulative real rate}
 \centering
 \includegraphics[height=50mm]{model_real_rate.png}
 \begin{itemize}
