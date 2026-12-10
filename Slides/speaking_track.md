@@ -1,4 +1,4 @@
-# Fiscal anticipation and inequality: speaking track
+# Fiscal anticipation and consumption inequality: speaking track
 
 Target length: 45 to 50 minutes. The timings below add up to about 47 minutes, which leaves a small buffer for questions during the talk.
 
