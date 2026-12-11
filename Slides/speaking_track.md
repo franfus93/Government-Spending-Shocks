@@ -1,49 +1,73 @@
 # Fiscal anticipation and consumption inequality: speaking track
 
-Target length: 45 to 50 minutes. The timings below add up to about 48 minutes, which leaves a small buffer for questions during the talk.
+Target length: 45 to 50 minutes. The timings below add up to about 49 minutes, which leaves a small buffer for questions during the talk.
 
 | Part | Slides | Minutes |
 |---|---|---|
-| Introduction | 1 to 5 | 7 |
-| Data and identification | 6 to 10 | 9 |
-| Empirical results | 11 to 13 | 7 |
-| The model | 14 to 21 | 14.5 |
-| Model results and back to the data | 22 to 25 | 7 |
-| Summary and conclusion | 26 to 27 | 3 |
+| Introduction | 1 to 6 | 8 |
+| Data and identification | 7 to 11 | 9 |
+| Empirical results | 12 to 14 | 7 |
+| The model | 15 to 22 | 14.5 |
+| Model results and back to the data | 23 to 26 | 7 |
+| Summary and conclusion | 27 to 28 | 3 |
 
 How to use this: the text is written to be spoken, not read out. Each slide has the one thing the audience should take away, then a script. Numbers are the ones in the current figures.
 
 ---
 
-## Introduction (7 minutes)
+## Introduction (8 minutes)
 
 ### 1. Title (30 seconds)
 
 > "Thank you for having me. This is joint work with Vedanta Dhamija and Roshni Tara, both at the Bank of England. The usual disclaimer applies: these are our views, not the Bank's. The paper is about what happens to consumption inequality when the government changes its spending, and in particular about whether it matters that the change was announced in advance."
 
-### 2. Motivation (1.5 minutes)
+### 2. What is fiscal anticipation? (1.5 minutes)
 
-Takeaway: spending changes are partly surprises and partly announced; we know how the two differ in the aggregate, but for inequality we only know the surprise half.
+Takeaway: changes in government spending can be of two types, surprise and news. Take it slowly; these two labels carry the rest of the talk.
 
-> "Let me start with why we look at this. Changes in government spending come in two kinds. Some are genuine surprises. Many are not: a spending bill is debated, passed and announced months or years before the money is spent, and households and firms react when they hear about it, not when the cheque is written.
+> "Let me start with something simple, before any data or any model.
 >
-> So a spending shock has two parts: the part nobody saw coming, the surprise, and the part that was announced in advance, the news. There is no reason these should work in the same way.
+> When we think about fiscal policy, we usually think about the moment the government spends: a road is built, equipment is bought, people are hired. But if you think about how spending decisions are actually made, there is often a long gap between the moment a decision becomes known and the moment the money goes out. A budget is debated for months. A bill is passed, and the spending follows a year or two later.
 >
-> At the aggregate level we know they do not. With active monetary policy, a surprise increase in spending is expansionary, while Ascari and co-authors show that announced spending is contractionary at the time of the announcement: the economy shrinks before the spending arrives.
+> That gap is what this paper is about. And to talk about it clearly, I want to separate two situations. Changes in government spending can be of two types.
 >
-> For inequality we only know half of the picture. The evidence is about surprise shocks, and it says they reduce consumption inequality. What announcements do is an open question, and that is the question of this paper."
+> The first type is on the left. Spending is running along at some level, and people expect it to stay there; that is the dotted line. Then it turns out higher than expected. Nobody announced it, it simply happens. I will call this a surprise.
+>
+> The second type is on the right. Here the government announces today that spending will rise, but the money is only spent later. So there are two dates: when people learn about it, and when it happens. In between, in the shaded area, nothing has been spent yet. But households and firms already know, and they can already react. That interval is what I mean by fiscal anticipation, and I will call a change of this type news.
+>
+> This second type is common. Take the 2009 stimulus: it was signed in February 2009, and the spending came through over the following two years. For most of that time, people were reacting to spending that had been announced but not yet made.
+>
+> So keep these two pictures in mind. The question of the paper is whether the two types have the same effect on inequality."
 
-### 3. This paper (1.5 minutes)
+Delivery: point at the left panel, then the right. On the right, point at the two dashed lines one after the other, then sweep across the shaded area on "in between". Pause after "That gap is what this paper is about".
+
+If asked whether a surprise is unannounced or just a forecast error: both readings are fine. It is the part of spending that was not predicted.
+
+If asked how long the anticipation period is: one year in the model. In the data it is not a fixed length; spending builds up gradually and peaks after about two years.
+
+### 3. Motivation (1 minute)
+
+Takeaway: the two types have different aggregate effects, and for inequality we only know the surprise half. The previous slide has already defined the two types, so move quickly.
+
+> "Why does this distinction matter? Not all spending changes are surprises. Many are news, known before they take effect. That is the fiscal foresight point made by Ramey, by Leeper and co-authors, and by Forni and Gambetti.
+>
+> And we know the two have different aggregate effects. With active monetary policy, a surprise increase in spending is expansionary, while Ascari and co-authors show that news is contractionary on announcement: the economy shrinks before the spending arrives.
+>
+> For inequality, though, we only know half the picture. The evidence is on surprise shocks, and it says they reduce consumption inequality.
+>
+> So the question is the one at the bottom of the slide: what does fiscal anticipation do to consumption inequality?"
+
+### 4. This paper (1.5 minutes)
 
 Takeaway: one question, an empirical part and a model.
 
-> "So the question is simple. How do government spending shocks affect consumption inequality, and does it matter whether they are anticipated?
+> "So that is the question: how do government spending shocks affect consumption inequality, and does it matter whether they are anticipated?
 >
 > We answer it in two steps. Empirically, we take measures of consumption inequality for the United States built from household survey data, and we identify surprise and news shocks using the forecasts of professional forecasters, following Forni and Gambetti.
 >
 > Then we ask whether a standard model can explain what we find. We use a two-agent New Keynesian model in the tradition of Bilbiie, with active monetary policy and a fiscal authority that stabilises debt. That is the policy mix usually attributed to our sample period."
 
-### 4. Main results (2 minutes)
+### 5. Main results (2 minutes)
 
 Takeaway: opposite signs, and one sentence of intuition for each. The slide only has the headline; the intuition below is spoken.
 
@@ -59,7 +83,7 @@ Takeaway: opposite signs, and one sentence of intuition for each. The slide only
 >
 > I will spend most of the model part of the talk making that second step precise."
 
-### 5. Contribution and literature (1.5 minutes)
+### 6. Contribution and literature (1.5 minutes)
 
 Takeaway: new evidence on news, plus a mechanism.
 
@@ -73,7 +97,7 @@ Takeaway: new evidence on news, plus a mechanism.
 
 ## Data and identification (9 minutes)
 
-### 6. Data (1.5 minutes)
+### 7. Data (1.5 minutes)
 
 Takeaway: quarterly US data, one policy regime.
 
@@ -83,7 +107,7 @@ Takeaway: quarterly US data, one policy regime.
 >
 > The macro variables are standard: real federal government spending, GDP, consumption of nondurables and services, the federal surplus, a long and a short interest rate, and consumer confidence. The inequality measures come from the Consumer Expenditure Survey."
 
-### 7. Measuring consumption inequality (1.5 minutes)
+### 8. Measuring consumption inequality (1.5 minutes)
 
 Takeaway: what the inequality number is.
 
@@ -95,7 +119,7 @@ Takeaway: what the inequality number is.
 >
 > Our main measure is the cross-sectional standard deviation of household consumption. We use the series built by Coibion and co-authors and extended by Mangiante and Meichtry. As alternatives we use the gap between the ninetieth and the tenth percentile, and the Gini coefficient."
 
-### 8. Fiscal news from the Survey of Professional Forecasters (3 minutes)
+### 9. Fiscal news from the Survey of Professional Forecasters (3 minutes)
 
 Takeaway: the news variable is a spending forecast with the growth outlook removed. This is the slide most likely to draw questions, so take your time.
 
@@ -109,7 +133,7 @@ Takeaway: the news variable is a spending forecast with the growth outlook remov
 >
 > I should be upfront about the assumption here. The spending forecast and the growth forecast come from the same survey round. So we are assuming that fiscal news does not itself move the growth forecast within the quarter. That is why we do two further things, which I will come back to under robustness: we repeat the exercise using only forecasts that were made before the survey round, from the Fed staff and from the previous survey."
 
-### 9. VAR and identification (1.5 minutes)
+### 10. VAR and identification (1.5 minutes)
 
 Takeaway: recursive identification, and the shocks are not predictable.
 
@@ -119,7 +143,7 @@ Takeaway: recursive identification, and the shocks are not predictable.
 >
 > We also check that the VAR has enough information. Following Forni and Gambetti's test, neither shock is predicted by the principal components of a large macro data set."
 
-### 10. The identified shocks (1.5 minutes)
+### 11. The identified shocks (1.5 minutes)
 
 Takeaway: the shocks line up with known episodes.
 
@@ -135,7 +159,7 @@ Takeaway: the shocks line up with known episodes.
 
 ## Empirical results (7 minutes)
 
-### 11. A surprise shock reduces consumption inequality (2 minutes)
+### 12. A surprise shock reduces consumption inequality (2 minutes)
 
 Takeaway: confirms the existing result.
 
@@ -147,7 +171,7 @@ Takeaway: confirms the existing result.
 
 The slide has an "all responses" link to the full set of responses in the appendix, with a link back.
 
-### 12. A news shock increases consumption inequality (2.5 minutes)
+### 13. A news shock increases consumption inequality (2.5 minutes)
 
 Takeaway: the new result. Slow down here.
 
@@ -165,7 +189,7 @@ Use the "all responses" link here if someone asks about consumption or interest 
 
 If asked about consumption: it is about zero on impact and falls within the first year. In the baseline the probability of a fall over the first year is about 0.9. It is weaker under the alternative cleanings, around 0.8.
 
-### 13. Robustness (2.5 minutes)
+### 14. Robustness (2.5 minutes)
 
 Takeaway: the inequality result does not depend on the choices made.
 
@@ -191,7 +215,7 @@ Transition line:
 
 > "So that is the evidence. Now, why would announced and implemented spending have opposite effects? For that we turn to a model."
 
-### 14. A two-agent New Keynesian economy (2 minutes)
+### 15. A two-agent New Keynesian economy (2 minutes)
 
 Takeaway: two household types, one reacts to interest rates and one to income.
 
@@ -205,7 +229,7 @@ Takeaway: two household types, one reacts to interest rates and one to income.
 >
 > Consumption inequality is the gap between the consumption of savers and the consumption of hand-to-mouth households."
 
-### 15. Inequality moves against aggregate demand (2.5 minutes)
+### 16. Inequality moves against aggregate demand (2.5 minutes)
 
 Takeaway: the equation with two terms. This is the core of the model part.
 
@@ -221,7 +245,7 @@ Takeaway: the equation with two terms. This is the core of the model part.
 >
 > Now here is why this equation already contains the result. With a news shock, spending has not moved yet. So only the first term is at work, and inequality goes wherever consumption goes, with the opposite sign. With a surprise shock, both terms are at work."
 
-### 16. Shocks and policy (1.5 minutes)
+### 17. Shocks and policy (1.5 minutes)
 
 Takeaway: two shocks, active monetary policy, debt-stabilising fiscal policy.
 
@@ -235,7 +259,7 @@ Takeaway: two shocks, active monetary policy, debt-stabilising fiscal policy.
 >
 > This combination is the monetary-led regime, which is the one that matches our sample."
 
-### 17. The mechanism at a glance (2.5 minutes)
+### 18. The mechanism at a glance (2.5 minutes)
 
 Takeaway: the diagram. Point at the boxes, left to right, one row at a time.
 
@@ -247,7 +271,7 @@ Takeaway: the diagram. Point at the boxes, left to right, one row at a time.
 
 If asked why savers cut back after a surprise as well: real rates rise in both cases. After a surprise that weakens demand somewhat, but the direct effect of spending on wages dominates.
 
-### 18. When does a fiscal shock raise inequality? (2 minutes)
+### 19. When does a fiscal shock raise inequality? (2 minutes)
 
 Takeaway: two propositions, one condition each.
 
@@ -261,7 +285,7 @@ Takeaway: two propositions, one condition each.
 
 On notation, if asked: g-tilde-zero is spending today, and g-tilde-N is spending N quarters ahead as announced today, with N equal to four. Both are measured as a share of steady-state output.
 
-### 19. News shocks and the expected real rate (2.5 minutes)
+### 20. News shocks and the expected real rate (2.5 minutes)
 
 Takeaway: the corollary. News works only through expected real rates.
 
@@ -277,13 +301,13 @@ Takeaway: the corollary. News works only through expected real rates.
 >
 > That lowers demand and wages now, and hand-to-mouth households are hit hardest. Inequality rises."
 
-### 20. News shocks vs surprise shocks (1 minute)
+### 21. News shocks vs surprise shocks (1 minute)
 
 Takeaway: a side-by-side recap.
 
 > "To put the two side by side. After news, consumption falls and inequality rises, and the only thing at work is expected real rates. After a surprise, there is a direct positive effect on consumption from the spending itself, and inequality falls. Higher real rates work against that, as the equation at the bottom shows, but they do not overturn it."
 
-### 21. Calibration (30 seconds)
+### 22. Calibration (30 seconds)
 
 Takeaway: standard values. Do not dwell.
 
@@ -293,7 +317,7 @@ Takeaway: standard values. Do not dwell.
 
 ## Model results and back to the data (7 minutes)
 
-### 22. Model: aggregate responses (1.5 minutes)
+### 23. Model: aggregate responses (1.5 minutes)
 
 Takeaway: news is contractionary until spending starts.
 
@@ -303,7 +327,7 @@ Takeaway: news is contractionary until spending starts.
 >
 > After news, look at the shaded area. Output, consumption, hours and wages all fall. The economy contracts until the spending starts. This is the result of Ascari and co-authors. Once spending arrives, at quarter four, the responses look like those of a surprise shock."
 
-### 23. Model: consumption inequality (1.5 minutes)
+### 24. Model: consumption inequality (1.5 minutes)
 
 Takeaway: inequality rises during anticipation and reverses at implementation.
 
@@ -317,7 +341,7 @@ Takeaway: inequality rises during anticipation and reverses at implementation.
 >
 > This is the pattern we found in the data: down after a surprise, up after news."
 
-### 24. A sufficient statistic: the cumulative real rate (2 minutes)
+### 25. A sufficient statistic: the cumulative real rate (2 minutes)
 
 Takeaway: each line in the plot is a term in the corollary, and the sum is positive.
 
@@ -333,7 +357,7 @@ Note for yourself: the slide says 93 percent. Confirm that number against the si
 
 If asked about the policy rate: the grey line shows it falls slightly on impact, because the economy contracts. So the policy rate on impact says little about the policy stance; what matters is the expected path.
 
-### 25. Back to the data: real rates after a news shock (2 minutes)
+### 26. Back to the data: real rates after a news shock (2 minutes)
 
 Takeaway: the model's mechanism has an observable implication, and it holds at both ends of the yield curve.
 
@@ -355,11 +379,11 @@ If asked whether this depends on the Cleveland Fed's estimates: the result is si
 
 ## Summary and conclusion (3 minutes)
 
-### 26. Summary (1 minute)
+### 27. Summary (1 minute)
 
 > "To summarise in one table. In the data, a surprise shock lowers consumption inequality and a news shock raises it. In the model with active monetary policy, the same: a surprise lowers it, and news raises it until the spending is implemented. The channel is labour income for the surprise and the expected path of real rates for the news."
 
-### 27. Conclusion (2 minutes)
+### 28. Conclusion (2 minutes)
 
 > "Let me conclude with what I think the paper says.
 >
