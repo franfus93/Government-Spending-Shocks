@@ -96,6 +96,13 @@ SMALL_DURABLES = true;            % false: inequality of consumption WITHOUT sma
 REDESIGN_FIX = false;             % true: the inequality series with the survey-redesign quarters 1996Q1 and 2005Q1
                                   % replaced by the mean of their neighbours (as the authors do for 1982Q1 and 1986Q1).
                                   % Needs INEQUALITY = 'cex'.
+PREVIOUS_QUARTER = true;          % true: each quarter uses the households also observed in the previous quarter, as
+                                  % Coibion et al. do. false: every household with three months in the quarter. The
+                                  % breaks in household identifiers then do not matter and REDESIGN_FIX is not used.
+TRIMMING = 'pooled';              % how consumption is trimmed at the 1st and 99th percentiles:
+                                  %   'pooled'   limits fixed in real terms over the whole sample (Coibion et al.)
+                                  %   'quarter'  the percentiles of each quarter
+                                  % Both need INEQUALITY = 'cex' and SLIDES_INEQUALITY = false.
 SLIDES_INEQUALITY = false;        % the inequality series of the slides (Mangiante and Meichtry) with the corrected data set:
                                   %   true       their series (those of Data/data.xlsx), continued after 2019Q4, where
                                   %              they end, with the reproduction below
@@ -125,7 +132,10 @@ if SLIDES_INEQUALITY && ~REPLICA, cfg.out = fullfile(cfg.out, 'slides_inequality
 if REPLICA, cfg.out = fullfile(cfg.out, 'slides_inequality_replica'); end                % and so is their reproduction
 if ~SLIDES_INEQUALITY && ~SERVICES_ONCE, cfg.out = fullfile(cfg.out, 'services_twice'); end
 if ~SLIDES_INEQUALITY && ~SMALL_DURABLES, cfg.out = fullfile(cfg.out, 'no_durables'); end    % and so are those without small durables
-if ~SLIDES_INEQUALITY && REDESIGN_FIX, cfg.out = fullfile(cfg.out, 'redesign_fix'); end
+if ~SLIDES_INEQUALITY && REDESIGN_FIX && PREVIOUS_QUARTER, cfg.out = fullfile(cfg.out, 'redesign_fix'); end
+if ~SLIDES_INEQUALITY && ~PREVIOUS_QUARTER, cfg.out = fullfile(cfg.out, 'all_households'); end
+if ~any(strcmp(TRIMMING, {'pooled', 'quarter'})), error('slides_bvar:trimming', 'TRIMMING must be ''pooled'' or ''quarter'''); end
+if ~SLIDES_INEQUALITY && strcmp(TRIMMING, 'quarter'), cfg.out = fullfile(cfg.out, 'trim_by_quarter'); end
 if ~strcmp(NEWS_MEASURE, 'cleaned'), cfg.out = fullfile(cfg.out, ['news_' NEWS_MEASURE]); end   % and those with another news variable
 if ~strcmp(MEASURE, 'sd'), cfg.out = fullfile(cfg.out, ['measure_' MEASURE]); end        % other inequality measures are kept apart
 if ~exist(cfg.out, 'dir'), mkdir(cfg.out); end
@@ -157,12 +167,15 @@ if SLIDES_INEQUALITY                                    % the inequality series 
 elseif isfield(d, 'SD_S1')                              % the chosen version of the rebuilt inequality series
     tag = '_S1'; if ~SERVICES_ONCE, tag = '_S2'; end
     if ~SMALL_DURABLES, tag = [tag '_NODUR']; end
-    if REDESIGN_FIX, tag = [tag '_RD']; end
+    if ~PREVIOUS_QUARTER, tag = [tag '_NP']; elseif REDESIGN_FIX, tag = [tag '_RD']; end
+    if strcmp(TRIMMING, 'quarter'), tag = [tag '_TQ']; end
     d.C_SD_LNCONS_SA = d.(['SD' tag]); d.C_9010_LNCONS_SA = d.(['P9010' tag]); d.C_9050_LNCONS_SA = d.(['P9050' tag]);
     d.C_5010_LNCONS_SA = d.(['P5010' tag]); d.GINI = d.(['GINI' tag]); d.GINILN = d.(['GINILN' tag]);
     if ~SERVICES_ONCE, fprintf('inequality: services counted twice (the measure of Coibion et al.)\n'); end
     if ~SMALL_DURABLES, fprintf('inequality: consumption without small durables\n'); end
-    if REDESIGN_FIX, fprintf('inequality: survey-redesign quarters 1996Q1 and 2005Q1 interpolated\n'); end
+    if REDESIGN_FIX && PREVIOUS_QUARTER, fprintf('inequality: survey-redesign quarters 1996Q1 and 2005Q1 interpolated\n'); end
+    if ~PREVIOUS_QUARTER, fprintf('inequality: all households with three months in the quarter\n'); end
+    if strcmp(TRIMMING, 'quarter'), fprintf('inequality: consumption trimmed within each quarter\n'); end
 elseif ~SERVICES_ONCE || ~SMALL_DURABLES || REDESIGN_FIX
     fprintf('note: SERVICES_ONCE, SMALL_DURABLES and REDESIGN_FIX only apply with INEQUALITY = ''cex''\n');
 end

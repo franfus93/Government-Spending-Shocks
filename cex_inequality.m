@@ -35,7 +35,8 @@
 %  The measures are computed for eight versions of consumption: services counted twice (the
 %  authors' measure) or once, with or without small durables, and with or without the
 %  correction of the 1996 and 2005 survey-redesign quarters. See the list of suffixes below.
-%  A ninth version (suffix _mm) reproduces the series of Mangiante and Meichtry, used in the slides.
+%  Each also exists with all households (_np, in place of _rd) and with trimming by quarter (_tq):
+%  24 versions in all. A further version (suffix _mm) reproduces the series of Mangiante and Meichtry, used in the slides.
 %
 %  Output: Tables/cex_inequality.csv (not adjusted and adjusted series; source 1 = authors'
 %   household file, 2 = raw survey files; compared on screen with the published
@@ -71,21 +72,31 @@ cx_unpack(src, 'CEX_households_raw');
 %             the mean of the adjacent quarters. Household identifiers change in those quarters,
 %             as in 1982Q1 and 1986Q1, and only a fraction of households can be matched to the
 %             previous quarter; the authors' code corrects the first two only.
-%  The suffixes combine, in this order: _s1_nodur_rd.
+%    _np      every household with three months in the quarter is used, also those not observed in
+%             the previous quarter. The authors require the previous quarter; without it there is
+%             no break in the quarters where household identifiers change, so _np replaces _rd.
+%    _tq      consumption trimmed to the 1st and 99th percentiles of each quarter, instead of
+%             limits that are fixed in real terms over the whole sample
+%  The suffixes combine, in this order: _s1_nodur_rd_tq or _s1_nodur_np_tq.
 LAB = {'sd_ln', 'p9010_ln', 'p9050_ln', 'p5010_ln', 'gini', 'gini_nozero', 'gini_ln'};
 BREAKS = [1982 1; 1986 1; 1996 1; 2005 1];
 WHOLE = true;                                    % trimming limits from the whole pooled sample (false: from the authors' file only)
 V = struct('suffix', {}, 'S', {});
-for once = 0:1
-    for nodur = 0:1
-        for rd = 0:1
-            A2 = A; B2 = B; suffix = ''; label = 'consumption';
-            if once,  A2.c = A2.c - A.csvc; B2.c = B2.c - B.csvc; suffix = [suffix '_s1']; label = [label ', services once']; end %#ok<AGROW>
-            if nodur, A2.c = A2.c - A.cdur; B2.c = B2.c - B.cdur; suffix = [suffix '_nodur']; label = [label ', no small durables']; end %#ok<AGROW>
-            if rd,    S1 = cx_series(A2, B2, [label ', redesign quarters interpolated'], BREAKS, WHOLE); suffix = [suffix '_rd']; %#ok<AGROW>
-            else,     S1 = cx_series(A2, B2, label, [], WHOLE);
+% rd: 0 = the authors' two break quarters, 1 = the redesign quarters too, 2 = no matching with the
+% previous quarter (suffix _np), which needs no break quarter. tq: trimming within each quarter.
+for tq = 0:1
+    for once = 0:1
+        for nodur = 0:1
+            for rd = 0:2
+                A2 = A; B2 = B; suffix = ''; label = 'consumption';
+                if once,  A2.c = A2.c - A.csvc; B2.c = B2.c - B.csvc; suffix = [suffix '_s1']; label = [label ', services once']; end %#ok<AGROW>
+                if nodur, A2.c = A2.c - A.cdur; B2.c = B2.c - B.cdur; suffix = [suffix '_nodur']; label = [label ', no small durables']; end %#ok<AGROW>
+                opt = struct('previous', rd < 2, 'byquarter', tq == 1); br = [];
+                if rd == 1, br = BREAKS; suffix = [suffix '_rd']; label = [label ', redesign quarters interpolated']; end %#ok<AGROW>
+                if rd == 2, suffix = [suffix '_np']; label = [label ', all households']; end %#ok<AGROW>
+                if tq, suffix = [suffix '_tq']; label = [label ', trimmed by quarter']; end %#ok<AGROW>
+                V(end+1) = struct('suffix', suffix, 'S', cx_series(A2, B2, label, br, WHOLE, opt)); %#ok<SAGROW>
             end
-            V(end+1) = struct('suffix', suffix, 'S', S1); %#ok<SAGROW>
         end
     end
 end

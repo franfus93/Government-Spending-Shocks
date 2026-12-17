@@ -130,6 +130,12 @@ output and is not regenerated here.
   sample. Figures go to the subfolders `slides_inequality` and `slides_inequality_replica`. With
   `EXTRAS = {'SUR', 'FED_FUNDS', 'AAAFFM'}` and `TIGHTNESS = 0.2` the responses are close to those of
   the slides.
+- **Households used and trimming.** Two settings in `slides_bvar.m` and `slides_favar.m`, for the rebuilt
+  series (`SLIDES_INEQUALITY = false`). `PREVIOUS_QUARTER = false` uses every household with three months
+  in the quarter, not only those also observed in the previous quarter as in Coibion et al.; the breaks in
+  household identifiers then do not matter. `TRIMMING = 'quarter'` trims consumption to the 1st and 99th
+  percentiles of each quarter instead of limits fixed in real terms. Figures go to the subfolders
+  `all_households` and `trim_by_quarter`.
 - **Inequality measure.** `MEASURE` in `slides_bvar.m` and `slides_favar.m` chooses the measure in the model:
   `'sd'` (main), `'9010'`, `'9050'`, `'5010'`, `'gini'` (Gini of consumption) or `'gini_log'` (Gini of log
   consumption, the "Gini" in the series of Mangiante and Meichtry). Their series have no Gini of consumption:
