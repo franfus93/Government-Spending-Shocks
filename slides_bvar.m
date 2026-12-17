@@ -39,6 +39,15 @@ root = fileparts(mfilename('fullpath'));
 addpath(fullfile(root, 'Functions', 'slides'));
 INEQUALITY = 'cex';               % inequality series: 'cex' = rebuilt from the survey (cex_inequality.m), 'data' = those in Data/data.xlsx
 sl_inequality_source(INEQUALITY);
+MEASURE = 'sd';                   % the inequality measure in the model:
+                                  %   'sd'    standard deviation of log consumption (main)
+                                  %   '9010'  gap between the 90th and 10th percentiles of log consumption
+                                  %   '9050'  gap between the 90th and 50th percentiles (upper half)
+                                  %   '5010'  gap between the 50th and 10th percentiles (lower half)
+                                  %   'gini'  Gini. With SLIDES_INEQUALITY = false it is the Gini of consumption; with
+                                  %           true or 'replica' it is the Gini of LOG consumption, which is what the
+                                  %           series of Mangiante and Meichtry measures and moves like 'sd'
+                                  % Results for a measure other than 'sd' go to a subfolder named after it.
 SAMPLE = [1981 4; 2025 2];        % first and last quarter [year quarter]. Used with INEQUALITY = 'cex' only.
                                   %   [1981 4; 2019 4]  the sample of the slides
                                   %   [1981 4; 2023 1]  stops before the 2023 and 2024 changes in the expenditure survey
@@ -117,10 +126,14 @@ if ~SLIDES_INEQUALITY && ~SERVICES_ONCE, cfg.out = fullfile(cfg.out, 'services_t
 if ~SLIDES_INEQUALITY && ~SMALL_DURABLES, cfg.out = fullfile(cfg.out, 'no_durables'); end    % and so are those without small durables
 if ~SLIDES_INEQUALITY && REDESIGN_FIX, cfg.out = fullfile(cfg.out, 'redesign_fix'); end
 if ~strcmp(NEWS_MEASURE, 'cleaned'), cfg.out = fullfile(cfg.out, ['news_' NEWS_MEASURE]); end   % and those with another news variable
+if ~strcmp(MEASURE, 'sd'), cfg.out = fullfile(cfg.out, ['measure_' MEASURE]); end        % other inequality measures are kept apart
 if ~exist(cfg.out, 'dir'), mkdir(cfg.out); end
 sl_set_seed(2026);
 
-SD = 'C_SD_LNCONS_SA';
+MEAS = {'sd', 'C_SD_LNCONS_SA'; '9010', 'C_9010_LNCONS_SA'; '9050', 'C_9050_LNCONS_SA'; '5010', 'C_5010_LNCONS_SA'; 'gini', 'GINI'};
+km = find(strcmp(MEAS(:, 1), MEASURE));
+if isempty(km), error('slides_bvar:measure', 'MEASURE must be ''sd'', ''9010'', ''9050'', ''5010'' or ''gini'''); end
+SD = MEAS{km, 2};                                       % the inequality variable of the model (the code calls it SD)
 out = @(name) fullfile(cfg.out, name);
 
 d = sl_load_data(root, 0, SAMPLE, NEWS);
@@ -130,7 +143,7 @@ if SLIDES_INEQUALITY                                    % the inequality series 
     if ~isfield(d, 'SD_MM'), error('slides_bvar:inequality', 'SLIDES_INEQUALITY = true needs INEQUALITY = ''cex'''); end
     tag = '_MM'; if REPLICA, tag = '_REP'; end
     d.C_SD_LNCONS_SA = d.(['SD' tag]); d.C_9010_LNCONS_SA = d.(['P9010' tag]); d.C_9050_LNCONS_SA = d.(['P9050' tag]);
-    d.C_5010_LNCONS_SA = d.(['P5010' tag]); d.GINI = d.(['GINI' tag]);
+    d.C_5010_LNCONS_SA = 100 * d.(['P5010' tag]); d.GINI = d.(['GINI' tag]);   % their 50-10 gap is in units 100 times larger
     if REPLICA, fprintf('inequality: reproduction of the series of the slides from the household files\n');
     else
         fprintf('inequality: the series of the slides (Data/data.xlsx)');
