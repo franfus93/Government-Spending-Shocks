@@ -6,18 +6,19 @@ current slides (`Slides/slides.tex`).
 
 ## Requirements
 
-Python 3 with `numpy`, `pandas`, `scipy`, `matplotlib` and `openpyxl`. Run all scripts from the
-repository root:
+MATLAB, with no toolbox. The scripts also run in GNU Octave. Run them from the repository root:
 
 ```
-python slides_bvar.py
-python slides_favar.py
-python slides_model.py
+>> slides_bvar
+>> slides_favar
+>> slides_model
 ```
 
 Each script writes its figures to `Slides/Figures Slides/` and prints the numbers quoted in the
-slides (median responses, 68% bands and posterior probabilities). The draws are seeded, so the
-output is reproducible.
+slides (median responses, 68% bands and posterior probabilities). The random numbers are seeded.
+
+Two optional environment variables: `SLIDES_FIGURE_DIR` writes the figures to another folder,
+and `SLIDES_DRAWS` sets the number of posterior draws (default 5,000) for a quick run.
 
 To compile the slides: `cd Slides && pdflatex slides.tex` (twice).
 
@@ -25,46 +26,67 @@ To compile the slides: `cd Slides && pdflatex slides.tex` (twice).
 
 | Script | What it does |
 |---|---|
-| `slides_bvar.py` | Baseline Bayesian VAR, 1981Q4-2019Q4: four lags, Minnesota prior, 5,000 draws, recursive identification of surprise and news shocks. |
-| `slides_favar.py` | The same VAR without the 10-year Treasury rate, augmented with three FRED-QD factors. Needs `test_macro_orthogonality.py` in the same folder for the factor extraction. |
-| `slides_model.py` | The three model figures (monetary-led regime). |
+| `slides_bvar.m` | Baseline Bayesian VAR, 1981Q4-2019Q4: four lags, Minnesota prior, 5,000 draws, recursive identification of surprise and news shocks. Also the robustness checks, the shock series, the informational sufficiency test and the real-rate results. |
+| `slides_favar.m` | The same VAR without the 10-year Treasury rate, augmented with three FRED-QD factors. |
+| `slides_model.m` | The three model figures (monetary-led regime). |
+
+The functions they use are in `Functions/slides/` (all named `sl_*.m`):
+
+| Function | Role |
+|---|---|
+| `sl_load_data` | Reads the data, builds consumption, the GDP growth forecasts and the real rates, and cleans the news variable |
+| `sl_greenbook_gdp` | Greenbook GDP growth forecast made before each survey round |
+| `sl_factors` | FRED-QD factors (EM principal components, Bai-Ng criterion) |
+| `sl_posterior`, `sl_minnesota_irf`, `sl_irfs` | Minnesota-prior posterior and draws of the impulse responses |
+| `sl_shock_series`, `sl_sufficiency` | Shock series at the posterior mean; informational sufficiency test |
+| `sl_figure`, `sl_shock_figure`, `sl_legend` | Figures |
+| `sl_report`, `sl_pctile`, `sl_fcdf`, `sl_read_csv` and the rest | Printing, percentiles, F distribution, file reading |
 
 The news variable is the SPF mean forecast of federal spending growth over the next four
-quarters, cleaned of the SPF GDP growth forecast and its revision. The cleaning is done in
-`load_data()` of the two VAR scripts.
+quarters, cleaned of the SPF GDP growth forecast and its revision (`sl_load_data`).
+
+**How the MATLAB code was checked.** It was written from the Python scripts that produced the
+current slide figures (`slides_bvar.py`, `slides_favar.py`, `slides_model.py`, kept in the
+repository) and run in GNU Octave 8.4. Everything that does not depend on random draws matches
+the Python output exactly: the cleaning regressions, the shock values at the marked episodes and
+the sufficiency test. The posterior medians, bands and probabilities agree to within simulation
+noise (about 0.01). It has not been run in MATLAB itself, and the figures were rendered with
+Octave only, so check their appearance the first time you run it in MATLAB. The figures in
+`Slides/Figures Slides/` are still the ones produced by the Python scripts.
 
 ## Slide by slide
 
 | Slide | Figure file | Script |
 |---|---|---|
-| The identified shocks | `bvar_shock_surprise.png`, `bvar_shock_news.png` | `slides_bvar.py` |
-| A surprise shock reduces consumption inequality | `bvar_surprise_inequality.png` | `slides_bvar.py` |
-| A news shock increases consumption inequality | `bvar_news_inequality.png` | `slides_bvar.py` |
-| Model: aggregate responses | `model_aggregate.png` | `slides_model.py` |
-| Model: consumption inequality | `model_inequality.png` | `slides_model.py` |
-| A sufficient statistic: the cumulative real rate | `model_real_rate.png` | `slides_model.py` |
-| Back to the data: real rates after a news shock | `bvar_news_realrate.png` | `slides_bvar.py` |
-| Appendix: all responses, news and surprise | `bvar_news_full.png`, `bvar_surprise_full.png` | `slides_bvar.py` |
-| Appendix: alternative inequality measures | `bvar_news_inequality_measures.png` | `slides_bvar.py` |
-| Appendix: forecast revision as the news variable | `bvar_n_news_inequality.png` | `slides_bvar.py` |
-| Appendix: growth forecast inside the VAR | `bvar_internal_news.png` | `slides_bvar.py` |
-| Appendix: cleaning with the Fed staff forecast | `bvar_greenbook_news.png`, `bvar_greenbook_news_full.png` | `slides_bvar.py` |
-| Appendix: cleaning with the previous SPF round | `bvar_prevspf_news.png`, `bvar_prevspf_news_full.png` | `slides_bvar.py` |
-| Appendix: FAVAR | `favar_surprise_inequality.png`, `favar_news_inequality.png`, `favar_news_realrate.png`, `favar_news_full.png`, `favar_surprise_full.png` | `slides_favar.py` |
+| The identified shocks | `bvar_shock_surprise.png`, `bvar_shock_news.png` | `slides_bvar.m` |
+| A surprise shock reduces consumption inequality | `bvar_surprise_inequality.png` | `slides_bvar.m` |
+| A news shock increases consumption inequality | `bvar_news_inequality.png` | `slides_bvar.m` |
+| Model: aggregate responses | `model_aggregate.png` | `slides_model.m` |
+| Model: consumption inequality | `model_inequality.png` | `slides_model.m` |
+| A sufficient statistic: the cumulative real rate | `model_real_rate.png` | `slides_model.m` |
+| Back to the data: real rates after a news shock | `bvar_news_realrate.png` | `slides_bvar.m` |
+| Appendix: all responses, news and surprise | `bvar_news_full.png`, `bvar_surprise_full.png` | `slides_bvar.m` |
+| Appendix: alternative inequality measures | `bvar_news_inequality_measures.png` | `slides_bvar.m` |
+| Appendix: forecast revision as the news variable | `bvar_n_news_inequality.png` | `slides_bvar.m` |
+| Appendix: growth forecast inside the VAR | `bvar_internal_news.png` | `slides_bvar.m` |
+| Appendix: cleaning with the Fed staff forecast | `bvar_greenbook_news.png`, `bvar_greenbook_news_full.png` | `slides_bvar.m` |
+| Appendix: cleaning with the previous SPF round | `bvar_prevspf_news.png`, `bvar_prevspf_news_full.png` | `slides_bvar.m` |
+| Appendix: FAVAR | `favar_surprise_inequality.png`, `favar_news_inequality.png`, `favar_news_realrate.png`, `favar_news_full.png`, `favar_surprise_full.png` | `slides_favar.m` |
 
 The fiscally-led regime figure in the appendix (`fig6_regimeF_ineq.jpg`) is the original model
 output and is not regenerated here.
 
-## Statements in the slides that come from other scripts
+## Statements in the slides that are not figures
 
-| Statement | Script | Output |
-|---|---|---|
-| Informational sufficiency: the shocks are not predicted by FRED-QD factors | `gdp_only_romer_romer.py` | `Tables/` |
-| Real rates: "similar with the fed funds rate less year-on-year PCE inflation" | `real_rate_ffr_inflation.py` | `Tables/real_rate_ffr_inflation.csv` |
-| Real rates measured in the last month of each quarter | `real_rate_monthly_timing.py` | `Tables/real_rate_monthly_timing.csv` |
-| 1-year and 10-year real rates, model against data | `real_rate_term_structure.py`, `model_long_rate.py` | `Tables/real_rate_term_structure.csv` |
+| Statement | Where |
+|---|---|
+| Informational sufficiency: the shocks are not predicted by FRED-QD factors | `slides_bvar.m`, section 8; `slides_favar.m`, section 4 |
+| Real rates: "similar with the fed funds rate less year-on-year PCE inflation" | `slides_bvar.m`, section 9 |
+| Real rates measured in the last month of each quarter | `sl_load_data.m` |
 
 ## Data
+
+The MATLAB scripts read CSV files: three are copies of spreadsheets, in `Data/csv/` (see the note there), and the rest are read from `Data/` directly.
 
 | File | Source |
 |---|---|
@@ -85,17 +107,24 @@ output and is not regenerated here.
 - **The statement that the cumulative real rate accounts for about 93% of the impact response
   of inequality** comes from the model simulations and is not computed by any script here.
 
-## Other scripts
+## Other code in the repository
 
-The remaining Python scripts in the root are the specification checks run while choosing the
-baseline: alternative cleanings of the news variable (lagged forecasts, nowcast, industrial
-production, FRED-MD indicators and factors, Business Outlook Survey, Greenbook variants), sample
-splits, alternative consumption and real-rate measures. Each writes a table to `Tables/` and
-figures to `Figures/`, and has a short description at the top of the file. They are not needed to
-reproduce the slides.
+- **Python.** `slides_bvar.py`, `slides_favar.py` and `slides_model.py` are the scripts the MATLAB
+  code was ported from. The remaining Python scripts in the root are the specification checks
+  run while choosing the baseline (alternative cleanings of the news variable, sample splits,
+  alternative consumption and real-rate measures). They write to `Tables/` and `Figures/`, and
+  have not been ported to MATLAB.
+- **Earlier MATLAB code.** `main_var.m`, `main_favar.m`, `run_all.m` and the files directly in
+  `Functions/` implement the previous specification (Jeffreys prior, a different variable set)
+  and produce the figures of the August 2026 draft of the paper, not the current slides.
 
-The MATLAB files (`main_var.m`, `main_favar.m`, `run_all.m`, `Functions/`) are the earlier
-implementation.
+## A note on the factors
+
+`sl_factors.m` follows `Functions/get_factors.m` exactly, including how it lines up dates: the
+factor rows kept are the FRED-QD quarters 1981Q3 to 2019Q3, which are then matched with the VAR
+sample 1981Q4 to 2019Q4. The factors therefore enter the FAVAR and the sufficiency test one
+quarter earlier than their FRED-QD date. This is inherited from the original code and has been
+kept so that the results match the slides.
 
 `Slides/` also contains the speaking track for the presentation (`speaking_track.md`, `.docx`,
 `.pdf`).

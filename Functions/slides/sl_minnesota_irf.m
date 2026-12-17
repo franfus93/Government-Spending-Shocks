@@ -1,0 +1,30 @@
+function irf = sl_minnesota_irf(y, opt)
+% SL_MINNESOTA_IRF  Posterior draws of recursive (Cholesky) impulse responses.
+%   irf(draw, horizon, variable, shock). Explosive draws are discarded.
+%   opt.p lags, opt.lam tightness, opt.draws, opt.hor
+n = size(y, 2); p = opt.p;
+[B, S, df, Lx] = sl_posterior(y, p, opt.lam);
+k = n * p + 1;
+C = chol(inv((S + S') / 2));           % C'*C = inv(S)
+irf = zeros(opt.draws, opt.hor, n, n);
+i = 0;
+while i < opt.draws
+    % Sigma ~ inverse Wishart(df, S)
+    Z = randn(df, n) * C;
+    Sig = inv(Z' * Z);
+    [Ls, flag] = chol((Sig + Sig') / 2, 'lower');
+    if flag ~= 0, continue; end
+    % coefficients ~ matrix normal around the posterior mean
+    PI = B + Lx * randn(k, n) * Ls';
+    A = zeros(n * p);
+    A(1:n, :) = PI(1:n*p, :)';
+    A(n+1:end, 1:n*(p-1)) = eye(n * (p - 1));
+    if max(abs(eig(A))) >= 1, continue; end
+    i = i + 1;
+    M = eye(n * p);
+    for h = 1:opt.hor
+        irf(i, h, :, :) = M(1:n, 1:n) * Ls;
+        M = M * A;
+    end
+end
+end
