@@ -1,0 +1,135 @@
+%% build_dataset.m  -  One quarterly data set for the VAR scripts, from the source files in Data/
+%
+%  "Fiscal anticipation and consumption inequality" (Dhamija, Fusari and Tara)
+%
+%  Writes Data/dataset.csv, 1980Q1 to the latest quarter in the sources. Every VAR script reads
+%  this file (Functions/slides/sl_load_data.m). Rerun it after updating a source file.
+%
+%  Column                 Content                                                    Source file in Data/
+%  GOV_TOTAL              real government consumption and investment, 100 x log     FRED-QD_2026-11.csv (GCEC1)
+%  GOV_FEDERAL            real federal consumption and investment, 100 x log of     bea_table_1_1_3_... (line 23)
+%                         the quantity index
+%  GDP, CONS, C_ndsv      real GDP, consumption, consumption of nondurables and     FRED-QD (GDPC1, PCECC96,
+%                         services, 100 x log                                       PCNDx + PCESVx)
+%  SUR                    federal net lending (+) or borrowing (-), % of GDP        bea_table_3_2_... (line 49),
+%                                                                                   nominal GDP from FRED-QD
+%  x10YBOND, FED_FUNDS    10-year Treasury yield, federal funds rate                FRED-QD (GS10, FEDFUNDS)
+%  CSCICP03USM665S        OECD consumer confidence (ends 2023Q4, discontinued)      CSCICP03USM665S.csv
+%  CONF_data              the series with that name in Data/data.xlsx (to 2019Q4);  csv/data.csv
+%                         it is NOT the same series: see the comparison printed
+%  UMCSENT                Michigan consumer sentiment                               FRED-QD (UMCSENTx)
+%  YOY_PCE                year-on-year PCE inflation                                FRED-QD (PCECTPI)
+%  F, N                   SPF mean forecast of federal spending growth over the     csv/spf_mean_rfedgov_growth.csv
+%                         next four quarters, and its revision
+%  FY, nY, FY_prev        the same for real GDP growth; FY_prev is FY of the        csv/spf_mean_rgdp_growth.csv
+%                         previous survey round
+%  FY_gb                  Greenbook forecast of GDP growth, same horizon (to 2019)  csv/greenbook_grgdp.csv
+%  RR10, RR1              Cleveland Fed 10-year and 1-year real rates, last month   REAINTRATREARAT*_monthly.csv
+%                         of the quarter
+%  SD_cex, P9010_cex,     consumption inequality rebuilt by cex_inequality.m,       Tables/cex_inequality.csv
+%  P9050_cex, P5010_cex,  times 100 (to 2025Q2)
+%  GINI_cex
+%  SD_data, P9010_data,   the inequality series of Data/data.xlsx (to 2019Q4)       csv/data.csv
+%  P9050_data, P5010_data,
+%  GINI_data
+%
+%  Run from the repository root:  >> build_dataset
+%  Needs no toolbox. Also runs in GNU Octave.
+
+clear;
+root = fileparts(mfilename('fullpath'));
+addpath(fullfile(root, 'Functions', 'slides'));
+dat = fullfile(root, 'Data');
+FIRST = 4 * 1980 + 1;
+
+% ---- FRED-QD (current vintage): sets the time span
+Q = sl_read_csv(fullfile(dat, 'FRED-QD_2026-11.csv'));
+qkey = nan(size(Q.num, 1), 1);
+for i = 3:size(Q.num, 1)                                  % rows 1-2 are "factors" and "transform"
+    f = regexp(Q.text{i, 1}, '/', 'split');
+    if numel(f) == 3, qkey(i) = 4 * str2double(f{3}) + str2double(f{1}) / 3; end
+end
+fq = @(name) sl_col(Q, name);
+key = (FIRST:max(qkey(~isnan(fq('GDPC1')))))';
+get = @(okey, x) sl_lookup(key, okey, x);
+d = struct();
+d.YEAR = floor((key - 1) / 4); d.QUARTER = key - 4 * d.YEAR;
+d.GOV_TOTAL = get(qkey, 100 * log(fq('GCEC1')));
+d.GDP = get(qkey, 100 * log(fq('GDPC1')));
+d.CONS = get(qkey, 100 * log(fq('PCECC96')));
+d.C_ndsv = get(qkey, 100 * log(fq('PCNDx') + fq('PCESVx')));
+d.x10YBOND = get(qkey, fq('GS10'));
+d.FED_FUNDS = get(qkey, fq('FEDFUNDS'));
+d.UMCSENT = get(qkey, fq('UMCSENTx'));
+lp = log(fq('PCECTPI')); yoy = nan(size(lp)); yoy(7:end) = 100 * (lp(7:end) - lp(3:end-4));
+d.YOY_PCE = get(qkey, yoy);
+ngdp = fq('GDPC1') .* fq('GDPCTPI') / 100;                % nominal GDP, billions of dollars at annual rates
+
+% ---- BEA: federal spending (quantity index) and the federal balance
+[bk, bl, bv] = sl_bea_table(fullfile(dat, 'bea_table_1_1_3_real_gdp_quantity_indexes.csv'));
+d.GOV_FEDERAL = get(bk(:), 100 * log(bv(bl == 23, :))');
+[bk, bl, bv] = sl_bea_table(fullfile(dat, 'bea_table_3_2_federal_government_accounts.csv'));
+d.SUR = 100 * get(bk(:), bv(bl == 49, :)') ./ get(qkey, ngdp);
+
+% ---- OECD consumer confidence (quarterly file)
+C = sl_read_csv(fullfile(dat, 'CSCICP03USM665S.csv'));
+ck = nan(size(C.num, 1), 1);
+for i = 1:size(C.num, 1)
+    f = regexp(C.text{i, 1}, '-', 'split');
+    if numel(f) == 3, ck(i) = 4 * str2double(f{1}) + (str2double(f{2}) + 2) / 3; end
+end
+d.CSCICP03USM665S = get(ck, C.num(:, 2));
+
+% ---- SPF mean forecasts: federal spending growth and GDP growth over quarters t+1..t+4
+[d.F, d.N] = sl_spf_sums(fullfile(dat, 'csv', 'spf_mean_rfedgov_growth.csv'), 'DRFEDGOV', key);
+[d.FY, d.nY, d.FY_prev] = sl_spf_sums(fullfile(dat, 'csv', 'spf_mean_rgdp_growth.csv'), 'DRGDP', key);
+
+% ---- Greenbook forecast of GDP growth
+[gk, gb] = sl_greenbook_gdp(fullfile(dat, 'csv', 'greenbook_grgdp.csv'));
+d.FY_gb = get(gk, gb);
+
+% ---- Cleveland Fed real rates: the value for the LAST month of each quarter. SPF forecasts, which
+%      date the news, are collected in the middle of the quarter's second month, so the third-month
+%      rate is observed after the news is out.
+d.RR10 = sl_real_rate(fullfile(dat, 'REAINTRATREARAT10Y_monthly.csv'), key);
+d.RR1  = sl_real_rate(fullfile(dat, 'REAINTRATREARAT1YE_monthly.csv'), key);
+
+% ---- consumption inequality: rebuilt series (x 100) and the series of data.xlsx
+X = sl_read_csv(fullfile(root, 'Tables', 'cex_inequality.csv'));
+xk = 4 * sl_col(X, 'year') + sl_col(X, 'quarter');
+O = sl_read_csv(fullfile(dat, 'csv', 'data.csv'));
+ok = 4 * sl_col(O, 'YEAR') + sl_col(O, 'QUARTER');
+P = {'SD', 'sd_ln_sa', 'C_SD_LNCONS_SA'; 'P9010', 'p9010_ln_sa', 'C_9010_LNCONS_SA'; 'P9050', 'p9050_ln_sa', 'C_9050_LNCONS_SA'; ...
+     'P5010', 'p5010_ln_sa', 'C_5010_LNCONS_SA'; 'GINI', 'gini_sa', 'GINI'};
+for j = 1:size(P, 1), d.([P{j, 1} '_cex']) = 100 * get(xk, sl_col(X, P{j, 2})); end
+for j = 1:size(P, 1), d.([P{j, 1} '_data']) = get(ok, sl_col(O, P{j, 3})); end
+d.CONF_data = get(ok, sl_col(O, 'CSCICP03USM665S'));
+
+% ---- write, and report the span of each series
+names = fieldnames(d); T = numel(key);
+out = fullfile(dat, 'dataset.csv');
+fid = fopen(out, 'w'); fprintf(fid, '%s\n', strjoin(names', ','));
+for t = 1:T
+    c = cell(1, numel(names));
+    for j = 1:numel(names)
+        v = d.(names{j})(t);
+        if isnan(v), c{j} = ''; else, c{j} = sprintf('%.10g', v); end
+    end
+    fprintf(fid, '%s\n', strjoin(c, ','));
+end
+fclose(fid);
+fprintf('written: %s (%d quarters)\n', out, T);
+for j = 3:numel(names)
+    k = find(~isnan(d.(names{j})));
+    fprintf('  %-18s %dQ%d to %dQ%d\n', names{j}, d.YEAR(k(1)), d.QUARTER(k(1)), d.YEAR(k(end)), d.QUARTER(k(end)));
+end
+
+% ---- compare with the earlier data file on its sample (1981Q4-2019Q4)
+fprintf('\ncompared with Data/csv/data.csv, 1981Q4-2019Q4 (correlation, largest gap after removing the mean gap)\n');
+CMP = {'GOV_TOTAL', 'FEDGOV'; 'GDP', 'GDP'; 'CONS', 'CONS'; 'SUR', 'SUR'; 'x10YBOND', 'x10YBOND'; 'FED_FUNDS', 'FED_FUNDS'; ...
+       'CSCICP03USM665S', 'CSCICP03USM665S'; 'F', 'F'; 'N', 'N'};
+for j = 1:size(CMP, 1)
+    a = d.(CMP{j, 1}); b = get(ok, sl_col(O, CMP{j, 2})); k = ~isnan(a) & ~isnan(b);
+    cc = corrcoef(a(k), b(k)); g = a(k) - b(k);
+    fprintf('  %-18s %.6f   %.4f   (mean gap %+.4f)\n', CMP{j, 1}, cc(1, 2), max(abs(g - mean(g))), mean(g));
+end

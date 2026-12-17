@@ -1,6 +1,6 @@
 function d = sl_load_data(root, nfactors)
 % SL_LOAD_DATA  Data for the slide models, 1981Q4-2019Q4, as a struct of column vectors.
-%   Reads the CSV files in Data/ and Data/csv/ (see Data/csv/README.txt for their origin).
+%   Reads the CSV files in Data/ and Data/csv/ (see Data/README.md for their origin).
 %   Adds: C_ndsv   consumption of nondurables and services, 100 x log (FRED-QD)
 %         FY, nY   SPF mean forecast of GDP growth over the next four quarters, and its revision
 %         F_cl     fiscal news: F(1,4) cleaned of FY and nY (the baseline)
