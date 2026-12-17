@@ -33,11 +33,41 @@ SAMPLE = [1981 4; 2025 2];        % first and last quarter [year quarter]. Used 
 SPENDING = 'total';               % government spending: 'total' (federal, state and local: the slides) or 'federal'
 NEWS = 'federal';                 % the SPF forecast behind the news variable: 'federal' spending (the slides) or 'total'
                                   % government spending (federal plus state and local). Used with INEQUALITY = 'cex' only.
+NEWS_MEASURE = 'cleaned';         % the news variable:
+                                  %   'cleaned'           F(1,4) cleaned of the SPF GDP growth forecast and its revision (main)
+                                  %   'raw'               F(1,4) as it is
+                                  %   'gdp_forecast'      F(1,4) cleaned of the SPF GDP growth forecast only
+                                  %   'previous'          F(1,4) cleaned of the previous round's SPF GDP growth forecast
+                                  %   'greenbook'         F(1,4) cleaned of the Greenbook GDP growth forecast (to 2019Q4)
+                                  %   'revision'          the forecast revision n as it is
+                                  %   'revision_cleaned'  n cleaned of the SPF GDP growth forecast and its revision
+                                  % Results for a choice other than 'cleaned' go to a subfolder named after it.
 EXTRAS = {'SUR', 'FED_FUNDS', 'CONF'};
                                   % the variables between consumption and inequality, in this order (the factors come
                                   % last). Available: see the list in slides_bvar.m. With INEQUALITY = 'data' only SUR,
                                   % x10YBOND, FED_FUNDS and CONF exist and SPENDING must be 'total'.
+PRIOR = 'minnesota';              % the prior on the VAR coefficients:
+                                  %   'minnesota'          random walk for persistent series, white noise otherwise (main)
+                                  %   'minnesota_soc'      adds the sum-of-coefficients prior (unit roots without drift)
+                                  %   'minnesota_soc_dio'  adds also the dummy-initial-observation prior (allows cointegration)
+                                  %   'flat'               no prior information: centred on OLS
+                                  % (The Covid volatility scales, when the sample includes 2020, are always chosen
+                                  % under the Minnesota prior.)
+TIGHTNESS = 0.2;                  % overall tightness of the Minnesota prior: smaller is tighter (0.2 is the main value).
+                                  %   'optimal' chooses the value with the highest marginal likelihood
+LAGS = 4;                         % number of lags
 cfg = sl_config(root, SAMPLE);
+cfg.p = LAGS; cfg.prior = PRIOR;
+if ischar(TIGHTNESS)
+    if ~strcmp(TIGHTNESS, 'optimal'), error('TIGHTNESS must be a number or ''optimal'''); end
+else, cfg.lam = TIGHTNESS;
+end
+if ~(strcmp(PRIOR, 'minnesota') && isequal(TIGHTNESS, 0.2) && LAGS == 4)      % other estimation settings are kept apart
+    if ischar(TIGHTNESS), tt = 'optimal'; else, tt = strrep(sprintf('%g', TIGHTNESS), '.', 'p'); end
+    cfg.out = fullfile(cfg.out, sprintf('%s_tight%s_lags%d', PRIOR, tt, LAGS));
+end
+if ~strcmp(NEWS_MEASURE, 'cleaned'), cfg.out = fullfile(cfg.out, ['news_' NEWS_MEASURE]); end   % other news variables are kept apart
+if ~exist(cfg.out, 'dir'), mkdir(cfg.out); end
 sl_set_seed(2027);
 
 NF = 3;
@@ -45,6 +75,7 @@ SD = 'C_SD_LNCONS_SA';
 out = @(name) fullfile(cfg.out, name);
 
 d = sl_load_data(root, NF, SAMPLE, NEWS);
+[d, NLAB] = sl_news_measure(d, NEWS_MEASURE);            % the chosen news variable, under the name F_cl
 fprintf('sample %dQ%d to %dQ%d, %d quarters\n', d.YEAR(1), d.QUARTER(1), d.YEAR(end), d.QUARTER(end), numel(d.YEAR));
 GLAB = 'Government Spending';
 if strcmp(SPENDING, 'federal')
@@ -57,9 +88,14 @@ for j = 1:numel(EXTRAS)
     if any(isnan(d.(EXTRAS{j}))), error('slides_favar:extras', 'EXTRAS: %s is not available for the whole sample', EXTRAS{j}); end
 end
 fprintf('model: %s, news, GDP, consumption, %s, inequality, %d factors\n', lower(GLAB), strjoin(EXTRAS, ', '), NF);
+fprintf('estimation: prior %s, %d lags\n', PRIOR, LAGS);
 
 %% 1. The model: responses to the two shocks
 cols = sl_cols(EXTRAS, SD, 'F_cl', {}, NF);
+if ischar(TIGHTNESS)                                    % tightness chosen by the marginal likelihood of this model
+    yy = sl_matrix(d, cols); cfg.w = sl_covid_w(d, yy, cfg);
+    cfg.lam = sl_tightness(yy, cfg); cfg = rmfield(cfg, 'w');
+end
 [base, base_sur] = sl_irfs(d, cols, 'F_cl', cfg);
 shown = find(~strncmp(cols, 'PC', 2) & ~strcmp(cols, 'F_cl'));
 fprintf('news shock\n');
@@ -78,6 +114,7 @@ pn = cell(1, nshow); ps = pn; lb = pn;
 for j = 1:nshow
     pn{j} = base(:, :, j); ps{j} = base_sur(:, :, j); lb{j} = sl_label(cols{j});
     if j == 1, lb{j} = GLAB; end
+    if j == 2, lb{j} = NLAB; end
 end
 sl_figure(pn, lb, out('favar_news_full.png'), 4);
 sl_figure(ps, lb, out('favar_surprise_full.png'), 4);

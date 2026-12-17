@@ -105,6 +105,11 @@ output and is not regenerated here.
   equipment, entertainment equipment and jewellery (columns ending in `_nodur` in
   `Tables/cex_inequality.csv`, built by `cex_inequality.m`), and the results go to a subfolder
   named `no_durables`.
+- **Estimation settings.** `slides_bvar.m` and `slides_favar.m` have three lines: `PRIOR`
+  (`'minnesota'`, `'minnesota_soc'`, `'minnesota_soc_dio'` or `'flat'`), `TIGHTNESS` (a number, 0.2
+  in the main results, or `'optimal'` to choose it by the marginal likelihood) and `LAGS`. The
+  priors are described in `Functions/slides/sl_posterior.m`. Results for settings other than the
+  main ones go to a subfolder named after them.
 - **Linear trend.** `slides_bvar.m` has a line `TREND = false;`. With `true`, a linear time
   trend enters every equation of the VAR (diffuse prior on its coefficient, as for the
   intercept), and the results go to a subfolder named `trend`.
@@ -112,6 +117,12 @@ output and is not regenerated here.
   (`'total'` government spending, as in the slides, or `'federal'`) and `EXTRAS`, the list of
   variables between consumption and inequality. The comment beside it lists the available
   ones. The real-rate sections replace the bond yield in that list with the real rate.
+- **Choice of news variable.** `slides_bvar.m` and `slides_favar.m` have a line
+  `NEWS_MEASURE = 'cleaned';`. The alternatives are the unadjusted forecast (`'raw'`), three
+  other cleanings (`'gdp_forecast'`, `'previous'`, `'greenbook'`) and the forecast revision
+  with or without cleaning (`'revision'`, `'revision_cleaned'`). They are built in
+  `Functions/slides/sl_news_measure.m`; results for a choice other than the main one go to a
+  subfolder named after it.
 - **News about total spending.** The line `NEWS = 'federal';` in the same two scripts chooses
   the SPF forecast behind the news variable. With `'total'` it is the forecast of total
   government spending, built in `build_dataset.m` from the SPF level forecasts of federal and
