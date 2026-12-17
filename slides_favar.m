@@ -44,7 +44,7 @@ NEWS_MEASURE = 'cleaned';         % the news variable:
                                   % Results for a choice other than 'cleaned' go to a subfolder named after it.
 EXTRAS = {'SUR', 'FED_FUNDS', 'CONF'};
                                   % the variables between consumption and inequality, in this order (the factors come
-                                  % last). Available: see the list in slides_bvar.m. With INEQUALITY = 'data' only SUR,
+                                  % last). Available: see the list in slides_bvar.m. Any other name is looked up in FRED-QD. With INEQUALITY = 'data' only SUR,
                                   % x10YBOND, FED_FUNDS and CONF exist and SPENDING must be 'total'.
 PRIOR = 'minnesota';              % the prior on the VAR coefficients:
                                   %   'minnesota'          random walk for persistent series, white noise otherwise (main)
@@ -84,7 +84,14 @@ if strcmp(SPENDING, 'federal')
 elseif ~strcmp(SPENDING, 'total'), error('slides_favar:spending', 'SPENDING must be ''total'' or ''federal''');
 end
 for j = 1:numel(EXTRAS)
-    if ~isfield(d, EXTRAS{j}), error('slides_favar:extras', 'EXTRAS: the variable %s is not in the data set', EXTRAS{j}); end
+    if ~isfield(d, EXTRAS{j}) && isfield(d, 'GOV_FEDERAL')          % not in the data set: look for it in FRED-QD
+        [x, how] = sl_fredqd(root, EXTRAS{j}, d);
+        if ~isempty(x)
+            fprintf('%s: taken from FRED-QD (%s)\n', EXTRAS{j}, how);
+            fn = sl_fieldname(EXTRAS{j}); d.(fn) = x; EXTRAS{j} = fn;
+        end
+    end
+    if ~isfield(d, EXTRAS{j}), error('slides_favar:extras', 'EXTRAS: the variable %s is neither in the data set nor in FRED-QD', EXTRAS{j}); end
     if any(isnan(d.(EXTRAS{j}))), error('slides_favar:extras', 'EXTRAS: %s is not available for the whole sample', EXTRAS{j}); end
 end
 fprintf('model: %s, news, GDP, consumption, %s, inequality, %d factors\n', lower(GLAB), strjoin(EXTRAS, ', '), NF);

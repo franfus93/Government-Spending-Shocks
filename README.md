@@ -128,7 +128,8 @@ output and is not regenerated here.
 - **Variables of the BVAR and FAVAR.** `slides_bvar.m` and `slides_favar.m` have two more lines at the top: `SPENDING`
   (`'total'` government spending, as in the slides, or `'federal'`) and `EXTRAS`, the list of
   variables between consumption and inequality. The comment beside it lists the available
-  ones. The real-rate sections replace the bond yield in that list with the real rate.
+  ones. Any other name is looked up in the FRED-QD file, so every FRED-QD series can be
+  used. The real-rate sections replace the bond yield in that list with the real rate.
 - **Choice of news variable.** `slides_bvar.m` and `slides_favar.m` have a line
   `NEWS_MEASURE = 'cleaned';`. The alternatives are the unadjusted forecast (`'raw'`), three
   other cleanings (`'gdp_forecast'`, `'previous'`, `'greenbook'`) and the forecast revision
