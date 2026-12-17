@@ -167,6 +167,13 @@ The MATLAB scripts read CSV files: three are copies of spreadsheets, in `Data/cs
     use the unadjusted index); October 2025, not published, is interpolated.
   - The series in `Data/data.xlsx` used by the VAR scripts are a different construction and
     are not replaced by these.
+- **Choosing the inequality series.** The VAR scripts (`slides_bvar.m`, `slides_favar.m`, the
+  `checks_*.m` scripts, `counterfactual_monetary.m`, `regime_zlb.m`) use either the series in
+  `Data/data.xlsx` (the default, used in the slides) or the ones rebuilt by `cex_inequality.m`.
+  The choice is one line in `Functions/slides/sl_inequality_source.m`, or for one session
+  `setenv('SLIDES_INEQUALITY', 'cex')`. With the rebuilt series, figures and tables go to a
+  subfolder named `cex`, so nothing made with the default is overwritten. The two Gini series
+  are different measures (see the note in that file).
 - **Earlier MATLAB code.** `main_var.m`, `main_favar.m`, `run_all.m` and the files directly in
   `Functions/` implement the previous specification (Jeffreys prior, a different variable set)
   and produce the figures of the August 2026 draft of the paper, not the current slides.

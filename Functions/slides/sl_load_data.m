@@ -9,6 +9,7 @@ function d = sl_load_data(root, nfactors)
 %         RR10,RR1 Cleveland Fed 10-year and 1-year real rates, last month of each quarter
 %         YOY_PCE  year-on-year PCE inflation
 %         PC1..    FRED-QD factors, if nfactors > 0
+%   The inequality series are those chosen in sl_inequality_source.m.
 if nargin < 2, nfactors = 0; end
 dat = fullfile(root, 'Data');
 % ---- main data set
@@ -16,6 +17,15 @@ M = sl_read_csv(fullfile(dat, 'csv', 'data.csv'));
 d = struct();
 for j = 1:numel(M.names), d.(M.names{j}) = M.num(:, j); end
 key = 4 * d.YEAR + d.QUARTER;
+% ---- inequality series: those of data.csv, or the ones rebuilt by cex_inequality.m
+if strcmp(sl_inequality_source(), 'cex')
+    X = sl_read_csv(fullfile(root, 'Tables', 'cex_inequality.csv'));
+    xkey = 4 * sl_col(X, 'year') + sl_col(X, 'quarter');
+    PAIRS = {'C_SD_LNCONS_SA', 'sd_ln_sa'; 'C_9010_LNCONS_SA', 'p9010_ln_sa'; 'C_9050_LNCONS_SA', 'p9050_ln_sa'; ...
+             'C_5010_LNCONS_SA', 'p5010_ln_sa'; 'GINI', 'gini_sa'};
+    for j = 1:size(PAIRS, 1), d.(PAIRS{j, 1}) = 100 * lookup(key, xkey, sl_col(X, PAIRS{j, 2})); end
+    fprintf('inequality series: rebuilt from the Consumer Expenditure Survey (Tables/cex_inequality.csv)\n');
+end
 % ---- FRED-QD: consumption of nondurables and services, PCE prices
 Q = sl_read_csv(fullfile(dat, 'FRED-QD.csv'));
 rows = 3:size(Q.num, 1);                               % skip the "factors" and "transform" rows

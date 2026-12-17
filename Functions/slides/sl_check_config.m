@@ -11,4 +11,7 @@ else
     cfg = sl_config(root); cfg.tables = alt;
 end
 setenv('SLIDES_FIGURE_DIR', '');
+% with the rebuilt inequality series the tables go to a subfolder, as the figures do (sl_config)
+if strcmp(cfg.inequality, 'cex'), cfg.tables = fullfile(cfg.tables, 'cex'); end
+if ~exist(cfg.tables, 'dir'), mkdir(cfg.tables); end
 end
