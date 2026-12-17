@@ -7,8 +7,7 @@ function sl_rr_panels(panels, nr, nc, file)
 %   nr, nc  rows and columns of the layout;  file  output PNG
 navy = [23 54 93] / 255; accent = [217 83 25] / 255; grey = [102 112 133] / 255;
 w = 6.2 * nc; hgt = 4.3 * nr;
-fig = figure('Visible', 'off', 'Color', 'w');
-set(fig, 'PaperUnits', 'inches', 'PaperPosition', [0 0 w hgt], 'PaperSize', [w hgt]);
+[~, nm] = fileparts(file); fig = sl_fig_open(w, hgt, nm);
 ml = 0.75 / w; mr = 0.2 / w; mt = 0.55 / hgt; gapx = 0.9 / w; gapy = 1.35 / hgt; mb = 0.8 / hgt;
 aw = (1 - ml - mr - (nc - 1) * gapx) / nc;
 ah = (1 - mt - mb - (nr - 1) * gapy) / nr;
@@ -35,7 +34,5 @@ for i = 1:size(panels, 1)
     title(panels{i, 1}, 'FontName', 'Times', 'FontSize', 18, 'FontWeight', 'bold', 'Color', navy);
     if r == nr, xlabel('Quarters', 'FontName', 'Times', 'FontSize', 16); end
 end
-print(fig, file, '-dpng', '-r150');
-close(fig);
-fprintf('saved %s\n', file);
+sl_fig_save(fig, file);
 end

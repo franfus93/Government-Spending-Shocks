@@ -79,8 +79,7 @@ sl_write_table(fullfile(cfg.tables, 'regime_zlb_lp.csv'), rows);
 
 % figure: news shock, all quarters; response away from and at the lower bound, one-standard-error bands
 np = numel(fig); w = 4.6 * np; hgt = 4.6; blue = [0.15 0.30 0.70]; red = [0.80 0.15 0.15];
-f = figure('Visible', 'off', 'Color', 'w');
-set(f, 'PaperUnits', 'inches', 'PaperPosition', [0 0 w hgt], 'PaperSize', [w hgt]);
+f = sl_fig_open(w, hgt, 'regime_zlb_lp');
 ml = 0.70 / w; mr = 0.15 / w; mt = 0.55 / hgt; gapx = 0.75 / w; mb = 1.05 / hgt;
 aw = (1 - ml - mr - (np - 1) * gapx) / np; ah = 1 - mt - mb; h = 0:H;
 for i = 1:np
@@ -96,7 +95,7 @@ end
 sl_legend([0.05, 1 - 0.50 / hgt, 0.90, 0.40 / hgt], ...
     {'Away from the lower bound', blue, '-', 2.0; 'At the lower bound, 2009-2015 (dotted: one standard error)', red, '--', 2.0});
 file = fullfile(cfg.out, 'regime_zlb_lp.png');
-print(f, file, '-dpng', '-r150'); close(f); fprintf('saved %s\n', file);
+sl_fig_save(f, file);
 
 %% 2. The slide models on the sample that ends in 2008Q4
 rows = {};

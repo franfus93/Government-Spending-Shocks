@@ -174,6 +174,10 @@ The MATLAB scripts read CSV files: three are copies of spreadsheets, in `Data/cs
   `setenv('SLIDES_INEQUALITY', 'cex')`. With the rebuilt series, figures and tables go to a
   subfolder named `cex`, so nothing made with the default is overwritten. The two Gini series
   are different measures (see the note in that file).
+- **Figures on screen.** Every script shows its figures in windows as it runs, each named
+  after the file it is saved to, and leaves them open. To save the files without opening
+  windows, set `tf = false` in `Functions/slides/sl_show_figures.m`, or for one session
+  `setenv('SLIDES_SHOW_FIGURES', '0')`.
 - **Earlier MATLAB code.** `main_var.m`, `main_favar.m`, `run_all.m` and the files directly in
   `Functions/` implement the previous specification (Jeffreys prior, a different variable set)
   and produce the figures of the August 2026 draft of the paper, not the current slides.
