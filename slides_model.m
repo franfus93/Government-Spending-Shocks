@@ -17,6 +17,7 @@
 clear; close all;
 root = fileparts(mfilename('fullpath'));
 addpath(fullfile(root, 'Functions', 'slides'));
+sl_inequality_source('data');      % the model figures use no inequality data; this keeps them in the main figure folder
 cfg = sl_config(root);
 tab = fullfile(root, 'Tables');
 NAVY = [23 54 93] / 255; ACCENT = [217 83 25] / 255; GREY = [102 112 133] / 255;
