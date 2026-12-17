@@ -137,15 +137,36 @@ The MATLAB scripts read CSV files: three are copies of spreadsheets, in `Data/cs
   and `Figures/` are still the earlier output. `Tables/` and `Figures/` also hold output of
   older checks, made for previous specifications, for which there is no code here; those
   scripts were in Python and remain in the git history.
-- **Inequality measures.** `cex_inequality.m` (functions in `Functions/cex/`) rebuilds the
+- **Inequality measures.** Two scripts, with functions in `Functions/cex/`, build the
   consumption inequality measures from household data, following the do-files of Coibion,
-  Gorodnichenko, Kueng and Silvia (2017) in `CGSS17/`. Its input, `Data/cex/CGK_Expenditures.zip`, holds
-  five columns of the household file of their replication package and is unpacked on the
-  first run. Over 1980-2008 the annual averages match their published
-  series almost exactly (correlation above 0.999); quarter by quarter the correlation is 0.98
-  to 0.997 because the seasonal adjustment here uses the X-11 filters and not X-12. The sample
-  ends in 2008: extending it needs the raw survey files and a mapping to their spending
-  categories, which the package does not contain.
+  Gorodnichenko, Kueng and Silvia (2017) in `CGSS17/`.
+
+  | Script | What it does |
+  |---|---|
+  | `cex_inequality.m` | Standard deviation, percentile gaps and Gini of household consumption by quarter, seasonally adjusted, 1980Q1 to 2025Q2. Uses the authors' household file to 2010Q4 and the households built from the raw survey from 2011Q1. Runs from the zipped inputs in `Data/cex/`. |
+  | `cex_build_households.m` | Builds household consumption for 2006 onwards from the yearly Interview files of the Bureau of Labor Statistics (not in the repository; see the script header). Only needed to add years. |
+
+  How it was checked (GNU Octave; not run in MATLAB):
+  - 1980-2008 against the authors' published series: annual averages correlate above 0.999;
+    quarter by quarter 0.98 to 0.997, the gap being the seasonal adjustment (X-11 filters
+    here, X-12 in their code).
+  - 2007Q2-2010Q4, raw survey files against the authors' household file, before seasonal
+    adjustment: correlation 0.9997 for the standard deviation and the Gini, 0.998 for the
+    90-10 gap, with the same number of households.
+
+  Things to know:
+  - The authors' consumption measure gives services a weight of two (their "nondurables"
+    already contains the services items). This is reproduced, so that the series continue
+    theirs. `Data/cex/ucc_consumption_map.csv` lists the expenditure codes and weights.
+  - Two changes in the survey affect the last years: from 2023Q2 dining out is asked in a
+    single question and reported spending on it is markedly higher; from 2024Q2 food at home
+    is no longer collected and is approximated from total grocery purchases.
+  - The series stop in 2025Q2: interviews were suspended in late 2025 and the following
+    quarters have too few households.
+  - Spending is deflated with the seasonally adjusted all-items CPI from FRED-MD (the authors
+    use the unadjusted index); October 2025, not published, is interpolated.
+  - The series in `Data/data.xlsx` used by the VAR scripts are a different construction and
+    are not replaced by these.
 - **Earlier MATLAB code.** `main_var.m`, `main_favar.m`, `run_all.m` and the files directly in
   `Functions/` implement the previous specification (Jeffreys prior, a different variable set)
   and produce the figures of the August 2026 draft of the paper, not the current slides.

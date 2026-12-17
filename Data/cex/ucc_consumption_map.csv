@@ -1,0 +1,349 @@
+ucc,weight,component,source,title
+190901,1,foodaway,overlap 2006-2010,Food or board at school
+190902,1,foodaway,overlap 2006-2010,Catered affairs
+190903,1,foodaway,overlap 2006-2010,Food on out-of-town trips
+190904,1,foodhome,overlap 2006-2010,Food prepared by consumer unit on out-of-town trips
+190905,1,foodaway,assigned: dictionary title,School meals and board
+200900,1,alcaway,overlap 2006-2010,Alcoholic beverages purchased on trips
+210210,2,houseaway,overlap 2006-2010,Lodging on out-of-town trips
+210310,2,houseaway,overlap 2006-2010,Housing while attending school
+230117,1,furniture,overlap 2006-2010,Dishwashers (built-in); garbage disposals; range hoods; (renter)
+230118,1,furniture,overlap 2006-2010,Dishwashers (built-in); garbage disposals; range hoods; (owned home)
+230133,1,furniture,overlap 2006-2010,Wall-to-wall carpet (replacement) (owned home)
+230134,1,furniture,overlap 2006-2010,Wall-to-wall carpet (renter)
+250111,2,energy,overlap 2006-2010,Fuel oil (renter)
+250112,2,energy,overlap 2006-2010,Fuel oil (owned home)
+250113,2,energy,overlap 2006-2010,Fuel oil (owned vacation)
+250114,2,energy,overlap 2006-2010,Fuel oil (rented vacation)
+250211,2,energy,overlap 2006-2010,Gas; btld/tank (renter)
+250212,2,energy,overlap 2006-2010,Gas; btld/tank (owned home)
+250213,2,energy,overlap 2006-2010,Gas; btld/tank (owned vacation)
+250214,2,energy,overlap 2006-2010,Gas; btld/tank (rented vacation)
+250911,2,energy,overlap 2006-2010,Coal; wood; other fuels (renter)
+250912,2,energy,overlap 2006-2010,Coal; wood; other fuels (owned home)
+250913,2,energy,overlap 2006-2010,Coal; wood; other fuels (owned vacation)
+250914,2,energy,overlap 2006-2010,Coal; wood; other fuels (rented vacation)
+260111,2,energy,overlap 2006-2010,Electricity (renter)
+260112,2,energy,overlap 2006-2010,Electricity (owned home)
+260113,2,energy,overlap 2006-2010,Electricity (owned vacation)
+260114,2,energy,overlap 2006-2010,Electricity (rented vacation)
+260211,2,energy,overlap 2006-2010,Utility-natural gas (renter)
+260212,2,energy,overlap 2006-2010,Utility-natural gas (owned home)
+260213,2,energy,overlap 2006-2010,Utility-natural gas (owned vacation)
+260214,2,energy,overlap 2006-2010,Utility-natural gas (rented vacation)
+270101,2,phone,overlap 2006-2010,Residential telephone/pay phones (thru Q20131)
+270102,2,phone,overlap 2006-2010,Cellular phone service
+270104,2,phone,overlap 2006-2010,Phone cards
+270105,2,phone,overlap 2006-2010,Voice over IP service (thru Q20131)
+270106,2,phone,assigned: BLS hierarchy,Residential telephone including VOIP
+270211,2,water,overlap 2006-2010,Water/sewer maint. (renter)
+270212,2,water,overlap 2006-2010,Water/sewer maint. (owned home)
+270213,2,water,overlap 2006-2010,Water/sewer maint. (owned vacation)
+270214,2,water,overlap 2006-2010,Water/sewer maint. (rented vacation)
+270310,2,entertainS,overlap 2006-2010,Cable and satellite television services
+270311,2,entertainS,overlap 2006-2010,Satellite radio service
+270411,2,water,overlap 2006-2010,Trash/garb. coll. (renter)
+270412,2,water,overlap 2006-2010,Trash/garb. coll. (owned home)
+270413,2,water,overlap 2006-2010,Trash/garb. coll. (owned vacation)
+270414,2,water,overlap 2006-2010,Trash/garb. coll. (rented vacation)
+270901,2,water,overlap 2006-2010,Septic tank clean. (renter)
+270902,2,water,overlap 2006-2010,Septic tank clean. (owned home)
+270903,2,water,overlap 2006-2010,Septic tank clean. (owned vacation)
+270904,2,water,overlap 2006-2010,Septic tank clean. (rented vacation)
+270906,2,water,assigned: nearest code,
+270907,2,water,assigned: nearest code,
+280110,1,furniture,overlap 2006-2010,Bathroom linens
+280120,1,furniture,overlap 2006-2010,Bedroom linens
+280130,1,furniture,overlap 2006-2010,Kitchen and dining room linens (thru Q20131)
+280140,1,furniture,assigned: BLS hierarchy,Kitchen; dining room; other linens
+280210,1,furniture,overlap 2006-2010,Curtains and draperies
+280220,1,furniture,overlap 2006-2010,Slipcovers; decorative pillows
+280230,1,furniture,overlap 2006-2010,Sewing materials for slipcovers; curtains; other sewing materials for the home (thru Q20131)
+280900,1,furniture,overlap 2006-2010,Other linens (thru Q20131)
+290110,1,furniture,overlap 2006-2010,Mattress and springs
+290120,1,furniture,overlap 2006-2010,Other bedroom furniture
+290210,1,furniture,overlap 2006-2010,Sofas
+290310,1,furniture,overlap 2006-2010,Living room chairs
+290320,1,furniture,overlap 2006-2010,Living room tables
+290410,1,furniture,overlap 2006-2010,Kitchen; dining room furniture
+290420,1,furniture,overlap 2006-2010,Infants' furniture
+290430,1,furniture,overlap 2006-2010,Outdoor furniture
+290440,1,furniture,overlap 2006-2010,Wall units; cabinets and other occasional furniture
+300111,1,furniture,overlap 2006-2010,Refrigerators; freezers (renter)
+300112,1,furniture,overlap 2006-2010,Refrigerators; freezers (owned home)
+300211,1,furniture,overlap 2006-2010,Washing machines (renter) (thru Q20131)
+300212,1,furniture,overlap 2006-2010,Washing machines (owned home) (thru Q20131)
+300216,1,furniture,assigned: BLS hierarchy,Clothes washer or dryer (renter)
+300217,1,furniture,assigned: BLS hierarchy,Clothes washer or dryer (owned home)
+300221,1,furniture,overlap 2006-2010,Clothes dryers (renter) (thru Q20131)
+300222,1,furniture,overlap 2006-2010,Clothes dryers (owned home) (thru Q20131)
+300311,1,furniture,overlap 2006-2010,Cooking stoves; ovens (renter)
+300312,1,furniture,overlap 2006-2010,Cooking stoves; ovens (owned home)
+300321,1,furniture,overlap 2006-2010,Microwave ovens (renter)
+300322,1,furniture,overlap 2006-2010,Microwave ovens (owned home)
+300331,1,furniture,overlap 2006-2010,Portable dishwasher (renter)
+300332,1,furniture,overlap 2006-2010,Portable dishwasher (owned home)
+300411,1,furniture,overlap 2006-2010,Window air conditioners (renter)
+300412,1,furniture,overlap 2006-2010,Window air conditioners (owned home)
+310140,1,entertainD,overlap 2006-2010,Televisions
+310210,1,entertainD,overlap 2006-2010,VCR's and video disc players
+310220,1,entertainD,overlap 2006-2010,Video cassettes; tapes; and discs
+310230,1,entertainD,overlap 2006-2010,Video game hardware and software
+310240,2,entertainS,overlap 2006-2010,Streaming; downloading video (thru Q20171)
+310243,2,entertainS,assigned: BLS hierarchy,Rental; streaming; downloading video
+310311,1,entertainD,overlap 2006-2010,Radios (thru Q20131)
+310313,1,entertainD,overlap 2006-2010,Tape recorders and players (thru Q20131)
+310314,1,entertainD,overlap 2006-2010,Personal digital audio players
+310316,1,entertainD,assigned: dictionary title,Stereos; radios; speakers; and sound components including those in vehicles
+310320,1,entertainD,overlap 2006-2010,Sound components and component systems (thru Q20131)
+310333,1,entertainD,overlap 2006-2010,Accessories and other sound equipment
+310334,1,entertainD,overlap 2006-2010,Satellite dishes
+310340,1,entertainD,overlap 2006-2010,CDs; records; audio tapes
+310350,2,entertainS,overlap 2006-2010,Streaming; downloading audio
+320111,1,furniture,overlap 2006-2010,Floor coverings; nonpermanent
+320120,1,furniture,overlap 2006-2010,Window coverings
+320130,1,furniture,overlap 2006-2010,Infants' equipment
+320150,1,furniture,overlap 2006-2010,Outdoor equipment
+320163,1,furniture,overlap 2006-2010,Wall-to-wall carpet (replacement)(renter)
+320210,1,furniture,overlap 2006-2010,Clocks
+320220,1,furniture,overlap 2006-2010,Lamps and lighting fixtures (thru Q20131)
+320221,1,furniture,assigned: BLS hierarchy,Lamps; lighting fixtures; ceiling fans
+320231,1,furniture,overlap 2006-2010,Other household decorative items
+320232,1,furniture,overlap 2006-2010,Telephones and accessories
+320233,1,furniture,overlap 2006-2010,Clocks and other household decorative items
+320310,1,furniture,overlap 2006-2010,Plastic dinnerware (thru Q20131)
+320320,1,furniture,overlap 2006-2010,China and other dinnerware (thru Q20131)
+320330,1,furniture,overlap 2006-2010,Flatware
+320340,1,furniture,overlap 2006-2010,Glassware (thru Q20131)
+320345,1,furniture,assigned: BLS hierarchy,Dinnerware; glassware; serving pieces
+320350,1,furniture,overlap 2006-2010,Silver serving pieces (thru Q20131)
+320360,1,furniture,overlap 2006-2010,Other serving pieces (thru Q20131)
+320370,1,furniture,overlap 2006-2010,Nonelectric cookware
+320410,1,furniture,overlap 2006-2010,Lawn and garden equipment
+320420,1,furniture,overlap 2006-2010,Power tools
+320511,1,furniture,overlap 2006-2010,Electric floor cleaning equipment
+320512,1,furniture,overlap 2006-2010,Sewing machines
+320521,1,furniture,overlap 2006-2010,Small electric kitchen appliances
+320522,1,furniture,overlap 2006-2010,Portable heating and cooling equipment
+320901,1,furniture,overlap 2006-2010,Office furniture for home use
+320902,1,furniture,overlap 2006-2010,Hand tools
+320903,1,furniture,overlap 2006-2010,Indoor plants; fresh flowers
+320904,1,furniture,overlap 2006-2010,Closet and storage items
+340210,2,babysit,assigned: dictionary title,Babysitting and child care
+340211,2,babysit,overlap 2006-2010,Babysitting and child care in your own home (thru Q20131)
+340212,2,babysit,overlap 2006-2010,Babysitting and child care in someone else's home (thru Q20131)
+340610,2,entertainS,overlap 2006-2010,Repair of tv; radio; and sound equipment
+340902,2,entertainS,overlap 2006-2010,Rental of televisions
+340904,1,furniture,overlap 2006-2010,Rental of furniture
+340905,2,entertainS,overlap 2006-2010,Rental of VCR; radio; and sound equipment
+340906,2,elderly,overlap 2006-2010,Care for elderly; invalids; handicapped; etc.
+340910,2,elderly,overlap 2006-2010,Adult day care centers
+360110,1,clothD,overlap 2006-2010,Men's suits
+360120,1,clothD,overlap 2006-2010,Men's sportcoats; tailored jackets
+360210,1,clothD,overlap 2006-2010,Men's coats and jackets
+360311,1,clothD,overlap 2006-2010,Men's underwear
+360312,1,clothD,overlap 2006-2010,Men's hosiery
+360320,1,clothD,overlap 2006-2010,Men's nightwear
+360330,1,clothD,overlap 2006-2010,Men's accessories
+360340,1,clothD,overlap 2006-2010,Men's sweaters and vests (thru Q20131)
+360350,1,clothD,overlap 2006-2010,Men's active sportswear
+360360,1,clothD,assigned: BLS hierarchy,Men's swimwear
+360410,1,clothD,overlap 2006-2010,Men's shirts (thru Q20131)
+360420,1,clothD,assigned: BLS hierarchy,Men's shirts; sweaters; and vests
+360511,1,clothD,overlap 2006-2010,Men's pants
+360512,1,clothD,overlap 2006-2010,Men's shorts; shorts sets
+360513,1,clothD,overlap 2006-2010,Men's pants and shorts
+360901,1,clothD,overlap 2006-2010,Men's uniforms
+360902,1,clothD,overlap 2006-2010,Men's costumes
+370110,1,clothD,overlap 2006-2010,Boys' coats and jackets
+370120,1,clothD,overlap 2006-2010,Boys' sweaters (thru Q20131)
+370125,1,clothD,assigned: BLS hierarchy,Boys' shirts and sweaters
+370130,1,clothD,overlap 2006-2010,Boys' shirts (thru Q20131)
+370211,1,clothD,overlap 2006-2010,Boys' underwear
+370212,1,clothD,overlap 2006-2010,Boys' nightwear
+370213,1,clothD,overlap 2006-2010,Boys' hosiery
+370220,1,clothD,overlap 2006-2010,Boys' accessories
+370311,1,clothD,overlap 2006-2010,Boys' suits; sportcoats; vests
+370312,1,clothD,overlap 2006-2010,Boys' pants
+370313,1,clothD,overlap 2006-2010,Boys' shorts; shorts sets
+370314,1,clothD,overlap 2006-2010,Boys' pants and shorts
+370360,1,clothD,assigned: BLS hierarchy,Boys' swimwear
+370902,1,clothD,overlap 2006-2010,Boys' costumes
+370903,1,clothD,overlap 2006-2010,Boys' uniforms
+370904,1,clothD,overlap 2006-2010,Boys' active sportswear (thru Q20191)
+380110,1,clothD,overlap 2006-2010,Women's coats and jackets
+380210,1,clothD,overlap 2006-2010,Women's dresses
+380311,1,clothD,overlap 2006-2010,Women's sportcoats; tailored jackets
+380312,1,clothD,overlap 2006-2010,Women's vests and sweaters (thru Q20131)
+380313,1,clothD,overlap 2006-2010,Women's shirts; tops; blouses (thru Q20131)
+380315,1,clothD,assigned: BLS hierarchy,Women's sweaters; shirts; tops; vests
+380320,1,clothD,overlap 2006-2010,Women's skirts
+380331,1,clothD,overlap 2006-2010,Women's pants
+380332,1,clothD,overlap 2006-2010,Women's shorts; shorts sets
+380333,1,clothD,overlap 2006-2010,Women's pants and shorts
+380340,1,clothD,overlap 2006-2010,Women's active sportswear (thru Q20191)
+380360,1,clothD,assigned: BLS hierarchy,Women's swimwear
+380410,1,clothD,overlap 2006-2010,Women's sleepwear
+380420,1,clothD,overlap 2006-2010,Women's undergarments
+380430,1,clothD,overlap 2006-2010,Women's hosiery
+380510,1,clothD,overlap 2006-2010,Women's suits
+380901,1,clothD,overlap 2006-2010,Women's accessories
+380902,1,clothD,overlap 2006-2010,Women's uniforms
+380903,1,clothD,overlap 2006-2010,Women's costumes
+390110,1,clothD,overlap 2006-2010,Girls' coats and jackets
+390120,1,clothD,overlap 2006-2010,Girls' dresses and suits
+390210,1,clothD,overlap 2006-2010,Girls' shirts; blouses; sweaters; vests
+390221,1,clothD,overlap 2006-2010,Girls' skirts and pants
+390222,1,clothD,overlap 2006-2010,Girls' shorts; shorts sets
+390223,1,clothD,overlap 2006-2010,Girls' skirts; pants; and shorts
+390230,1,clothD,overlap 2006-2010,Girls' active sportswear (thru Q20191)
+390310,1,clothD,overlap 2006-2010,Girls' underwear and sleepwear
+390321,1,clothD,overlap 2006-2010,Girls' hosiery
+390322,1,clothD,overlap 2006-2010,Girls' accessories
+390360,1,clothD,assigned: BLS hierarchy,Girls' swimwear
+390901,1,clothD,overlap 2006-2010,Girls' uniforms
+390902,1,clothD,overlap 2006-2010,Girls' costumes
+400110,1,clothD,overlap 2006-2010,Men's footwear
+400210,1,clothD,overlap 2006-2010,Boys' footwear
+400220,1,clothD,overlap 2006-2010,Girls' footwear
+400310,1,clothD,overlap 2006-2010,Women's footwear
+410110,1,clothD,overlap 2006-2010,Infant coat; jacket; snowsuit
+410120,1,clothD,overlap 2006-2010,Infant dresses; outerwear
+410130,1,clothD,overlap 2006-2010,Infant underwear
+410140,1,clothD,overlap 2006-2010,Infant nightwear; loungewear
+410901,1,clothD,overlap 2006-2010,Infant accessories
+420110,1,clothD,overlap 2006-2010,Material for making clothes (thru Q20131)
+420115,1,clothS,assigned: BLS hierarchy,Material and supplies for sewing; needlework; quilting (includes household items)
+420120,1,clothD,overlap 2006-2010,Sewing patterns and notions (thru Q20131)
+430110,1,jewelry,overlap 2006-2010,Watches
+430120,1,jewelry,overlap 2006-2010,Jewelry
+430130,1,furniture,overlap 2006-2010,Luggage
+440110,1,clothS,overlap 2006-2010,Shoe repair and other shoe service
+440120,1,clothS,overlap 2006-2010,Coin-operated apparel laundry and dry cleaning
+440130,1,clothS,overlap 2006-2010,Alteration; repair and tailoring of apparel and accessories
+440140,1,clothS,overlap 2006-2010,Clothing rental
+440150,1,clothS,overlap 2006-2010,Watch and jewelry repair
+440210,1,clothS,overlap 2006-2010,Apparel laundry and dry cleaning not coin-operated
+440900,1,clothS,overlap 2006-2010,Clothing storage
+470111,1,gasoline,overlap 2006-2010,Gasoline
+470112,1,gasoline,overlap 2006-2010,Diesel fuel
+470113,1,gasoline,overlap 2006-2010,Gasoline on out-of-town trips
+470211,1,gasoline,overlap 2006-2010,Motor oil
+470311,1,gasoline,assigned: BLS hierarchy,Electric vehicle charging
+520901,2,entertainS,overlap 2006-2010,Docking and landing fees
+520904,2,entertainS,overlap 2006-2010,Rental noncamper trailer
+520907,2,entertainS,overlap 2006-2010,Boat and trailer rental out-of-town trips
+530110,2,pubtrans,overlap 2006-2010,Airline fares
+530210,2,pubtrans,overlap 2006-2010,Intercity bus fares
+530311,2,pubtrans,overlap 2006-2010,Intracity mass transit fares
+530312,2,pubtrans,overlap 2006-2010,Local trans. on out-of-town trips
+530411,2,pubtrans,overlap 2006-2010,Taxi fares and limousine services on trips
+530412,2,pubtrans,overlap 2006-2010,Taxi fares and limousine services
+530510,2,pubtrans,overlap 2006-2010,Intercity train fares
+530901,2,pubtrans,overlap 2006-2010,Ship fares
+530902,2,pubtrans,overlap 2006-2010,School bus
+590220,1,reading,overlap 2006-2010,Books thru book clubs (thru Q20171)
+590230,1,reading,overlap 2006-2010,Books not thru book clubs
+590310,1,reading,overlap 2006-2010,Newspaper; magazine by subscription
+590410,1,reading,overlap 2006-2010,Newspaper; magazine non-subscription
+600110,2,entertainS,overlap 2006-2010,Outboard motors
+600121,1,entertainD,overlap 2006-2010,Boat without motor and boat trailers
+600122,1,entertainD,overlap 2006-2010,Trailer and other attachable campers
+600132,1,entertainD,overlap 2006-2010,Purchase of boat with motor
+600133,1,entertainD,assigned: nearest code,
+600141,1,entertainD,overlap 2006-2010,Purchase of motorized camper
+600142,1,entertainD,overlap 2006-2010,Purchase of other vehicle
+600210,1,entertainD,overlap 2006-2010,Athletic gear; game tables; and exercise equipment
+600310,1,entertainD,overlap 2006-2010,Bicycles
+600311,1,entertainD,assigned: BLS hierarchy,Bike sharing; E-scooters
+600410,1,entertainD,overlap 2006-2010,Camping equipment
+600420,1,entertainD,overlap 2006-2010,Hunting and fishing equipment
+600430,1,entertainD,overlap 2006-2010,Winter sports equipment
+600901,1,entertainD,overlap 2006-2010,Water sports equipment
+600902,1,entertainD,overlap 2006-2010,Other sports equipment
+610110,1,entertainD,overlap 2006-2010,Toys; games; arts and crafts; and tricycles
+610120,1,entertainD,overlap 2006-2010,Playground equipment
+610130,1,entertainD,overlap 2006-2010,Musical instruments and accessories
+610140,1,entertainD,overlap 2006-2010,Stamp and coin collecting
+610210,1,entertainD,overlap 2006-2010,Film
+610230,1,entertainD,overlap 2006-2010,Photographic equipment
+610320,1,entertainD,overlap 2006-2010,Pet purchase; supplies; medicine
+610900,2,entertainS,overlap 2006-2010,Recreation expenses; out-of-town trips
+620111,2,entertainS,overlap 2006-2010,Social; recreation; health club membership
+620112,2,feenchrg,overlap 2006-2010,Credit card memberships
+620115,2,feenchrg,overlap 2006-2010,Shopping club membership fees
+620121,2,entertainS,overlap 2006-2010,Fees for participant sports
+620122,2,entertainS,overlap 2006-2010,Participant sports; out-of-town trips
+620211,2,entertainS,overlap 2006-2010,Movie; theater; amusement parks; and other (thru Q20131)
+620212,2,entertainS,overlap 2006-2010,Movie; other admissions; out-of-town trips
+620213,2,entertainS,assigned: BLS hierarchy,Play; theater; opera; concert
+620214,2,entertainS,assigned: BLS hierarchy,Movies; parks; museums (thru Q20171)
+620215,2,entertainS,assigned: BLS hierarchy,Tickets to movies
+620216,2,entertainS,assigned: BLS hierarchy,Tickets to parks or museums
+620221,2,entertainS,overlap 2006-2010,Admission to sporting events
+620310,2,entertainS,overlap 2006-2010,Fees for recreational lessons
+620320,2,entertainS,overlap 2006-2010,Photographer fees
+620330,2,entertainS,overlap 2006-2010,Photo processing
+620410,2,entertainS,overlap 2006-2010,Pet services
+620420,2,entertainS,overlap 2006-2010,Vet services
+620903,2,entertainS,overlap 2006-2010,Other entertainment services; out-of-town trips
+620904,2,entertainS,overlap 2006-2010,Rental and repair of musical instruments
+620905,2,entertainS,overlap 2006-2010,Repair and rental of photographic equipment
+620906,2,entertainS,overlap 2006-2010,Rental of boat
+620908,2,entertainS,overlap 2006-2010,Rental and repair of miscellaneous sports equipment
+620909,2,entertainS,overlap 2006-2010,Rental of campers on out-of-town trips
+620910,2,entertainS,assigned: nearest code,
+620912,2,entertainS,overlap 2006-2010,Rental of video cassettes; tapes; films; and discs (thru Q20171)
+620916,2,entertainS,overlap 2006-2010,Rental of computer and video game hardware and software
+620919,2,entertainS,overlap 2006-2010,Rental of other vehicles on out-of-town trips
+620921,2,entertainS,assigned: BLS hierarchy,Rental of motorized camper
+620922,2,entertainS,overlap 2006-2010,Rental of other RV's
+620924,2,entertainS,assigned: nearest code,
+620926,2,entertainS,overlap 2006-2010,Lotteries and pari-mutuel losses
+620930,2,entertainS,overlap 2006-2010,Online gaming services
+630110,1,tobacco,overlap 2006-2010,Cigarettes
+630210,1,tobacco,overlap 2006-2010,Other tobacco products
+640130,1,perscareD,overlap 2006-2010,Wigs and hairpieces
+640420,1,perscareD,overlap 2006-2010,Electric personal care appliances
+650310,1,perscareS,overlap 2006-2010,Personal care services
+660310,1,reading,overlap 2006-2010,Encyclopedia and other sets of reference books (thru Q20151)
+670310,2,babysit,overlap 2006-2010,Day care centers; nursery; and preschools
+670320,2,babysit,assigned: dictionary title,Babysitting; childcare; daycare; and preschool
+680110,2,feenchrg,overlap 2006-2010,Legal fees
+680140,2,feenchrg,overlap 2006-2010,Funeral expenses
+680210,2,feenchrg,overlap 2006-2010,Safe deposit box rental
+680220,2,feenchrg,overlap 2006-2010,Checking accounts; other bank service charges
+680310,2,entertainS,overlap 2006-2010,Live entertainment for catered affairs
+680320,2,entertainS,overlap 2006-2010,Rental of party supplies for catered affairs
+680901,2,feenchrg,overlap 2006-2010,Cemetery lots; vaults; maintenance fees
+680902,2,feenchrg,overlap 2006-2010,Accounting fees
+680904,2,entertainS,overlap 2006-2010,Dating services
+680905,2,entertainS,overlap 2006-2010,Vacation clubs
+690111,1,furniture,overlap 2006-2010,Computers and computer hardware for nonbusiness use
+690112,1,furniture,overlap 2006-2010,Computer software and accessories for nonbusiness use
+690115,1,furniture,overlap 2006-2010,Personal digital assistants (thru Q20131)
+690116,1,furniture,overlap 2006-2010,Internet services away from home
+690210,1,furniture,overlap 2006-2010,Telephone answering devices (thru Q20131)
+690230,1,furniture,overlap 2006-2010,Business equipment for home use
+690241,1,furniture,overlap 2006-2010,Smoke alarms (renter) (thru Q20131)
+690242,1,furniture,overlap 2006-2010,Smoke alarms (owned home) (thru Q20131)
+690244,1,furniture,overlap 2006-2010,Other household appliances (renter)
+690245,1,furniture,overlap 2006-2010,Other household appliances (owned home)
+690320,2,entertainS,overlap 2006-2010,Installation of televisions
+690330,2,entertainS,overlap 2006-2010,Installation of satellite television equipment
+690340,2,entertainS,overlap 2006-2010,Installation of sound systems
+690350,2,entertainS,overlap 2006-2010,Installation of other video equipment or sound systems
+710110,2,feenchrg,overlap 2006-2010,Finance charges excluding mortgage and vehicle (thru Q20131)
+720110,1,clothD,assigned: dictionary title,Adult Clothing
+720210,1,clothD,assigned: dictionary title,Children Clothing
+720310,1,clothD,assigned: dictionary title,Clothing Gifts
+790220,1,foodhome,overlap 2006-2010,Food and nonalcoholic beverage purchases at grocery stores
+790230,1,foodhome,overlap 2006-2010,Food and nonalcoholic beverage purchases at convenience or specialty stores
+790240,1,foodhome,overlap 2006-2010,Food and non alcoholic beverages
+790310,1,alchome,overlap 2006-2010,Beer and wine for home use
+790320,1,alchome,overlap 2006-2010,Other alcoholic beverages for home use
+790330,1,alchome,overlap 2006-2010,Beer; wine; other alcohol
+790400,1,foodaway,assigned: dictionary title,Dining out at restaurants; cafeterias; drive-ins; etc. (including alcoholic beverages)
+790410,1,foodaway,overlap 2006-2010,Meals at restaurants; carry-outs and other
+790420,1,alcaway,overlap 2006-2010,Alcoholic beverages at restaurants; taverns
+790430,1,foodaway,overlap 2006-2010,School lunches

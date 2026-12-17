@@ -16,14 +16,18 @@
 %            (1982Q1, 1986Q1) replaced by the mean of the adjacent quarters
 %   step101  seasonal adjustment (they use X-12 in EViews; here the X-11 filters, cx_x11.m)
 %
-%  Input: Data/cex/CGK_Expenditures.zip, unpacked automatically on the first run. It holds five
-%   columns of the household expenditure file of their replication package (household, month,
-%   weight, consumption, total expenditure). To rebuild it from the original file, in Stata:
-%      use CGK_Expenditures, clear
-%      export delimited NEWIDunique date fwt cons totalexp3 using CGK_Expenditures.csv
-%   Set the environment variable CEX_SOURCE_DIR to read the CSV from another folder.
+%  Inputs, both in Data/cex/ and unpacked automatically on the first run:
+%   CGK_Expenditures.zip    five columns of the household file of their replication package
+%                           (household, month, weight, consumption, total expenditure), to 2011.
+%                           In Stata: export delimited NEWIDunique date fwt cons totalexp3
+%   CEX_households_raw.zip  the same consumption measure built from the raw survey files for
+%                           2006 onwards by cex_build_households.m
+%   The series use the first file to 2010Q4 and the second from 2011Q1. The trimming limits are
+%   those of the first file, so adding years does not change the earlier values.
+%   Set the environment variable CEX_SOURCE_DIR to read the CSV files from another folder.
 %
-%  Output: Tables/cex_inequality.csv (not adjusted and adjusted series, with the published
+%  Output: Tables/cex_inequality.csv (not adjusted and adjusted series; source 1 = authors'
+%   household file, 2 = raw survey files; compared on screen with the published
 %   series of the replication package and the series in Data/csv/data.csv alongside),
 %   Figures/cex_inequality.png
 %
@@ -35,60 +39,46 @@ root = fileparts(mfilename('fullpath'));
 addpath(fullfile(root, 'Functions', 'slides'), fullfile(root, 'Functions', 'cex'));
 cfg = sl_check_config(root);
 src = getenv('CEX_SOURCE_DIR'); if isempty(src), src = fullfile(root, 'Data', 'cex'); end
-VAR = 'cons';                                   % the spending measure (a column of the CSV)
 
-%% step001: quarterly household consumption
-file = fullfile(src, 'CGK_Expenditures.csv');
-if ~exist(file, 'file') && exist(fullfile(src, 'CGK_Expenditures.zip'), 'file')
-    fprintf('unpacking CGK_Expenditures.zip\n'); unzip(fullfile(src, 'CGK_Expenditures.zip'), src);
-end
-fid = fopen(file, 'r'); if fid < 0, error('cex_inequality:input', 'Cannot open %s', file); end
-names = strsplit(strtrim(fgetl(fid)), ',');
-M = textscan(fid, repmat('%f', 1, numel(names)), 'Delimiter', ',', 'CollectOutput', true); fclose(fid);
-M = M{1};
-col = @(n) M(:, strcmp(names, n));
-id = col('NEWIDunique'); qtr = floor(col('date') / 3);     % date: months since 1960m1; qtr: quarters since 1960Q1
-x = col(VAR); x(isnan(x)) = 0; w = col('fwt');
-fprintf('%d household-months, %dM%d to %dM%d\n', numel(id), 1960 + floor(min(col('date')) / 12), mod(min(col('date')), 12) + 1, ...
-    1960 + floor(max(col('date')) / 12), mod(max(col('date')), 12) + 1);
-clear M;
-[key, ~, g] = unique([id, qtr], 'rows');
-c = accumarray(g, x); months = accumarray(g, 1); fw = accumarray(g, w, [], @max);
-keep = months == 3;                              % complete calendar quarters only
-hid = key(keep, 1); hq = key(keep, 2); c = c(keep); fw = fw(keep);
-fprintf('%d household-quarters, %d kept with three months\n', numel(keep), numel(c));
-
-c(c < 0) = NaN;                                  % trim at the pooled 1st and 99th percentiles of positive values
+%% steps 001 and 003 on the authors' household file (to 2010Q4)
+cx_unpack(src, 'CGK_Expenditures');
+[hid, hq, c, fw] = cx_quarterly(fullfile(src, 'CGK_Expenditures.csv'));
 pos = c > 0;
-lim = cx_wpctile(c(pos), fw(pos), [1 99]);
-c(pos) = min(max(c(pos), lim(1)), lim(2));
-lc = nan(size(c)); lc(pos) = log(c(pos));
+lim = cx_wpctile(c(pos), fw(pos), [1 99]);       % trimming limits: 1st and 99th percentiles of their pooled sample
+fprintf('trimming limits (1982-84 dollars per quarter): %.0f and %.0f\n', lim);
+[qa, ra, na] = cx_moments(hid, hq, c, fw, lim);
 
-%% step003: moments by quarter, households also observed in the previous quarter
-[~, loc] = ismember([hid, hq - 1], [hid, hq], 'rows');
-lag_c = nan(size(c)); lag_c(loc > 0) = c(loc(loc > 0));
-lag_lc = nan(size(c)); lag_lc(loc > 0) = lc(loc(loc > 0));
-qs = (min(hq):max(hq))'; T = numel(qs);
-sd = nan(T, 1); p10 = sd; p50 = sd; p90 = sd; gini = sd; gini2 = sd; nh = zeros(T, 1);
-for t = 1:T
-    k = hq == qs(t) & ~isnan(lc) & ~isnan(lag_lc);
-    nh(t) = sum(k);
-    if nh(t) > 1
-        m = sum(fw(k) .* lc(k)) / sum(fw(k));
-        sd(t) = sqrt(sum(fw(k) .* (lc(k) - m).^2) / (sum(fw(k)) - 1));
-        q = cx_wpctile(lc(k), fw(k), [10 50 90]); p10(t) = q(1); p50(t) = q(2); p90(t) = q(3);
-    end
-    k = hq == qs(t) & ~isnan(c) & ~isnan(lag_c);
-    if sum(k) > 1, gini(t) = cx_wgini(c(k), fw(k)); end                     % zeros included
-    k = hq == qs(t) & ~isnan(lc) & ~isnan(lag_c);
-    if sum(k) > 1, gini2(t) = cx_wgini(c(k), fw(k)); end                    % zeros excluded
-end
-year = 1960 + floor(qs / 4); quarter = mod(qs, 4) + 1;
-raw = [sd, p90 - p10, p90 - p50, p50 - p10, gini, gini2];
+%% the same on the households built from the raw survey files (cex_build_households.m), from 2006
+cx_unpack(src, 'CEX_households_raw');
+[hid, hq, c, fw] = cx_quarterly(fullfile(src, 'CEX_households_raw.csv'));
+[qb, rb, nb] = cx_moments(hid, hq, c, fw, lim);  % same limits, so that the earlier series are unchanged
+
+% how close the two sources are where they overlap (not seasonally adjusted)
 LAB = {'sd_ln', 'p9010_ln', 'p9050_ln', 'p5010_ln', 'gini', 'gini_nozero'};
+% (from 2007Q2: in the earlier quarters the raw-file series are higher, for a reason not yet
+% identified; those quarters are not used, the splice is in 2011)
+[tf, loc] = ismember(qb, qa); ov = tf & ~isnan(rb(:, 1)) & qb >= (2007 - 1960) * 4 + 1; ov(tf) = ov(tf) & ~isnan(ra(loc(tf), 1));
+fprintf('\noverlap of the two household files, %dQ%d to %dQ%d, not seasonally adjusted\n', 1960 + floor(min(qb(ov)) / 4), ...
+    mod(min(qb(ov)), 4) + 1, 1960 + floor(max(qb(ov)) / 4), mod(max(qb(ov)), 4) + 1);
+fprintf('%-14s %-22s %6s %8s %10s %10s\n', 'series', 'compared with', 'obs', 'corr', 'mean gap', 'max gap');
+for j = 1:numel(LAB), cx_report(LAB{j}, 'authors'' households', rb(ov, j), ra(loc(ov), j)); end
+
+% splice: the authors' households to 2010Q4, the raw survey files from 2011Q1
+SPLICE = (2011 - 1960) * 4;                      % 2011Q1
+qs = (min(qa):max(qb))'; keep_b = qb >= SPLICE & nb > 0;
+raw = nan(numel(qs), 6); nh = zeros(numel(qs), 1); source = ones(numel(qs), 1);
+[~, ia] = ismember(qa(qa < SPLICE), qs); raw(ia, :) = ra(qa < SPLICE, :); nh(ia) = na(qa < SPLICE);
+[~, ib] = ismember(qb(keep_b), qs); raw(ib, :) = rb(keep_b, :); nh(ib) = nb(keep_b); source(qs >= SPLICE) = 2;
+MINHH = 1000;                                    % the series stop before quarters with fewer households than this
+T = find(nh >= MINHH, 1, 'last');                % (2025Q3 and 2025Q4: interviews were suspended in late 2025)
+fprintf('series end in %dQ%d; later quarters have fewer than %d households\n', 1960 + floor(qs(T) / 4), mod(qs(T), 4) + 1, MINHH);
+qs = qs(1:T); raw = raw(1:T, :); nh = nh(1:T); source = source(1:T);
+year = 1960 + floor(qs / 4); quarter = mod(qs, 4) + 1;
 for t = find((year == 1982 | year == 1986) & quarter == 1)'      % their "time==10 | time==26"
     raw(t, :) = (raw(t - 1, :) + raw(t + 1, :)) / 2;
 end
+gap = find(isnan(raw(:, 1)) & (1:T)' > 1 & (1:T)' < T)';         % quarters without interviews (late 2025)
+for t = gap, raw(t, :) = (raw(t - 1, :) + raw(t + 1, :)) / 2; fprintf('%dQ%d interpolated: too few households\n', year(t), quarter(t)); end
 
 %% step101: seasonal adjustment
 adj = nan(size(raw));
@@ -104,7 +94,7 @@ match = @(s, yy, qq) arrayfun(@(a, b) cx_find_row(s, a, b), yy, qq);
 ip = match(pub, year, quarter); id_ = match(dat, year, quarter);
 rows = cell(T, 1);
 for t = 1:T
-    r = struct('year', year(t), 'quarter', quarter(t), 'households', nh(t));
+    r = struct('year', year(t), 'quarter', quarter(t), 'households', nh(t), 'source', source(t));
     for j = 1:numel(LAB), r.(LAB{j}) = raw(t, j); end
     for j = 1:numel(LAB), r.([LAB{j} '_sa']) = adj(t, j); end
     rows{t} = r;
@@ -129,7 +119,7 @@ for i = 1:3
     plot(tq, P(:, show(i)), '-', 'Color', [0.6 0.6 0.6], 'LineWidth', 3.0); hold on;
     plot(tq, adj(:, show(i)), 'k-', 'LineWidth', 1.2);
     plot(tq, D(:, show(i)), '--', 'Color', [0.80 0.15 0.15], 'LineWidth', 1.2); hold off;
-    xlim([1980 2009]); set(gca, 'FontName', 'Times', 'FontSize', 14, 'Box', 'on');
+    xlim([1980 year(end) + 1]); set(gca, 'FontName', 'Times', 'FontSize', 14, 'Box', 'on');
     xlabel(ttl{i}, 'FontName', 'Times', 'FontSize', 18);
 end
 sl_legend([0.05 0.89 0.90 0.09], {'Published (CGKS)', [0.6 0.6 0.6], '-', 3.0; 'This script', [0 0 0], '-', 1.2; ...

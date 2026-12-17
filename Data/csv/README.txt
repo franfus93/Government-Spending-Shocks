@@ -19,3 +19,9 @@ The other inputs are already CSV files and are read from Data/ directly:
 
 Read by cex_inequality.m:
   cgks_inequality_published.csv  four series from CGSS17/.../workfiles/all_CEX_data_short.dta (Coibion et al., 2017)
+
+Data/cex/ (inputs of cex_inequality.m and cex_build_households.m):
+  CGK_Expenditures.zip      five columns of CGK_Expenditures.dta, replication package of Coibion et al. (2017)
+  CEX_households_raw.zip    output of cex_build_households.m on the BLS Interview files 2006-2025
+  ucc_consumption_map.csv   expenditure codes in the consumption measure, with weights and how each was assigned
+  cpi_all_items.csv         CPIAUCSL from Data/FRED-MD.csv; one missing month interpolated
