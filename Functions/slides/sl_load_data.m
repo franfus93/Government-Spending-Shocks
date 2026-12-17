@@ -103,13 +103,11 @@ pre = {'FY_gb', 'F_gb', 'Greenbook GDP growth forecast'; 'FY_prev', 'F_prev', 'p
 for j = 1:size(pre, 1)
     if any(isnan(d.(pre{j, 1})))
         d.(pre{j, 2}) = nan(T, 1);
-        fprintf('cleaning (%s): not available for the whole sample\n', pre{j, 3});
         continue;
     end
     X = [ones(T, 1), d.(pre{j, 1})];
     b = X \ d.F;
     d.(pre{j, 2}) = d.F - X * b;
-    fprintf('cleaning (%s): slope %.2f, R2 = %.2f\n', pre{j, 3}, b(2), 1 - var(d.(pre{j, 2})) / var(d.F));
 end
 end
 
