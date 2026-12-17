@@ -16,3 +16,6 @@ Read by the specification checks (checks_*.m):
 
 The other inputs are already CSV files and are read from Data/ directly:
   FRED-QD.csv, REAINTRATREARAT10Y_monthly.csv, REAINTRATREARAT1YE_monthly.csv
+
+Read by cex_inequality.m:
+  cgks_inequality_published.csv  four series from CGSS17/.../workfiles/all_CEX_data_short.dta (Coibion et al., 2017)
