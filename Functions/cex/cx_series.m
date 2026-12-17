@@ -1,4 +1,4 @@
-function S = cx_series(A, B, label, breaks)
+function S = cx_series(A, B, label, breaks, whole)
 % CX_SERIES  Quarterly inequality series from the two household sources, spliced and adjusted.
 %   A, B   structs with fields hid, hq, c, fw (household, quarter, consumption, weight):
 %          A the authors' household file, B the households built from the raw survey files
@@ -6,6 +6,9 @@ function S = cx_series(A, B, label, breaks)
 %   breaks optional [year quarter] rows: the quarters replaced by the mean of the adjacent
 %          quarters because household identifiers change (default: 1982Q1 and 1986Q1, as in
 %          the authors' code). The survey redesigns of 1996 and 2005 cause the same problem.
+%   whole  optional, true: the trimming limits are the 1st and 99th percentiles (not weighted)
+%          of all the household-quarters used, A to 2010Q4 and B from 2011Q1, instead of those
+%          of A. Default false.
 %   Steps: trimming limits from A (1st and 99th percentiles of positive consumption); moments by
 %   quarter for each source (cx_moments.m); A to 2010Q4 and B from 2011Q1; the two quarters with
 %   a break in household identifiers (1982Q1, 1986Q1) and quarters without interviews replaced
@@ -16,6 +19,10 @@ function S = cx_series(A, B, label, breaks)
 if nargin < 4 || isempty(breaks), breaks = [1982 1; 1986 1]; end
 pos = A.c > 0;
 lim = cx_wpctile(A.c(pos), A.fw(pos), [1 99]);
+if nargin > 4 && ~isempty(whole) && whole
+    SPL = (2011 - 1960) * 4; pool = sort([A.c(pos & A.hq < SPL); B.c(B.c > 0 & B.hq >= SPL)]); n = numel(pool);
+    lim = interp1((1:n)', pool, 1 + (n - 1) * [0.01 0.99]);
+end
 fprintf('\n%s: trimming limits (1982-84 dollars per quarter) %.0f and %.0f\n', label, lim);
 [qa, ra, na] = cx_moments(A.hid, A.hq, A.c, A.fw, lim);
 [qb, rb, nb] = cx_moments(B.hid, B.hq, B.c, B.fw, lim);   % same limits, so that the earlier series are unchanged

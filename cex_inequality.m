@@ -18,10 +18,10 @@
 %            their EViews program, including the treatment of extreme values
 %
 %  Inputs, both in Data/cex/ and unpacked automatically on the first run:
-%   CGK_Expenditures.zip    five columns of the household file of their replication package
-%                           (household, month, weight, consumption, services,
-%                           small durables), to 2011. In Stata:
-%                           export delimited NEWIDunique date fwt cons services durables
+%   CGK_Expenditures.zip    seven columns of the household file of their replication package
+%                           (household, month, weight, consumption, services, small
+%                           durables, food at home), to 2011. In Stata:
+%                           export delimited NEWIDunique date fwt cons services durables foodhome
 %   CEX_households_raw.zip  the same consumption measure built from the raw survey files for
 %                           2006 onwards by cex_build_households.m
 %   The series use the first file to 2010Q4 and the second from 2011Q1. The trimming limits are
@@ -31,6 +31,7 @@
 %  The measures are computed for eight versions of consumption: services counted twice (the
 %  authors' measure) or once, with or without small durables, and with or without the
 %  correction of the 1996 and 2005 survey-redesign quarters. See the list of suffixes below.
+%  A ninth version (suffix _mm) reproduces the series of Mangiante and Meichtry, used in the slides.
 %
 %  Output: Tables/cex_inequality.csv (not adjusted and adjusted series; source 1 = authors'
 %   household file, 2 = raw survey files; compared on screen with the published
@@ -83,6 +84,25 @@ for once = 0:1
         end
     end
 end
+
+%% the series of Mangiante and Meichtry (the inequality series of Data/data.xlsx, to 2019Q4)
+%  They follow Coibion et al. Four differences from the series above bring this script close to
+%  theirs; each was found by comparing the two series quarter by quarter:
+%   1. the trimming limits are the 1st and 99th percentiles of the whole pooled sample;
+%   2. food at home is scaled up by 13 percent from 1988 to 2007Q1. The authors' household file
+%      scales it by that much in 1982-87, when the food question was different; in their series
+%      the scaling continues until the question changed again in 2007Q2;
+%   3. the spending reported in interviews from April 2010 to the end of the authors' file is
+%      counted twice, as when that file and newer survey files that overlap it are added up.
+%      With the trimming limits this lowers measured inequality in 2010Q2-Q4;
+%   4. the services items whose code was introduced after 2010 (telephone, admissions, child
+%      care: about 3.5 percent of consumption) are left out, as with the list of codes of 2010.
+%  Suffix of the columns: _mm.
+MM_A = struct('food_home', [1.13, (1988 - 1960) * 12, (2007 - 1960) * 12 + 2], 'twice_from', (2010 - 1960) * 12 + 3);
+MM_B = struct('drop_new_services', true);
+[A3.hid, A3.hq, A3.c, A3.fw] = cx_quarterly(fullfile(src, 'CGK_Expenditures.csv'), MM_A);
+[B3.hid, B3.hq, B3.c, B3.fw] = cx_quarterly(fullfile(src, 'CEX_households_raw.csv'), MM_B);
+V(end+1) = struct('suffix', '_mm', 'S', cx_series(A3, B3, 'consumption, as Mangiante and Meichtry', [], true));
 S = V(1).S;                                      % the authors' measure: sets the dates and is compared below
 year = S.year; quarter = S.quarter; nh = S.nh; source = S.source; raw = S.raw; adj = S.adj; T = numel(year);
 
@@ -117,6 +137,8 @@ for j = 1:numel(LAB)
     v = sl_col(dat, OWN{j}) / SCALE(j); D(id_ > 0, j) = v(id_(id_ > 0));
     cx_report(LAB{j}, 'published (CGKS)', adj(:, j), P(:, j));
     cx_report(LAB{j}, 'series in data.csv', adj(:, j), D(:, j));
+    k = find(strcmp({V.suffix}, '_mm')); [tf, loc] = ismember(S.qs, V(k).S.qs); R = nan(T, 1); R(tf) = V(k).S.adj(loc(tf), j);
+    cx_report([LAB{j} '_mm'], 'series in data.csv', R, D(:, j));
 end
 
 % figure: the three measures, this script against the published series

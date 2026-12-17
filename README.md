@@ -117,6 +117,19 @@ output and is not regenerated here.
   equipment, entertainment equipment and jewellery (columns ending in `_nodur` in
   `Tables/cex_inequality.csv`, built by `cex_inequality.m`), and the results go to a subfolder
   named `no_durables`.
+- **Inequality series of the slides.** The slides use the series of Mangiante and Meichtry (those in
+  `Data/data.xlsx`, to 2019Q4), who follow Coibion et al. `cex_inequality.m` reproduces them from the
+  household files (columns `_mm`; correlation 0.993 for the standard deviation, no gap in the level).
+  Four differences from the measure of Coibion et al. account for the gap between the two: trimming
+  limits taken over the whole pooled sample; food at home scaled up by 13 percent from 1988 to 2007Q1;
+  spending reported in interviews from April 2010 to the end of the Coibion et al. household file
+  counted twice; services items whose code was introduced after 2010 left out. The third lowers measured
+  inequality in 2010Q2-Q4 and the fourth raises it from 2013Q2.
+  In `slides_bvar.m` and `slides_favar.m`, `SLIDES_INEQUALITY = true` uses their series, continued after
+  2019Q4 with the reproduction; `SLIDES_INEQUALITY = 'replica'` uses the reproduction for the whole
+  sample. Figures go to the subfolders `slides_inequality` and `slides_inequality_replica`. With
+  `EXTRAS = {'SUR', 'FED_FUNDS', 'AAAFFM'}` and `TIGHTNESS = 0.2` the responses are close to those of
+  the slides.
 - **Estimation settings.** `slides_bvar.m` and `slides_favar.m` have three lines: `PRIOR`
   (`'minnesota'`, `'minnesota_soc'`, `'minnesota_soc_dio'` or `'flat'`), `TIGHTNESS` (a number, 0.2
   in the main results, or `'optimal'` to choose it by the marginal likelihood) and `LAGS`. The

@@ -50,6 +50,11 @@
 %  SD_data, P9010_data,   the inequality series of Data/data.xlsx (to 2019Q4)       csv/data.csv
 %  P9050_data, P5010_data,
 %  GINI_data
+%  SD_rep, P9010_rep, ...  the series of Mangiante and Meichtry (those of data.xlsx)    Tables/cex_inequality.csv
+%                         reproduced from the household files, to 2025Q2             (columns _mm)
+%  SD_mm, P9010_mm, ...   the series of data.xlsx to 2019Q4, continued to 2025Q2 with   csv/data.csv,
+%                         the reproduction shifted by the mean gap between the two      Tables/cex_inequality.csv
+%                         over 2013Q2-2019Q4
 %
 %  Run from the repository root:  >> build_dataset
 %  Needs no toolbox. Also runs in GNU Octave.
@@ -149,6 +154,26 @@ for v = 1:size(VERS, 1)
 end
 for j = 1:size(P, 1), d.([P{j, 1} '_data']) = get(ok, sl_col(O, P{j, 3})); end
 d.CONF_data = get(ok, sl_col(O, 'CSCICP03USM665S'));
+
+% ---- the series of Mangiante and Meichtry (those of data.xlsx, to 2019Q4)
+%      _rep: this project's reproduction of them from the household files (cex_inequality.m,
+%            columns _mm), to 2025Q2. The Gini is that of consumption; the one in data.xlsx is
+%            on a different scale.
+%      _mm:  the series of data.xlsx to 2019Q4, continued with the reproduction, shifted by the
+%            mean gap between the two over 2013Q2-2019Q4 so that there is no jump in 2020Q1.
+UNIT = [1 1 1 0.01 1];                          % units of the data.xlsx series relative to the rebuilt ones
+for j = 1:size(P, 1), d.([P{j, 1} '_rep']) = UNIT(j) * 100 * get(xk, sl_col(X, strrep(P{j, 2}, '_sa', '_mm_sa'))); end
+CHAIN = [4 * 2013 + 2, 4 * 2019 + 4];           % quarters over which the gap is measured
+fprintf('series of data.xlsx and their reproduction, 1981Q4-2019Q4; gap over 2013Q2-2019Q4 used to continue them\n');
+for j = 1:size(P, 1)
+    old = d.([P{j, 1} '_data']); new = d.([P{j, 1} '_rep']);
+    both = ~isnan(old) & ~isnan(new); ca = corrcoef(old(both), new(both));
+    w = key >= CHAIN(1) & key <= CHAIN(2);
+    gap = mean(old(w) - new(w)); res = old(w) - new(w) - gap;
+    mm = old; ext = key > CHAIN(2) & ~isnan(new); mm(ext) = new(ext) + gap;
+    d.([P{j, 1} '_mm']) = mm;
+    fprintf('  %-6s correlation %.3f, mean gap %+.3f | 2013Q2-2019Q4: gap %+.3f (standard deviation %.3f)\n', P{j, 1}, ca(1, 2), mean(old(both) - new(both)), gap, std(res));
+end
 
 % ---- write, and report the span of each series
 names = fieldnames(d); T = numel(key);
