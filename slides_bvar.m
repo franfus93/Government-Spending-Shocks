@@ -86,9 +86,10 @@ SMALL_DURABLES = true;            % false: inequality of consumption WITHOUT sma
 REDESIGN_FIX = false;             % true: the inequality series with the survey-redesign quarters 1996Q1 and 2005Q1
                                   % replaced by the mean of their neighbours (as the authors do for 1982Q1 and 1986Q1).
                                   % Needs INEQUALITY = 'cex'.
-SLIDES_INEQUALITY = false;        % true: the inequality series of the slides (those of Data/data.xlsx, to 2019Q4) with
-                                  % the corrected data set. SERVICES_ONCE, SMALL_DURABLES and REDESIGN_FIX are then
-                                  % not used. Needs INEQUALITY = 'cex' and a SAMPLE that ends by 2019Q4.
+SLIDES_INEQUALITY = false;        % true: the inequality series of the slides (Mangiante and Meichtry; those of
+                                  % Data/data.xlsx) with the corrected data set. After 2019Q4, where they end, they
+                                  % are continued with the rebuilt series (see build_dataset.m). SERVICES_ONCE,
+                                  % SMALL_DURABLES and REDESIGN_FIX are then not used. Needs INEQUALITY = 'cex'.
 cfg = sl_config(root, SAMPLE);
 cfg.trend = TREND;
 cfg.p = LAGS; cfg.prior = PRIOR;
@@ -116,11 +117,12 @@ d = sl_load_data(root, 0, SAMPLE, NEWS);
 [d, NLAB] = sl_news_measure(d, NEWS_MEASURE);            % the chosen news variable, under the name F_cl
 fprintf('sample %dQ%d to %dQ%d, %d quarters\n', d.YEAR(1), d.QUARTER(1), d.YEAR(end), d.QUARTER(end), numel(d.YEAR));
 if SLIDES_INEQUALITY                                    % the inequality series of the slides, with the corrected data set
-    if ~isfield(d, 'SD_DATA'), error('slides_bvar:inequality', 'SLIDES_INEQUALITY = true needs INEQUALITY = ''cex'''); end
-    if any(isnan(d.SD_DATA)), error('slides_bvar:inequality', 'SLIDES_INEQUALITY = true: the series of the slides end in 2019Q4, choose a SAMPLE that ends by then'); end
-    d.C_SD_LNCONS_SA = d.SD_DATA; d.C_9010_LNCONS_SA = d.P9010_DATA; d.C_9050_LNCONS_SA = d.P9050_DATA;
-    d.C_5010_LNCONS_SA = d.P5010_DATA; d.GINI = d.GINI_DATA;
-    fprintf('inequality: the series of the slides (Data/data.xlsx)\n');
+    if ~isfield(d, 'SD_MM'), error('slides_bvar:inequality', 'SLIDES_INEQUALITY = true needs INEQUALITY = ''cex'''); end
+    d.C_SD_LNCONS_SA = d.SD_MM; d.C_9010_LNCONS_SA = d.P9010_MM; d.C_9050_LNCONS_SA = d.P9050_MM;
+    d.C_5010_LNCONS_SA = d.P5010_MM; d.GINI = d.GINI_MM;
+    fprintf('inequality: the series of the slides (Data/data.xlsx)');
+    if 4 * d.YEAR(end) + d.QUARTER(end) > 4 * 2019 + 4, fprintf(', continued after 2019Q4 with the rebuilt series'); end
+    fprintf('\n');
 elseif isfield(d, 'SD_S1')                              % the chosen version of the rebuilt inequality series
     tag = '_S1'; if ~SERVICES_ONCE, tag = '_S2'; end
     if ~SMALL_DURABLES, tag = [tag '_NODUR']; end

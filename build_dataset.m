@@ -50,6 +50,9 @@
 %  SD_data, P9010_data,   the inequality series of Data/data.xlsx (to 2019Q4)       csv/data.csv
 %  P9050_data, P5010_data,
 %  GINI_data
+%  SD_mm, P9010_mm, ...   the series of data.xlsx to 2019Q4, continued to 2025Q2 with    csv/data.csv,
+%                         the rebuilt series (authors' measure) shifted by the mean     Tables/cex_inequality.csv
+%                         gap between the two over 2013Q2-2019Q4
 %
 %  Run from the repository root:  >> build_dataset
 %  Needs no toolbox. Also runs in GNU Octave.
@@ -149,6 +152,22 @@ for v = 1:size(VERS, 1)
 end
 for j = 1:size(P, 1), d.([P{j, 1} '_data']) = get(ok, sl_col(O, P{j, 3})); end
 d.CONF_data = get(ok, sl_col(O, 'CSCICP03USM665S'));
+
+% ---- the series of data.xlsx (Mangiante and Meichtry) continued after 2019Q4 with the rebuilt
+%      series of the authors' measure (suffix _cex). The rebuilt series is shifted by the mean gap
+%      between the two over 2013Q2-2019Q4, the years since the last change in the level of the gap,
+%      so that the chained series has no jump in 2020Q1. Up to 2019Q4 it is the series of data.xlsx.
+CHAIN = [4 * 2013 + 2, 4 * 2019 + 4];           % quarters over which the gap is measured
+UNIT = [1 1 1 0.01 1];                          % units of the data.xlsx series relative to the rebuilt ones
+fprintf('series of data.xlsx continued with the rebuilt series (gap measured over 2013Q2-2019Q4)\n');
+for j = 1:size(P, 1)
+    old = d.([P{j, 1} '_data']); new = UNIT(j) * d.([P{j, 1} '_cex']);
+    w = key >= CHAIN(1) & key <= CHAIN(2);
+    gap = mean(old(w) - new(w)); res = old(w) - new(w) - gap; cc = corrcoef(old(w), new(w));
+    mm = old; ext = key > CHAIN(2) & ~isnan(new); mm(ext) = new(ext) + gap;
+    d.([P{j, 1} '_mm']) = mm;
+    fprintf('  %-6s gap %+.3f (standard deviation %.3f, correlation %.2f)\n', P{j, 1}, gap, std(res), cc(1, 2));
+end
 
 % ---- write, and report the span of each series
 names = fieldnames(d); T = numel(key);

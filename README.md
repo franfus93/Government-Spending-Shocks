@@ -118,9 +118,12 @@ output and is not regenerated here.
   `Tables/cex_inequality.csv`, built by `cex_inequality.m`), and the results go to a subfolder
   named `no_durables`.
 - **Inequality series of the slides.** `SLIDES_INEQUALITY = true` in `slides_bvar.m` and `slides_favar.m`
-  uses the inequality series of `Data/data.xlsx` (to 2019Q4) together with the corrected data set.
-  Figures go to the subfolder `slides_inequality`. With `EXTRAS = {'SUR', 'FED_FUNDS', 'AAAFFM'}`,
-  `TIGHTNESS = 0.2` and the sample 1981Q4-2019Q4 the responses are close to those of the slides.
+  uses the inequality series of `Data/data.xlsx` (Mangiante and Meichtry, who follow Coibion et al.)
+  together with the corrected data set. They end in 2019Q4; `build_dataset.m` continues them to 2025Q2
+  with the rebuilt series, shifted by the mean gap between the two over 2013Q2-2019Q4 (over those years
+  the two standard deviations differ by a constant: correlation 0.99). Figures go to the subfolder
+  `slides_inequality`. With `EXTRAS = {'SUR', 'FED_FUNDS', 'AAAFFM'}` and `TIGHTNESS = 0.2` the responses
+  are close to those of the slides.
 - **Estimation settings.** `slides_bvar.m` and `slides_favar.m` have three lines: `PRIOR`
   (`'minnesota'`, `'minnesota_soc'`, `'minnesota_soc_dio'` or `'flat'`), `TIGHTNESS` (a number, 0.2
   in the main results, or `'optimal'` to choose it by the marginal likelihood) and `LAGS`. The
