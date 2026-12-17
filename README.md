@@ -112,6 +112,12 @@ output and is not regenerated here.
   (`'total'` government spending, as in the slides, or `'federal'`) and `EXTRAS`, the list of
   variables between consumption and inequality. The comment beside it lists the available
   ones. The real-rate sections replace the bond yield in that list with the real rate.
+- **Choice of news variable.** `slides_bvar.m` and `slides_favar.m` have a line
+  `NEWS_MEASURE = 'cleaned';`. The alternatives are the unadjusted forecast (`'raw'`), three
+  other cleanings (`'gdp_forecast'`, `'previous'`, `'greenbook'`) and the forecast revision
+  with or without cleaning (`'revision'`, `'revision_cleaned'`). They are built in
+  `Functions/slides/sl_news_measure.m`; results for a choice other than the main one go to a
+  subfolder named after it.
 - **News about total spending.** The line `NEWS = 'federal';` in the same two scripts chooses
   the SPF forecast behind the news variable. With `'total'` it is the forecast of total
   government spending, built in `build_dataset.m` from the SPF level forecasts of federal and

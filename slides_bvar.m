@@ -45,6 +45,15 @@ SAMPLE = [1981 4; 2025 2];        % first and last quarter [year quarter]. Used 
 SPENDING = 'total';               % government spending: 'total' (federal, state and local: the slides) or 'federal'
 NEWS = 'federal';                 % the SPF forecast behind the news variable: 'federal' spending (the slides) or 'total'
                                   % government spending (federal plus state and local). Used with INEQUALITY = 'cex' only.
+NEWS_MEASURE = 'cleaned';         % the news variable:
+                                  %   'cleaned'           F(1,4) cleaned of the SPF GDP growth forecast and its revision (main)
+                                  %   'raw'               F(1,4) as it is
+                                  %   'gdp_forecast'      F(1,4) cleaned of the SPF GDP growth forecast only
+                                  %   'previous'          F(1,4) cleaned of the previous round's SPF GDP growth forecast
+                                  %   'greenbook'         F(1,4) cleaned of the Greenbook GDP growth forecast (to 2019Q4)
+                                  %   'revision'          the forecast revision n as it is
+                                  %   'revision_cleaned'  n cleaned of the SPF GDP growth forecast and its revision
+                                  % Results for a choice other than 'cleaned' go to a subfolder named after it.
 EXTRAS = {'SUR', 'x10YBOND', 'FED_FUNDS', 'CONF'};
                                   % the variables between consumption and inequality, in this order. Available:
                                   %   SUR federal surplus        x10YBOND 10-year yield     FED_FUNDS fed funds rate
@@ -63,6 +72,7 @@ cfg = sl_config(root, SAMPLE);
 cfg.trend = TREND;
 if TREND, cfg.out = fullfile(cfg.out, 'trend'); end                    % results with a trend are kept apart,
 if ~SMALL_DURABLES, cfg.out = fullfile(cfg.out, 'no_durables'); end    % and so are those without small durables
+if ~strcmp(NEWS_MEASURE, 'cleaned'), cfg.out = fullfile(cfg.out, ['news_' NEWS_MEASURE]); end   % and those with another news variable
 if ~exist(cfg.out, 'dir'), mkdir(cfg.out); end
 sl_set_seed(2026);
 
@@ -70,6 +80,7 @@ SD = 'C_SD_LNCONS_SA';
 out = @(name) fullfile(cfg.out, name);
 
 d = sl_load_data(root, 0, SAMPLE, NEWS);
+[d, NLAB] = sl_news_measure(d, NEWS_MEASURE);            % the chosen news variable, under the name F_cl
 fprintf('sample %dQ%d to %dQ%d, %d quarters\n', d.YEAR(1), d.QUARTER(1), d.YEAR(end), d.QUARTER(end), numel(d.YEAR));
 if ~SMALL_DURABLES
     if ~isfield(d, 'SD_NODUR'), error('slides_bvar:durables', 'SMALL_DURABLES = false needs INEQUALITY = ''cex'''); end
@@ -108,6 +119,7 @@ pn = cell(1, numel(cols)); ps = pn; lb = pn;
 for j = 1:numel(cols)
     pn{j} = base(:, :, j); ps{j} = base_sur(:, :, j); lb{j} = sl_label(cols{j});
     if j == 1, lb{j} = GLAB; end
+    if j == 2, lb{j} = NLAB; end
 end
 sl_figure(pn, lb, out('bvar_news_full.png'), 5);
 sl_figure(ps, lb, out('bvar_surprise_full.png'), 5);
