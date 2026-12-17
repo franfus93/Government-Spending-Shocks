@@ -46,16 +46,37 @@ SAMPLE = [1981 4; 2025 2];        % first and last quarter [year quarter]. Used 
                                   %   [1981 4; 2019 4]  the sample of the slides
                                   %   [1981 4; 2023 1]  stops before the 2023 and 2024 changes in the expenditure survey
                                   %   [1981 4; 2025 2]  the longest sample available
+SPENDING = 'total';               % government spending: 'total' (federal, state and local: the slides) or 'federal'
+EXTRAS = {'SUR', 'x10YBOND', 'FED_FUNDS', 'CONF'};
+                                  % the variables between consumption and inequality, in this order. Available:
+                                  %   SUR federal surplus        x10YBOND 10-year yield     FED_FUNDS fed funds rate
+                                  %   TB3MS 3-month bill rate    BAASPREAD Baa spread       INFL PCE inflation
+                                  %   CONF Michigan sentiment    CCI OECD consumer confidence (ends 2023Q4)
+                                  %   UNRATE unemployment rate   HOURS hours worked         RWAGE real compensation
+                                  %   INV investment             TAX federal receipts       DEBT federal debt to GDP
+                                  %   SP500 real stock prices    OIL real oil price
+                                  % With INEQUALITY = 'data' only SUR, x10YBOND, FED_FUNDS and CONF exist, SPENDING
+                                  % must be 'total', and CONF is the (mis-dated) confidence series of the slides.
 cfg = sl_config(root, SAMPLE);
 sl_set_seed(2026);
 
-EXTRAS = {'SUR', 'x10YBOND', 'FED_FUNDS', 'CONF'};
 MEASURES = {'Standard Deviation', 'C_SD_LNCONS_SA'; '90-10 Gap', 'C_9010_LNCONS_SA'; 'Gini', 'GINI'};
 SD = 'C_SD_LNCONS_SA';
 out = @(name) fullfile(cfg.out, name);
 
 d = sl_load_data(root, 0, SAMPLE);
 fprintf('sample %dQ%d to %dQ%d, %d quarters\n', d.YEAR(1), d.QUARTER(1), d.YEAR(end), d.QUARTER(end), numel(d.YEAR));
+GLAB = 'Government Spending';
+if strcmp(SPENDING, 'federal')
+    if ~isfield(d, 'GOV_FEDERAL'), error('slides_bvar:spending', 'SPENDING = ''federal'' needs INEQUALITY = ''cex'''); end
+    d.FEDGOV = d.GOV_FEDERAL; GLAB = 'Federal Spending';        % the code calls the spending variable FEDGOV
+elseif ~strcmp(SPENDING, 'total'), error('slides_bvar:spending', 'SPENDING must be ''total'' or ''federal''');
+end
+for j = 1:numel(EXTRAS)
+    if ~isfield(d, EXTRAS{j}), error('slides_bvar:extras', 'EXTRAS: the variable %s is not in the data set', EXTRAS{j}); end
+    if any(isnan(d.(EXTRAS{j}))), error('slides_bvar:extras', 'EXTRAS: %s is not available for the whole sample', EXTRAS{j}); end
+end
+fprintf('model: %s, news, GDP, consumption, %s, inequality\n', lower(GLAB), strjoin(EXTRAS, ', '));
 
 %% 1. Inequality after the two shocks; the three inequality measures after news
 res = cell(3, 1); cols = sl_cols(EXTRAS, SD);
@@ -68,22 +89,23 @@ end
 fprintf('news shock, baseline model\n');
 sl_report('government spending', sl_get(base, cols, 'FEDGOV'));
 sl_report('consumption (ND + S)', sl_get(base, cols, 'C_ndsv'));
-sl_report('fed funds rate', sl_get(base, cols, 'FED_FUNDS'));
+sl_report_var('fed funds rate', base, cols, 'FED_FUNDS');
 for m = 1:3, sl_report(sprintf('inequality (%s)', MEASURES{m, 1}), res{m}); end
 fprintf('surprise shock, baseline model\n');
 sl_report('government spending', sl_get(base_sur, cols, 'FEDGOV'));
 sl_report('consumption (ND + S)', sl_get(base_sur, cols, 'C_ndsv'));
 sl_report('inequality (Standard Deviation)', sl_get(base_sur, cols, SD));
 sl_figure({sl_get(base_sur, cols, 'FEDGOV'), sl_get(base_sur, cols, SD)}, ...
-    {'Government Spending', 'Consumption Inequality'}, out('bvar_surprise_inequality.png'));
+    {GLAB, 'Consumption Inequality'}, out('bvar_surprise_inequality.png'));
 sl_figure({sl_get(base, cols, 'FEDGOV'), sl_get(base, cols, SD)}, ...
-    {'Government Spending', 'Consumption Inequality'}, out('bvar_news_inequality.png'));
+    {GLAB, 'Consumption Inequality'}, out('bvar_news_inequality.png'));
 sl_figure(res, MEASURES(:, 1)', out('bvar_news_inequality_measures.png'));
 
 %% 2. All responses, news and surprise shocks
 pn = cell(1, numel(cols)); ps = pn; lb = pn;
 for j = 1:numel(cols)
     pn{j} = base(:, :, j); ps{j} = base_sur(:, :, j); lb{j} = sl_label(cols{j});
+    if j == 1, lb{j} = GLAB; end
 end
 sl_figure(pn, lb, out('bvar_news_full.png'), 5);
 sl_figure(ps, lb, out('bvar_surprise_full.png'), 5);
@@ -92,7 +114,7 @@ sl_figure(ps, lb, out('bvar_surprise_full.png'), 5);
 %     The 10-year real rate replaces the 10-year bond yield; the 1-year rate is added.
 keep = ~isnan(d.RR10) & ~isnan(d.RR1);
 dr = sl_subset(d, keep);
-crr = sl_cols({'SUR', 'RR10', 'FED_FUNDS', 'CONF', 'RR1'}, SD);
+crr = sl_cols([sl_swap(EXTRAS, 'x10YBOND', 'RR10'), {'RR1'}], SD);
 rr = sl_irfs(dr, crr, 'F_cl', cfg);
 fprintf('news shock, model with the real rates, sample %dQ%d to %dQ%d\n', dr.YEAR(1), dr.QUARTER(1), dr.YEAR(end), dr.QUARTER(end));
 sl_report('government spending', sl_get(rr, crr, 'FEDGOV'));
@@ -100,7 +122,7 @@ sl_report('1-year real rate', sl_get(rr, crr, 'RR1'));
 sl_report('10-year real rate', sl_get(rr, crr, 'RR10'));
 sl_report('inequality (Standard Deviation)', sl_get(rr, crr, SD));
 sl_figure({sl_get(rr, crr, 'FEDGOV'), sl_get(rr, crr, 'RR1'), sl_get(rr, crr, 'RR10'), sl_get(rr, crr, SD)}, ...
-    {'Government Spending', '1-Year Real Rate', '10-Year Real Rate', 'Consumption Inequality'}, ...
+    {GLAB, '1-Year Real Rate', '10-Year Real Rate', 'Consumption Inequality'}, ...
     out('bvar_news_realrate.png'), 4);
 
 %% 4. The identified shock series
@@ -119,7 +141,7 @@ nn = sl_irfs(d, cn, 'N', cfg);
 fprintf('news shock, revision n(1,4) as the news variable\n');
 sl_report('government spending', sl_get(nn, cn, 'FEDGOV'));
 sl_report('inequality (Standard Deviation)', sl_get(nn, cn, SD));
-sl_figure({sl_get(nn, cn, 'FEDGOV'), sl_get(nn, cn, SD)}, {'Government Spending', 'Consumption Inequality'}, ...
+sl_figure({sl_get(nn, cn, 'FEDGOV'), sl_get(nn, cn, SD)}, {GLAB, 'Consumption Inequality'}, ...
     out('bvar_n_news_inequality.png'));
 
 %% 6. Robustness: internal correction (unadjusted F(1,4), GDP growth forecast ordered before it)
@@ -130,7 +152,7 @@ sl_report('government spending', sl_get(ic, ci, 'FEDGOV'));
 sl_report('consumption (ND + S)', sl_get(ic, ci, 'C_ndsv'));
 sl_report('inequality (Standard Deviation)', sl_get(ic, ci, SD));
 sl_figure({sl_get(ic, ci, 'FEDGOV'), sl_get(ic, ci, 'C_ndsv'), sl_get(ic, ci, SD)}, ...
-    {'Government Spending', 'Consumption', 'Consumption Inequality'}, out('bvar_internal_news.png'));
+    {GLAB, 'Consumption', 'Consumption Inequality'}, out('bvar_internal_news.png'));
 
 %% 7. Robustness: cleaning with GDP growth forecasts made before the survey round
 PRE = {'F_gb', 'greenbook', 'Greenbook GDP growth forecast'; 'F_prev', 'prevspf', 'previous-round SPF GDP growth forecast'};
@@ -143,13 +165,14 @@ for j = 1:size(PRE, 1)
     fprintf('news shock, F(1,4) cleaned of the %s\n', PRE{j, 3});
     sl_report('government spending', sl_get(rb, cp, 'FEDGOV'));
     sl_report('consumption (ND + S)', sl_get(rb, cp, 'C_ndsv'));
-    sl_report('fed funds rate', sl_get(rb, cp, 'FED_FUNDS'));
+    sl_report_var('fed funds rate', rb, cp, 'FED_FUNDS');
     sl_report('inequality (Standard Deviation)', sl_get(rb, cp, SD));
     sl_report('surprise: inequality', sl_get(rbs, cp, SD));
     sl_figure({sl_get(rb, cp, 'FEDGOV'), sl_get(rb, cp, 'C_ndsv'), sl_get(rb, cp, SD)}, ...
-        {'Government Spending', 'Consumption', 'Consumption Inequality'}, out(sprintf('bvar_%s_news.png', PRE{j, 2})));
+        {GLAB, 'Consumption', 'Consumption Inequality'}, out(sprintf('bvar_%s_news.png', PRE{j, 2})));
     pf = cell(1, numel(cp)); lf = pf;
     for v = 1:numel(cp), pf{v} = rb(:, :, v); lf{v} = sl_label(cp{v}); end
+    lf{1} = GLAB;
     sl_figure(pf, lf, out(sprintf('bvar_%s_news_full.png', PRE{j, 2})), 5);
 end
 
@@ -170,7 +193,7 @@ end
 %% 9. Real rate as the fed funds rate less year-on-year PCE inflation (in place of the bond yield)
 d.RR_yoy = d.FED_FUNDS - d.YOY_PCE;
 dy = sl_subset(d, ~isnan(d.RR_yoy));
-cy = sl_cols({'SUR', 'RR_yoy', 'FED_FUNDS', 'CONF'}, SD);
+cy = sl_cols(sl_swap(EXTRAS, 'x10YBOND', 'RR_yoy'), SD);
 ry = sl_irfs(dy, cy, 'F_cl', cfg);
 fprintf('news shock, fed funds rate less year-on-year PCE inflation, sample %dQ%d to %dQ%d\n', dy.YEAR(1), dy.QUARTER(1), dy.YEAR(end), dy.QUARTER(end));
 sl_report('real rate (fed funds - inflation)', sl_get(ry, cy, 'RR_yoy'));
