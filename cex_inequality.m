@@ -37,7 +37,10 @@
 clear; close all;
 root = fileparts(mfilename('fullpath'));
 addpath(fullfile(root, 'Functions', 'slides'), fullfile(root, 'Functions', 'cex'));
-cfg = sl_check_config(root);
+alt = getenv('CHECKS_OUT_DIR');                  % optional: write the output somewhere else
+if isempty(alt), cfg.tables = fullfile(root, 'Tables'); cfg.out = fullfile(root, 'Figures');
+else, cfg.tables = alt; cfg.out = alt; if ~exist(alt, 'dir'), mkdir(alt); end
+end
 src = getenv('CEX_SOURCE_DIR'); if isempty(src), src = fullfile(root, 'Data', 'cex'); end
 
 %% steps 001 and 003 on the authors' household file (to 2010Q4)
