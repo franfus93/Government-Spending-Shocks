@@ -120,6 +120,11 @@ The MATLAB scripts read CSV files: three are copies of spreadsheets, in `Data/cs
   | `checks_cleaning_indicators.m` | News variable cleaned with FRED-MD indicators and factors, indicators selected by BIC and LASSO, the search over combinations, real-time capacity utilisation and unemployment, slack and outlook measures |
   | `checks_real_rate.m` | Real-rate measures after a news shock: Cleveland Fed rates at different maturities and within-quarter timing, fed funds rate less inflation, and the comparison with the model |
 
+  `counterfactual_monetary.m` recomputes the responses to the news shock with the policy rate
+  held fixed by offsetting monetary policy shocks (Sims and Zha, 2006), for the BVAR, the FAVAR
+  and a version with the real rate. Its table and figures in `Tables/` and `Figures/`
+  (`counterfactual_monetary*`) were produced with Octave.
+
   Their helper functions are in `Functions/slides/` (`sl_check_*`, `sl_clean`, `sl_write_table`,
   `sl_fc_*`, `sl_md_*`, `sl_rr_*`). Set the environment variable `CHECKS_OUT_DIR` to write the
   output somewhere else and `SLIDES_DRAWS` for a quick run. In Octave the regressions, selected
