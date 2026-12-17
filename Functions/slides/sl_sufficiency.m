@@ -1,0 +1,30 @@
+function out = sl_sufficiency(d, cols, newsname, fac, skip, p)
+% SL_SUFFICIENCY  Informational sufficiency test of Forni and Gambetti (2014).
+%   The two shocks, from the OLS VAR(p) with recursive identification, are regressed on
+%   1 to 4 lags of each FRED-QD factor in turn (factors skip+1 to 7). An F test is run for
+%   each regression. out.surprise and out.news hold the p-values; a rejection at 10% means
+%   the factor predicts the shock.
+y = zeros(numel(d.YEAR), numel(cols));
+for j = 1:numel(cols), y(:, j) = d.(cols{j}); end
+T = size(y, 1);
+X = ones(T - p, 1);
+for l = 1:p, X = [X, y(p-l+1:T-l, :)]; end %#ok<AGROW>
+u = y(p+1:end, :) - X * (X \ y(p+1:end, :));
+L = chol(u' * u / (size(u, 1) - size(X, 2)), 'lower');
+eta = (L \ u')';
+idx = [find(strcmp(cols, 'FEDGOV')), find(strcmp(cols, newsname))];
+names = {'surprise', 'news'};
+for s = 1:2
+    e = eta(:, idx(s)); tss = sum((e - mean(e)).^2); pv = [];
+    for k = skip+1:7
+        for j = 1:4
+            Z = ones(T - p, 1);
+            for l = 1:j, Z = [Z, fac(p-l+1:T-l, k)]; end %#ok<AGROW>
+            rss = sum((e - Z * (Z \ e)).^2);
+            Fst = ((tss - rss) / j) / (rss / (numel(e) - j - 1));
+            pv(end+1) = 1 - sl_fcdf(Fst, j, numel(e) - j - 1); %#ok<AGROW>
+        end
+    end
+    out.(names{s}) = pv;
+end
+end
