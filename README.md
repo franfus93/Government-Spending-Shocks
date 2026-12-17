@@ -125,6 +125,10 @@ The MATLAB scripts read CSV files: three are copies of spreadsheets, in `Data/cs
   and a version with the real rate. Its table and figures in `Tables/` and `Figures/`
   (`counterfactual_monetary*`) were produced with Octave.
 
+  `regime_zlb.m` runs local projections on the news shock interacted with a zero-lower-bound
+  indicator (2009Q1 to 2015Q4), and re-estimates the BVAR and FAVAR on the sample ending in
+  2008Q4. Its tables and figure (`regime_zlb*`) were produced with Octave.
+
   Their helper functions are in `Functions/slides/` (`sl_check_*`, `sl_clean`, `sl_write_table`,
   `sl_fc_*`, `sl_md_*`, `sl_rr_*`). Set the environment variable `CHECKS_OUT_DIR` to write the
   output somewhere else and `SLIDES_DRAWS` for a quick run. In Octave the regressions, selected
