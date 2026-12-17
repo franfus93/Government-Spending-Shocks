@@ -94,7 +94,7 @@ output and is not regenerated here.
   interest rates, confidence, the SPF and Greenbook forecasts, real rates, and both sets of
   inequality series. `build_dataset.m` writes it from the source files and prints a comparison
   with the earlier data file.
-- **Variables of the BVAR.** `slides_bvar.m` has two more lines at the top: `SPENDING`
+- **Variables of the BVAR and FAVAR.** `slides_bvar.m` and `slides_favar.m` have two more lines at the top: `SPENDING`
   (`'total'` government spending, as in the slides, or `'federal'`) and `EXTRAS`, the list of
   variables between consumption and inequality. The comment beside it lists the available
   ones. The real-rate sections replace the bond yield in that list with the real rate.
