@@ -39,6 +39,9 @@
 %  SD_cex, P9010_cex,     consumption inequality rebuilt by cex_inequality.m,       Tables/cex_inequality.csv
 %  P9050_cex, P5010_cex,  times 100 (to 2025Q2)
 %  GINI_cex
+%  SD_nodur, P9010_nodur, the same for consumption without small durables           Tables/cex_inequality.csv
+%  P9050_nodur,           (furniture and household equipment, entertainment
+%  P5010_nodur, GINI_nodur equipment, jewellery)
 %  SD_data, P9010_data,   the inequality series of Data/data.xlsx (to 2019Q4)       csv/data.csv
 %  P9050_data, P5010_data,
 %  GINI_data
@@ -134,6 +137,7 @@ ok = 4 * sl_col(O, 'YEAR') + sl_col(O, 'QUARTER');
 P = {'SD', 'sd_ln_sa', 'C_SD_LNCONS_SA'; 'P9010', 'p9010_ln_sa', 'C_9010_LNCONS_SA'; 'P9050', 'p9050_ln_sa', 'C_9050_LNCONS_SA'; ...
      'P5010', 'p5010_ln_sa', 'C_5010_LNCONS_SA'; 'GINI', 'gini_sa', 'GINI'};
 for j = 1:size(P, 1), d.([P{j, 1} '_cex']) = 100 * get(xk, sl_col(X, P{j, 2})); end
+for j = 1:size(P, 1), d.([P{j, 1} '_nodur']) = 100 * get(xk, sl_col(X, strrep(P{j, 2}, '_sa', '_nodur_sa'))); end
 for j = 1:size(P, 1), d.([P{j, 1} '_data']) = get(ok, sl_col(O, P{j, 3})); end
 d.CONF_data = get(ok, sl_col(O, 'CSCICP03USM665S'));
 

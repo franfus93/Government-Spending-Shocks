@@ -19,13 +19,17 @@
 %
 %  Inputs, both in Data/cex/ and unpacked automatically on the first run:
 %   CGK_Expenditures.zip    five columns of the household file of their replication package
-%                           (household, month, weight, consumption, total expenditure), to 2011.
-%                           In Stata: export delimited NEWIDunique date fwt cons totalexp3
+%                           (household, month, weight, consumption, total expenditure, small
+%                           durables), to 2011. In Stata:
+%                           export delimited NEWIDunique date fwt cons totalexp3 durables
 %   CEX_households_raw.zip  the same consumption measure built from the raw survey files for
 %                           2006 onwards by cex_build_households.m
 %   The series use the first file to 2010Q4 and the second from 2011Q1. The trimming limits are
 %   those of the first file, so adding years does not change the earlier values.
 %   Set the environment variable CEX_SOURCE_DIR to read the CSV files from another folder.
+%
+%  The measures are also computed for consumption without the small durables (furniture and
+%  household equipment, entertainment equipment, jewellery): columns ending in _nodur.
 %
 %  Output: Tables/cex_inequality.csv (not adjusted and adjusted series; source 1 = authors'
 %   household file, 2 = raw survey files; compared on screen with the published
@@ -44,49 +48,22 @@ else, cfg.tables = alt; cfg.out = alt; if ~exist(alt, 'dir'), mkdir(alt); end
 end
 src = getenv('CEX_SOURCE_DIR'); if isempty(src), src = fullfile(root, 'Data', 'cex'); end
 
-%% steps 001 and 003 on the authors' household file (to 2010Q4)
+%% the two household sources: the authors' file (to 2010Q4) and the raw survey files (from 2006)
 cx_unpack(src, 'CGK_Expenditures');
-[hid, hq, c, fw] = cx_quarterly(fullfile(src, 'CGK_Expenditures.csv'));
-pos = c > 0;
-lim = cx_wpctile(c(pos), fw(pos), [1 99]);       % trimming limits: 1st and 99th percentiles of their pooled sample
-fprintf('trimming limits (1982-84 dollars per quarter): %.0f and %.0f\n', lim);
-[qa, ra, na] = cx_moments(hid, hq, c, fw, lim);
-
-%% the same on the households built from the raw survey files (cex_build_households.m), from 2006
+[A.hid, A.hq, A.c, A.fw, A.cdur] = cx_quarterly(fullfile(src, 'CGK_Expenditures.csv'));
 cx_unpack(src, 'CEX_households_raw');
-[hid, hq, c, fw] = cx_quarterly(fullfile(src, 'CEX_households_raw.csv'));
-[qb, rb, nb] = cx_moments(hid, hq, c, fw, lim);  % same limits, so that the earlier series are unchanged
+[B.hid, B.hq, B.c, B.fw, B.cdur] = cx_quarterly(fullfile(src, 'CEX_households_raw.csv'));
 
-% how close the two sources are where they overlap (not seasonally adjusted)
+%% steps 003 and 101: moments by quarter, splice, seasonal adjustment (cx_series.m)
 LAB = {'sd_ln', 'p9010_ln', 'p9050_ln', 'p5010_ln', 'gini', 'gini_nozero'};
-% (from 2007Q2: in the earlier quarters the raw-file series are higher, for a reason not yet
-% identified; those quarters are not used, the splice is in 2011)
-[tf, loc] = ismember(qb, qa); ov = tf & ~isnan(rb(:, 1)) & qb >= (2007 - 1960) * 4 + 1; ov(tf) = ov(tf) & ~isnan(ra(loc(tf), 1));
-fprintf('\noverlap of the two household files, %dQ%d to %dQ%d, not seasonally adjusted\n', 1960 + floor(min(qb(ov)) / 4), ...
-    mod(min(qb(ov)), 4) + 1, 1960 + floor(max(qb(ov)) / 4), mod(max(qb(ov)), 4) + 1);
-fprintf('%-14s %-22s %6s %8s %10s %10s\n', 'series', 'compared with', 'obs', 'corr', 'mean gap', 'max gap');
-for j = 1:numel(LAB), cx_report(LAB{j}, 'authors'' households', rb(ov, j), ra(loc(ov), j)); end
-
-% splice: the authors' households to 2010Q4, the raw survey files from 2011Q1
-SPLICE = (2011 - 1960) * 4;                      % 2011Q1
-qs = (min(qa):max(qb))'; keep_b = qb >= SPLICE & nb > 0;
-raw = nan(numel(qs), 6); nh = zeros(numel(qs), 1); source = ones(numel(qs), 1);
-[~, ia] = ismember(qa(qa < SPLICE), qs); raw(ia, :) = ra(qa < SPLICE, :); nh(ia) = na(qa < SPLICE);
-[~, ib] = ismember(qb(keep_b), qs); raw(ib, :) = rb(keep_b, :); nh(ib) = nb(keep_b); source(qs >= SPLICE) = 2;
-MINHH = 1000;                                    % the series stop before quarters with fewer households than this
-T = find(nh >= MINHH, 1, 'last');                % (2025Q3 and 2025Q4: interviews were suspended in late 2025)
-fprintf('series end in %dQ%d; later quarters have fewer than %d households\n', 1960 + floor(qs(T) / 4), mod(qs(T), 4) + 1, MINHH);
-qs = qs(1:T); raw = raw(1:T, :); nh = nh(1:T); source = source(1:T);
-year = 1960 + floor(qs / 4); quarter = mod(qs, 4) + 1;
-for t = find((year == 1982 | year == 1986) & quarter == 1)'      % their "time==10 | time==26"
-    raw(t, :) = (raw(t - 1, :) + raw(t + 1, :)) / 2;
-end
-gap = find(isnan(raw(:, 1)) & (1:T)' > 1 & (1:T)' < T)';         % quarters without interviews (late 2025)
-for t = gap, raw(t, :) = (raw(t - 1, :) + raw(t + 1, :)) / 2; fprintf('%dQ%d interpolated: too few households\n', year(t), quarter(t)); end
-
-%% step101: seasonal adjustment
-adj = nan(size(raw));
-for j = 1:size(raw, 2), adj(:, j) = cx_x11(raw(:, j)); end
+S = cx_series(A, B, 'consumption');
+% the same for consumption without the small durables (furniture and household equipment,
+% entertainment equipment, jewellery): columns ending in _nodur
+A2 = A; A2.c = A.c - A.cdur; B2 = B; B2.c = B.c - B.cdur;
+N = cx_series(A2, B2, 'consumption without small durables');
+year = S.year; quarter = S.quarter; nh = S.nh; source = S.source; raw = S.raw; adj = S.adj; T = numel(year);
+[tfn, locn] = ismember(S.qs, N.qs);
+raw_nd = nan(T, 6); adj_nd = raw_nd; raw_nd(tfn, :) = N.raw(locn(tfn), :); adj_nd(tfn, :) = N.adj(locn(tfn), :);
 
 %% compare with the published series and with the series used in the paper
 pub = sl_read_csv(fullfile(root, 'Data', 'csv', 'cgks_inequality_published.csv'));
@@ -101,6 +78,8 @@ for t = 1:T
     r = struct('year', year(t), 'quarter', quarter(t), 'households', nh(t), 'source', source(t));
     for j = 1:numel(LAB), r.(LAB{j}) = raw(t, j); end
     for j = 1:numel(LAB), r.([LAB{j} '_sa']) = adj(t, j); end
+    for j = 1:numel(LAB), r.([LAB{j} '_nodur']) = raw_nd(t, j); end
+    for j = 1:numel(LAB), r.([LAB{j} '_nodur_sa']) = adj_nd(t, j); end
     rows{t} = r;
 end
 cx_write_series(fullfile(cfg.tables, 'cex_inequality.csv'), rows);

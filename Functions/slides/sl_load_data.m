@@ -12,6 +12,8 @@ function d = sl_load_data(root, nfactors, sample, news)
 %   news (optional, with sample): 'federal' (default) or 'total', the SPF spending forecast
 %   behind the news variable. With 'total', F and N are the forecasts for total government
 %   spending (federal plus state and local) and F_cl is cleaned from them.
+%   SD_NODUR, P9010_NODUR, P9050_NODUR, P5010_NODUR, GINI_NODUR are the inequality series for
+%   consumption without small durables (with the third argument).
 %   With the third argument the struct also has GOV_FEDERAL (federal spending), CCI (OECD
 %   consumer confidence, to 2023Q4) and the other variables listed in slides_bvar.m.
 %   Fields: FEDGOV (total government spending), GDP, C_ndsv, SUR, x10YBOND, FED_FUNDS, CONF,
@@ -126,6 +128,7 @@ MAP = {'YEAR', 'YEAR'; 'QUARTER', 'QUARTER'; 'FEDGOV', 'GOV_TOTAL'; 'GOV_FEDERAL
        'F', 'F'; 'N', 'N'; 'F_TOTAL', 'F_TOTAL'; 'N_TOTAL', 'N_TOTAL'; 'FY', 'FY'; 'nY', 'nY'; 'FY_prev', 'FY_prev'; 'FY_gb', 'FY_gb'; 'RR10', 'RR10'; 'RR1', 'RR1'; ...
        'CCI', 'CSCICP03USM665S'; 'UMCSENT', 'UMCSENT'; 'TB3MS', 'TB3MS'; 'BAASPREAD', 'BAASPREAD'; 'UNRATE', 'UNRATE'; 'DEBT', 'DEBT'; ...
        'HOURS', 'HOURS'; 'INV', 'INV'; 'TAX', 'TAX'; 'RWAGE', 'RWAGE'; 'INFL', 'INFL'; 'SP500', 'SP500'; 'OIL', 'OIL'; ...
+       'SD_NODUR', 'SD_nodur'; 'P9010_NODUR', 'P9010_nodur'; 'P9050_NODUR', 'P9050_nodur'; 'P5010_NODUR', 'P5010_nodur'; 'GINI_NODUR', 'GINI_nodur'; ...
        'C_SD_LNCONS_SA', 'SD_cex'; 'C_9010_LNCONS_SA', 'P9010_cex'; 'C_9050_LNCONS_SA', 'P9050_cex'; ...
        'C_5010_LNCONS_SA', 'P5010_cex'; 'GINI', 'GINI_cex'};
 d = struct();
