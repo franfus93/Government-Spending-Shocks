@@ -137,6 +137,15 @@ The MATLAB scripts read CSV files: three are copies of spreadsheets, in `Data/cs
   and `Figures/` are still the earlier output. `Tables/` and `Figures/` also hold output of
   older checks, made for previous specifications, for which there is no code here; those
   scripts were in Python and remain in the git history.
+- **Inequality measures.** `cex_inequality.m` (functions in `Functions/cex/`) rebuilds the
+  consumption inequality measures from household data, following the do-files of Coibion,
+  Gorodnichenko, Kueng and Silvia (2017) in `CGSS17/`. Its input, `CGK_Expenditures.csv`, is
+  exported from their replication package and is too large for the repository (the script
+  header gives the Stata command). Over 1980-2008 the annual averages match their published
+  series almost exactly (correlation above 0.999); quarter by quarter the correlation is 0.98
+  to 0.997 because the seasonal adjustment here uses the X-11 filters and not X-12. The sample
+  ends in 2008: extending it needs the raw survey files and a mapping to their spending
+  categories, which the package does not contain.
 - **Earlier MATLAB code.** `main_var.m`, `main_favar.m`, `run_all.m` and the files directly in
   `Functions/` implement the previous specification (Jeffreys prior, a different variable set)
   and produce the figures of the August 2026 draft of the paper, not the current slides.
