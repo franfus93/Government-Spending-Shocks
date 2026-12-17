@@ -15,7 +15,7 @@ dat = fullfile(root, 'Data');
 % ---- main data set
 M = sl_read_csv(fullfile(dat, 'csv', 'data.csv'));
 d = struct();
-for j = 1:numel(M.names), d.(M.names{j}) = M.num(:, j); end
+for j = 1:numel(M.names), d.(sl_fieldname(M.names{j})) = M.num(:, j); end   % e.g. RAMEY.1 -> RAMEY_1
 key = 4 * d.YEAR + d.QUARTER;
 % ---- inequality series: those of data.csv, or the ones rebuilt by cex_inequality.m
 if strcmp(sl_inequality_source(), 'cex')

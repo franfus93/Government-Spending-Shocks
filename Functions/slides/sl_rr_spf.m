@@ -5,6 +5,6 @@ G = sl_read_csv(file);
 gkey = 4 * sl_col(G, 'YEAR') + sl_col(G, 'QUARTER');
 [tf, loc] = ismember(4 * d.YEAR + d.QUARTER, gkey);
 for j = 1:numel(G.names)
-    v = nan(numel(d.YEAR), 1); v(tf) = G.num(loc(tf), j); S.(G.names{j}) = v;
+    v = nan(numel(d.YEAR), 1); v(tf) = G.num(loc(tf), j); S.(sl_fieldname(G.names{j})) = v;
 end
 end
