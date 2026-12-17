@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
-Data/cex/*.csv
+Data/cex/CGK_Expenditures.csv
+Data/cex/CEX_households_raw.csv
+Data/cex/raw/
