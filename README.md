@@ -100,6 +100,12 @@ output and is not regenerated here.
   `slides_bvar_all.m` and `slides_favar_all.m` are the earlier, full versions: they also
   produce the robustness checks, the real-rate and shock-series figures and the other
   figures of the slides. All four have the same settings at the top.
+- **Survey-redesign quarters.** In 1996Q1 and 2005Q1 the survey changed its sample and household
+  identifiers, so only a fraction of households can be matched to the previous quarter (899 of
+  4,262 and 1,505 of 5,909). The authors' code corrects the same problem in 1982Q1 and 1986Q1
+  by interpolation but not in these two quarters; 2005Q1 shows a one-quarter spike in
+  inequality. `slides_bvar.m` has a line `REDESIGN_FIX = false;`: with `true` it uses series
+  in which 1996Q1 and 2005Q1 are interpolated too (columns ending in `_rd`).
 - **Consumption without small durables.** `slides_bvar.m` has a line `SMALL_DURABLES = true;`.
   With `false`, the inequality series are those of consumption without furniture and household
   equipment, entertainment equipment and jewellery (columns ending in `_nodur` in

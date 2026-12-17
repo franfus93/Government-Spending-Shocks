@@ -1,8 +1,11 @@
-function S = cx_series(A, B, label)
+function S = cx_series(A, B, label, breaks)
 % CX_SERIES  Quarterly inequality series from the two household sources, spliced and adjusted.
 %   A, B   structs with fields hid, hq, c, fw (household, quarter, consumption, weight):
 %          A the authors' household file, B the households built from the raw survey files
 %   label  text printed with the checks
+%   breaks optional [year quarter] rows: the quarters replaced by the mean of the adjacent
+%          quarters because household identifiers change (default: 1982Q1 and 1986Q1, as in
+%          the authors' code). The survey redesigns of 1996 and 2005 cause the same problem.
 %   Steps: trimming limits from A (1st and 99th percentiles of positive consumption); moments by
 %   quarter for each source (cx_moments.m); A to 2010Q4 and B from 2011Q1; the two quarters with
 %   a break in household identifiers (1982Q1, 1986Q1) and quarters without interviews replaced
@@ -10,6 +13,7 @@ function S = cx_series(A, B, label)
 %   households; seasonal adjustment (cx_x11.m).
 %   S.qs quarters since 1960Q1, S.raw and S.adj (one column per measure, see cx_moments.m),
 %   S.nh households, S.source (1 = A, 2 = B), S.year, S.quarter
+if nargin < 4 || isempty(breaks), breaks = [1982 1; 1986 1]; end
 pos = A.c > 0;
 lim = cx_wpctile(A.c(pos), A.fw(pos), [1 99]);
 fprintf('\n%s: trimming limits (1982-84 dollars per quarter) %.0f and %.0f\n', label, lim);
@@ -37,7 +41,7 @@ T = find(nh >= MINHH, 1, 'last');
 fprintf('series end in %dQ%d; later quarters have fewer than %d households\n', 1960 + floor(qs(T) / 4), mod(qs(T), 4) + 1, MINHH);
 qs = qs(1:T); raw = raw(1:T, :); nh = nh(1:T); source = source(1:T);
 year = 1960 + floor(qs / 4); quarter = mod(qs, 4) + 1;
-for t = find((year == 1982 | year == 1986) & quarter == 1)'      % their "time==10 | time==26"
+for t = find(ismember([year, quarter], breaks, 'rows'))'         % their "time==10 | time==26", and any added
     raw(t, :) = (raw(t - 1, :) + raw(t + 1, :)) / 2;
 end
 gap = find(isnan(raw(:, 1)) & (1:T)' > 1 & (1:T)' < T)';

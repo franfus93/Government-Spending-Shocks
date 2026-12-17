@@ -30,6 +30,8 @@
 %
 %  The measures are also computed for consumption without the small durables (furniture and
 %  household equipment, entertainment equipment, jewellery): columns ending in _nodur.
+%  Columns ending in _rd also replace the quarters of the 1996 and 2005 survey redesigns
+%  (1996Q1, 2005Q1) by the mean of the adjacent quarters, as the authors do for 1982Q1 and 1986Q1.
 %
 %  Output: Tables/cex_inequality.csv (not adjusted and adjusted series; source 1 = authors'
 %   household file, 2 = raw survey files; compared on screen with the published
@@ -61,9 +63,21 @@ S = cx_series(A, B, 'consumption');
 % entertainment equipment, jewellery): columns ending in _nodur
 A2 = A; A2.c = A.c - A.cdur; B2 = B; B2.c = B.c - B.cdur;
 N = cx_series(A2, B2, 'consumption without small durables');
+% the same two series with the quarters of the 1996 and 2005 survey redesigns also replaced by the
+% mean of the adjacent quarters: columns ending in _rd. In 1996Q1 and 2005Q1 household
+% identifiers change, as in 1982Q1 and 1986Q1, and only a fraction of the households can be
+% matched to the previous quarter; the authors' code corrects the first two only.
+BREAKS = [1982 1; 1986 1; 1996 1; 2005 1];
+SR = cx_series(A, B, 'consumption, redesign quarters interpolated', BREAKS);
+NR = cx_series(A2, B2, 'consumption without small durables, redesign quarters interpolated', BREAKS);
 year = S.year; quarter = S.quarter; nh = S.nh; source = S.source; raw = S.raw; adj = S.adj; T = numel(year);
 [tfn, locn] = ismember(S.qs, N.qs);
 raw_nd = nan(T, 6); adj_nd = raw_nd; raw_nd(tfn, :) = N.raw(locn(tfn), :); adj_nd(tfn, :) = N.adj(locn(tfn), :);
+OTHER = {SR, '_rd'; NR, '_nodur_rd'}; extra = cell(1, 2);
+for v = 1:2
+    [tfv, locv] = ismember(S.qs, OTHER{v, 1}.qs); e.raw = nan(T, 6); e.adj = nan(T, 6);
+    e.raw(tfv, :) = OTHER{v, 1}.raw(locv(tfv), :); e.adj(tfv, :) = OTHER{v, 1}.adj(locv(tfv), :); extra{v} = e;
+end
 
 %% compare with the published series and with the series used in the paper
 pub = sl_read_csv(fullfile(root, 'Data', 'csv', 'cgks_inequality_published.csv'));
@@ -80,6 +94,10 @@ for t = 1:T
     for j = 1:numel(LAB), r.([LAB{j} '_sa']) = adj(t, j); end
     for j = 1:numel(LAB), r.([LAB{j} '_nodur']) = raw_nd(t, j); end
     for j = 1:numel(LAB), r.([LAB{j} '_nodur_sa']) = adj_nd(t, j); end
+    for v = 1:2
+        for j = 1:numel(LAB), r.([LAB{j} OTHER{v, 2}]) = extra{v}.raw(t, j); end
+        for j = 1:numel(LAB), r.([LAB{j} OTHER{v, 2} '_sa']) = extra{v}.adj(t, j); end
+    end
     rows{t} = r;
 end
 cx_write_series(fullfile(cfg.tables, 'cex_inequality.csv'), rows);
