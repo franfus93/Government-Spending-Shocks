@@ -47,6 +47,8 @@ SAMPLE = [1981 4; 2025 2];        % first and last quarter [year quarter]. Used 
                                   %   [1981 4; 2023 1]  stops before the 2023 and 2024 changes in the expenditure survey
                                   %   [1981 4; 2025 2]  the longest sample available
 SPENDING = 'total';               % government spending: 'total' (federal, state and local: the slides) or 'federal'
+NEWS = 'federal';                 % the SPF forecast behind the news variable: 'federal' spending (the slides) or 'total'
+                                  % government spending (federal plus state and local). Used with INEQUALITY = 'cex' only.
 EXTRAS = {'SUR', 'x10YBOND', 'FED_FUNDS', 'CONF'};
                                   % the variables between consumption and inequality, in this order. Available:
                                   %   SUR federal surplus        x10YBOND 10-year yield     FED_FUNDS fed funds rate
@@ -64,7 +66,7 @@ MEASURES = {'Standard Deviation', 'C_SD_LNCONS_SA'; '90-10 Gap', 'C_9010_LNCONS_
 SD = 'C_SD_LNCONS_SA';
 out = @(name) fullfile(cfg.out, name);
 
-d = sl_load_data(root, 0, SAMPLE);
+d = sl_load_data(root, 0, SAMPLE, NEWS);
 fprintf('sample %dQ%d to %dQ%d, %d quarters\n', d.YEAR(1), d.QUARTER(1), d.YEAR(end), d.QUARTER(end), numel(d.YEAR));
 GLAB = 'Government Spending';
 if strcmp(SPENDING, 'federal')

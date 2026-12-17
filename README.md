@@ -98,6 +98,10 @@ output and is not regenerated here.
   (`'total'` government spending, as in the slides, or `'federal'`) and `EXTRAS`, the list of
   variables between consumption and inequality. The comment beside it lists the available
   ones. The real-rate sections replace the bond yield in that list with the real rate.
+- **News about total spending.** The line `NEWS = 'federal';` in the same two scripts chooses
+  the SPF forecast behind the news variable. With `'total'` it is the forecast of total
+  government spending, built in `build_dataset.m` from the SPF level forecasts of federal and
+  of state and local spending.
 - **The confidence variable of the slides is mis-dated** in `Data/data.xlsx` (monthly values
   in quarterly rows; see `Data/README.md`). With `INEQUALITY = 'cex'`, `CONF` is Michigan
   sentiment and `CCI` the OECD indicator, both correctly dated.
