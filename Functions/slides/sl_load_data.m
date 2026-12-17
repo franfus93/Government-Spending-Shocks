@@ -12,8 +12,9 @@ function d = sl_load_data(root, nfactors, sample, news)
 %   news (optional, with sample): 'federal' (default) or 'total', the SPF spending forecast
 %   behind the news variable. With 'total', F and N are the forecasts for total government
 %   spending (federal plus state and local) and F_cl is cleaned from them.
-%   SD_NODUR, P9010_NODUR, P9050_NODUR, P5010_NODUR, GINI_NODUR are the inequality series for
-%   consumption without small durables (with the third argument).
+%   The default inequality series count services once. With the third argument the struct
+%   also has every version as <measure>_<S1 or S2>[_NODUR][_RD], e.g. SD_S2 (the authors'
+%   measure, services twice), SD_S1_NODUR_RD.
 %   With the third argument the struct also has GOV_FEDERAL (federal spending), CCI (OECD
 %   consumer confidence, to 2023Q4) and the other variables listed in slides_bvar.m.
 %   Fields: FEDGOV (total government spending), GDP, C_ndsv, SUR, x10YBOND, FED_FUNDS, CONF,
@@ -44,10 +45,10 @@ d.CONF = d.CSCICP03USM665S;                             % the confidence series 
 if strcmp(sl_inequality_source(), 'cex')
     X = sl_read_csv(fullfile(root, 'Tables', 'cex_inequality.csv'));
     xkey = 4 * sl_col(X, 'year') + sl_col(X, 'quarter');
-    PAIRS = {'C_SD_LNCONS_SA', 'sd_ln_sa'; 'C_9010_LNCONS_SA', 'p9010_ln_sa'; 'C_9050_LNCONS_SA', 'p9050_ln_sa'; ...
-             'C_5010_LNCONS_SA', 'p5010_ln_sa'; 'GINI', 'gini_sa'};
+    PAIRS = {'C_SD_LNCONS_SA', 'sd_ln_s1_sa'; 'C_9010_LNCONS_SA', 'p9010_ln_s1_sa'; 'C_9050_LNCONS_SA', 'p9050_ln_s1_sa'; ...
+             'C_5010_LNCONS_SA', 'p5010_ln_s1_sa'; 'GINI', 'gini_s1_sa'};   % services counted once
     for j = 1:size(PAIRS, 1), d.(PAIRS{j, 1}) = 100 * lookup(key, xkey, sl_col(X, PAIRS{j, 2})); end
-    fprintf('inequality series: rebuilt from the Consumer Expenditure Survey (Tables/cex_inequality.csv)\n');
+    fprintf('inequality series: rebuilt from the Consumer Expenditure Survey, services counted once (Tables/cex_inequality.csv)\n');
 else
     fprintf('inequality series: those of Data/data.xlsx\n');
 end
@@ -128,14 +129,20 @@ MAP = {'YEAR', 'YEAR'; 'QUARTER', 'QUARTER'; 'FEDGOV', 'GOV_TOTAL'; 'GOV_FEDERAL
        'F', 'F'; 'N', 'N'; 'F_TOTAL', 'F_TOTAL'; 'N_TOTAL', 'N_TOTAL'; 'FY', 'FY'; 'nY', 'nY'; 'FY_prev', 'FY_prev'; 'FY_gb', 'FY_gb'; 'RR10', 'RR10'; 'RR1', 'RR1'; ...
        'CCI', 'CSCICP03USM665S'; 'UMCSENT', 'UMCSENT'; 'TB3MS', 'TB3MS'; 'BAASPREAD', 'BAASPREAD'; 'T5YFFM', 'T5YFFM'; 'UNRATE', 'UNRATE'; 'DEBT', 'DEBT'; ...
        'HOURS', 'HOURS'; 'INV', 'INV'; 'TAX', 'TAX'; 'RWAGE', 'RWAGE'; 'INFL', 'INFL'; 'SP500', 'SP500'; 'OIL', 'OIL'; ...
-       'SD_RD', 'SD_cex_rd'; 'P9010_RD', 'P9010_cex_rd'; 'P9050_RD', 'P9050_cex_rd'; 'P5010_RD', 'P5010_cex_rd'; 'GINI_RD', 'GINI_cex_rd'; ...
-       'SD_NODUR_RD', 'SD_nodur_rd'; 'P9010_NODUR_RD', 'P9010_nodur_rd'; 'P9050_NODUR_RD', 'P9050_nodur_rd'; 'P5010_NODUR_RD', 'P5010_nodur_rd'; 'GINI_NODUR_RD', 'GINI_nodur_rd'; ...
-       'SD_NODUR', 'SD_nodur'; 'P9010_NODUR', 'P9010_nodur'; 'P9050_NODUR', 'P9050_nodur'; 'P5010_NODUR', 'P5010_nodur'; 'GINI_NODUR', 'GINI_nodur'; ...
-       'C_SD_LNCONS_SA', 'SD_cex'; 'C_9010_LNCONS_SA', 'P9010_cex'; 'C_9050_LNCONS_SA', 'P9050_cex'; ...
-       'C_5010_LNCONS_SA', 'P5010_cex'; 'GINI', 'GINI_cex'};
+       'C_SD_LNCONS_SA', 'SD_s1'; 'C_9010_LNCONS_SA', 'P9010_s1'; 'C_9050_LNCONS_SA', 'P9050_s1'; ...
+       'C_5010_LNCONS_SA', 'P5010_s1'; 'GINI', 'GINI_s1'};
 d = struct();
 for j = 1:size(MAP, 1), v = g(MAP{j, 2}); d.(MAP{j, 1}) = v(keep); end
-fprintf('data: Data/dataset.csv, %dQ%d to %dQ%d; inequality rebuilt from the Consumer Expenditure Survey; confidence: Michigan sentiment\n', ...
+% every version of the inequality series, under the names <measure>_<S1 or S2>[_NODUR][_RD]:
+% S1 services counted once (the default above), S2 twice (the authors' measure); NODUR without
+% small durables; RD with the 1996Q1 and 2005Q1 survey-redesign quarters interpolated
+MEAS = {'SD', 'P9010', 'P9050', 'P5010', 'GINI'};
+VERS = {'_S2', '_cex'; '_S2_RD', '_cex_rd'; '_S2_NODUR', '_nodur'; '_S2_NODUR_RD', '_nodur_rd'; ...
+        '_S1', '_s1'; '_S1_RD', '_s1_rd'; '_S1_NODUR', '_s1_nodur'; '_S1_NODUR_RD', '_s1_nodur_rd'};
+for m = 1:numel(MEAS)
+    for j = 1:size(VERS, 1), v = g([MEAS{m} VERS{j, 2}]); d.([MEAS{m} VERS{j, 1}]) = v(keep); end
+end
+fprintf('data: Data/dataset.csv, %dQ%d to %dQ%d; inequality rebuilt from the Consumer Expenditure Survey (services counted once); confidence: Michigan sentiment\n', ...
     sample(1, 1), sample(1, 2), sample(2, 1), sample(2, 2));
 need = {'FEDGOV', 'GDP', 'C_ndsv', 'SUR', 'x10YBOND', 'FED_FUNDS', 'CONF', 'F', 'FY', 'nY', 'C_SD_LNCONS_SA', 'C_9010_LNCONS_SA', 'GINI'};
 for j = 1:numel(need)
