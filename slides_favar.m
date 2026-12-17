@@ -76,10 +76,14 @@ SMALL_DURABLES = true;            % false: inequality of consumption WITHOUT sma
 REDESIGN_FIX = true;              % true: the inequality series with the survey-redesign quarters 1996Q1 and 2005Q1
                                   % replaced by the mean of their neighbours (as the authors do for 1982Q1 and 1986Q1).
                                   % Needs INEQUALITY = 'cex'.
-SLIDES_INEQUALITY = false;        % true: the inequality series of the slides (Mangiante and Meichtry; those of
-                                  % Data/data.xlsx) with the corrected data set. After 2019Q4, where they end, they
-                                  % are continued with the rebuilt series (see build_dataset.m). SERVICES_ONCE,
-                                  % SMALL_DURABLES and REDESIGN_FIX are then not used. Needs INEQUALITY = 'cex'.
+SLIDES_INEQUALITY = false;        % the inequality series of the slides (Mangiante and Meichtry) with the corrected data set:
+                                  %   true       their series (those of Data/data.xlsx), continued after 2019Q4, where
+                                  %              they end, with the reproduction below
+                                  %   'replica'  this project's reproduction of their series from the household
+                                  %              files, for the whole sample (cex_inequality.m, columns _mm)
+                                  %   false      the rebuilt series, chosen with the three settings above
+                                  % With true or 'replica', SERVICES_ONCE, SMALL_DURABLES and REDESIGN_FIX are not
+                                  % used. Needs INEQUALITY = 'cex'.
 cfg = sl_config(root, SAMPLE);
 cfg.p = LAGS; cfg.prior = PRIOR;
 if ischar(TIGHTNESS)
@@ -90,7 +94,13 @@ if ~(strcmp(PRIOR, 'minnesota') && isequal(TIGHTNESS, 0.2) && LAGS == 4)      % 
     if ischar(TIGHTNESS), tt = 'optimal'; else, tt = strrep(sprintf('%g', TIGHTNESS), '.', 'p'); end
     cfg.out = fullfile(cfg.out, sprintf('%s_tight%s_lags%d', PRIOR, tt, LAGS));
 end
-if SLIDES_INEQUALITY, cfg.out = fullfile(cfg.out, 'slides_inequality'); end   % the series of the slides are kept apart
+REPLICA = ischar(SLIDES_INEQUALITY);
+if REPLICA
+    if ~strcmp(SLIDES_INEQUALITY, 'replica'), error('SLIDES_INEQUALITY must be true, false or ''replica'''); end
+    SLIDES_INEQUALITY = true;
+end
+if SLIDES_INEQUALITY && ~REPLICA, cfg.out = fullfile(cfg.out, 'slides_inequality'); end   % the series of the slides are kept apart,
+if REPLICA, cfg.out = fullfile(cfg.out, 'slides_inequality_replica'); end                % and so is their reproduction
 if ~SLIDES_INEQUALITY && ~SERVICES_ONCE, cfg.out = fullfile(cfg.out, 'services_twice'); end      % other inequality series are kept apart
 if ~SLIDES_INEQUALITY && ~SMALL_DURABLES, cfg.out = fullfile(cfg.out, 'no_durables'); end
 if ~SLIDES_INEQUALITY && REDESIGN_FIX, cfg.out = fullfile(cfg.out, 'redesign_fix'); end
@@ -115,11 +125,15 @@ d = sl_load_data(root, max(NLOAD, 1), SAMPLE, NEWS);     % at least one factor, 
 fprintf('sample %dQ%d to %dQ%d, %d quarters\n', d.YEAR(1), d.QUARTER(1), d.YEAR(end), d.QUARTER(end), numel(d.YEAR));
 if SLIDES_INEQUALITY                                    % the inequality series of the slides, with the corrected data set
     if ~isfield(d, 'SD_MM'), error('slides_favar:inequality', 'SLIDES_INEQUALITY = true needs INEQUALITY = ''cex'''); end
-    d.C_SD_LNCONS_SA = d.SD_MM; d.C_9010_LNCONS_SA = d.P9010_MM; d.C_9050_LNCONS_SA = d.P9050_MM;
-    d.C_5010_LNCONS_SA = d.P5010_MM; d.GINI = d.GINI_MM;
-    fprintf('inequality: the series of the slides (Data/data.xlsx)');
-    if 4 * d.YEAR(end) + d.QUARTER(end) > 4 * 2019 + 4, fprintf(', continued after 2019Q4 with the rebuilt series'); end
-    fprintf('\n');
+    tag = '_MM'; if REPLICA, tag = '_REP'; end
+    d.C_SD_LNCONS_SA = d.(['SD' tag]); d.C_9010_LNCONS_SA = d.(['P9010' tag]); d.C_9050_LNCONS_SA = d.(['P9050' tag]);
+    d.C_5010_LNCONS_SA = d.(['P5010' tag]); d.GINI = d.(['GINI' tag]);
+    if REPLICA, fprintf('inequality: reproduction of the series of the slides from the household files\n');
+    else
+        fprintf('inequality: the series of the slides (Data/data.xlsx)');
+        if 4 * d.YEAR(end) + d.QUARTER(end) > 4 * 2019 + 4, fprintf(', continued after 2019Q4 with their reproduction'); end
+        fprintf('\n');
+    end
 elseif isfield(d, 'SD_S1')                              % the chosen version of the rebuilt inequality series
     tag = '_S1'; if ~SERVICES_ONCE, tag = '_S2'; end
     if ~SMALL_DURABLES, tag = [tag '_NODUR']; end
