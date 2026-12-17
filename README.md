@@ -148,8 +148,9 @@ The MATLAB scripts read CSV files: three are copies of spreadsheets, in `Data/cs
 
   How it was checked (GNU Octave; not run in MATLAB):
   - 1980-2008 against the authors' published series: annual averages correlate above 0.999;
-    quarter by quarter 0.98 to 0.997, the gap being the seasonal adjustment (X-11 filters
-    here, X-12 in their code).
+    quarter by quarter 0.997 to 0.999 (0.995 to 0.997 for quarterly changes). The seasonal
+    adjustment is an additive X-11 written in `cx_x11.m`, the method their X-12 run applies;
+    the small remaining gap is in its details.
   - 2007Q2-2010Q4, raw survey files against the authors' household file, before seasonal
     adjustment: correlation 0.9997 for the standard deviation and the Gini, 0.998 for the
     90-10 gap, with the same number of households.

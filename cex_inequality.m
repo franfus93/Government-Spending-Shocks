@@ -14,7 +14,8 @@
 %   step003  each quarter, weighted moments across the households also observed in the
 %            previous quarter; the two quarters with a break in household identifiers
 %            (1982Q1, 1986Q1) replaced by the mean of the adjacent quarters
-%   step101  seasonal adjustment (they use X-12 in EViews; here the X-11 filters, cx_x11.m)
+%   step101  seasonal adjustment: additive X-11 (cx_x11.m), the method that X-12 applies in
+%            their EViews program, including the treatment of extreme values
 %
 %  Inputs, both in Data/cex/ and unpacked automatically on the first run:
 %   CGK_Expenditures.zip    five columns of the household file of their replication package
