@@ -1,22 +1,37 @@
-function d = sl_load_data(root, nfactors)
-% SL_LOAD_DATA  Data for the slide models, 1981Q4-2019Q4, as a struct of column vectors.
-%   Reads the CSV files in Data/ and Data/csv/ (see Data/README.md for their origin).
-%   Adds: C_ndsv   consumption of nondurables and services, 100 x log (FRED-QD)
+function d = sl_load_data(root, nfactors, sample)
+% SL_LOAD_DATA  Data for the VAR scripts, as a struct of column vectors.
+%
+%   d = sl_load_data(root, nfactors)          the data set of the slides: Data/data.xlsx (CSV
+%       copy) and the 2019 vintage of FRED-QD, 1981Q4-2019Q4. With INEQUALITY = 'cex' the
+%       inequality series are replaced by the rebuilt ones.
+%   d = sl_load_data(root, nfactors, sample)  with INEQUALITY = 'cex': Data/dataset.csv
+%       (build_dataset.m) on sample = [first year, quarter; last year, quarter]. Current
+%       data vintage, Michigan sentiment as the confidence variable, rebuilt inequality
+%       series. With INEQUALITY = 'data' the sample is ignored and the first form is used.
+%
+%   Fields: FEDGOV (total government spending), GDP, C_ndsv, SUR, x10YBOND, FED_FUNDS, CONF,
+%   the inequality series (C_SD_LNCONS_SA, C_9010_LNCONS_SA, GINI), and
 %         FY, nY   SPF mean forecast of GDP growth over the next four quarters, and its revision
 %         F_cl     fiscal news: F(1,4) cleaned of FY and nY (the baseline)
-%         F_gb     F(1,4) cleaned of the Greenbook GDP growth forecast (robustness)
+%         F_gb     F(1,4) cleaned of the Greenbook GDP growth forecast (robustness; NaN if the
+%                  sample goes beyond the Greenbook data)
 %         F_prev   F(1,4) cleaned of the previous round's SPF GDP growth forecast (robustness)
 %         RR10,RR1 Cleveland Fed 10-year and 1-year real rates, last month of each quarter
 %         YOY_PCE  year-on-year PCE inflation
-%         PC1..    FRED-QD factors, if nfactors > 0
-%   The inequality series are those chosen with INEQUALITY in the calling script (sl_inequality_source.m).
+%         PC1..    FRED-QD factors, if nfactors > 0;  FACTORS  the first nine
+%   The inequality series are those chosen with INEQUALITY in the calling script.
 if nargin < 2, nfactors = 0; end
+if nargin > 2 && ~isempty(sample) && strcmp(sl_inequality_source(), 'cex')
+    d = load_dataset(root, nfactors, sample);
+    return;
+end
 dat = fullfile(root, 'Data');
 % ---- main data set
 M = sl_read_csv(fullfile(dat, 'csv', 'data.csv'));
 d = struct();
 for j = 1:numel(M.names), d.(sl_fieldname(M.names{j})) = M.num(:, j); end   % e.g. RAMEY.1 -> RAMEY_1
 key = 4 * d.YEAR + d.QUARTER;
+d.CONF = d.CSCICP03USM665S;                             % the confidence series of data.xlsx
 % ---- inequality series: those of data.csv, or the ones rebuilt by cex_inequality.m
 if strcmp(sl_inequality_source(), 'cex')
     X = sl_read_csv(fullfile(root, 'Tables', 'cex_inequality.csv'));
@@ -59,24 +74,69 @@ keep = key >= 4 * 1981 + 4 & key <= 4 * 2019 + 4;
 fn = fieldnames(d);
 for j = 1:numel(fn), d.(fn{j}) = d.(fn{j})(keep); end
 T = numel(d.YEAR);
-% ---- fiscal news: F(1,4) cleaned of the level and the revision of the GDP growth forecast
+d = clean_news(d);
+% ---- factors
+if nfactors > 0
+    fac = sl_factors(fullfile(dat, 'FRED-QD.csv'), 9);
+    if size(fac, 1) ~= T, error('sl_load_data:fac', 'Factor sample does not match the data sample'); end
+    d.FACTORS = fac;
+    for j = 1:nfactors, d.(sprintf('PC%d', j)) = fac(:, j); end
+end
+end
+
+function d = clean_news(d)
+% fiscal news: F(1,4) cleaned of the level and the revision of the GDP growth forecast, and
+% the two robustness versions cleaned with forecasts made BEFORE the survey round
+T = numel(d.YEAR);
 X = [ones(T, 1), d.FY, d.nY];
 b = X \ d.F;
 d.F_cl = d.F - X * b;
 fprintf('cleaning: F(1,4) = %.2f + %.2f x GDP growth forecast %+.2f x its revision + news measure  (R2 = %.2f)\n', ...
     b(1), b(2), b(3), 1 - var(d.F_cl) / var(d.F));
-% ---- robustness: cleaning with forecasts made BEFORE the survey round
 pre = {'FY_gb', 'F_gb', 'Greenbook GDP growth forecast'; 'FY_prev', 'F_prev', 'previous-round SPF GDP growth forecast'};
 for j = 1:size(pre, 1)
+    if any(isnan(d.(pre{j, 1})))
+        d.(pre{j, 2}) = nan(T, 1);
+        fprintf('cleaning (%s): not available for the whole sample\n', pre{j, 3});
+        continue;
+    end
     X = [ones(T, 1), d.(pre{j, 1})];
     b = X \ d.F;
     d.(pre{j, 2}) = d.F - X * b;
     fprintf('cleaning (%s): slope %.2f, R2 = %.2f\n', pre{j, 3}, b(2), 1 - var(d.(pre{j, 2})) / var(d.F));
 end
-% ---- factors
+end
+
+function d = load_dataset(root, nfactors, sample)
+% the data set built by build_dataset.m, on the requested sample
+file = fullfile(root, 'Data', 'dataset.csv');
+if ~exist(file, 'file'), error('sl_load_data:dataset', 'Data/dataset.csv not found: run build_dataset first'); end
+M = sl_read_csv(file);
+g = @(n) sl_col(M, n);
+key = 4 * g('YEAR') + g('QUARTER');
+k1 = 4 * sample(1, 1) + sample(1, 2); k2 = 4 * sample(2, 1) + sample(2, 2);
+keep = key >= k1 & key <= k2;
+if sum(keep) ~= k2 - k1 + 1, error('sl_load_data:sample', 'Data/dataset.csv does not cover the whole sample'); end
+MAP = {'YEAR', 'YEAR'; 'QUARTER', 'QUARTER'; 'FEDGOV', 'GOV_TOTAL'; 'GOV_FEDERAL', 'GOV_FEDERAL'; 'GDP', 'GDP'; 'CONS', 'CONS'; ...
+       'C_ndsv', 'C_ndsv'; 'SUR', 'SUR'; 'x10YBOND', 'x10YBOND'; 'FED_FUNDS', 'FED_FUNDS'; 'CONF', 'UMCSENT'; 'YOY_PCE', 'YOY_PCE'; ...
+       'F', 'F'; 'N', 'N'; 'FY', 'FY'; 'nY', 'nY'; 'FY_prev', 'FY_prev'; 'FY_gb', 'FY_gb'; 'RR10', 'RR10'; 'RR1', 'RR1'; ...
+       'C_SD_LNCONS_SA', 'SD_cex'; 'C_9010_LNCONS_SA', 'P9010_cex'; 'C_9050_LNCONS_SA', 'P9050_cex'; ...
+       'C_5010_LNCONS_SA', 'P5010_cex'; 'GINI', 'GINI_cex'};
+d = struct();
+for j = 1:size(MAP, 1), v = g(MAP{j, 2}); d.(MAP{j, 1}) = v(keep); end
+fprintf('data: Data/dataset.csv, %dQ%d to %dQ%d; inequality rebuilt from the Consumer Expenditure Survey; confidence: Michigan sentiment\n', ...
+    sample(1, 1), sample(1, 2), sample(2, 1), sample(2, 2));
+need = {'FEDGOV', 'GDP', 'C_ndsv', 'SUR', 'x10YBOND', 'FED_FUNDS', 'CONF', 'F', 'FY', 'nY', 'C_SD_LNCONS_SA', 'C_9010_LNCONS_SA', 'GINI'};
+for j = 1:numel(need)
+    if any(isnan(d.(need{j})))
+        t = find(isnan(d.(need{j})), 1); 
+        error('sl_load_data:missing', '%s is missing in %dQ%d: choose a shorter SAMPLE (the inequality series end in 2025Q2, the SPF forecasts start in 1981Q3)', ...
+            need{j}, d.YEAR(t), d.QUARTER(t));
+    end
+end
+d = clean_news(d);
 if nfactors > 0
-    fac = sl_factors(fullfile(dat, 'FRED-QD.csv'), 9);
-    if size(fac, 1) ~= T, error('sl_load_data:fac', 'Factor sample does not match the data sample'); end
+    fac = sl_factors(fullfile(root, 'Data', 'FRED-QD_2026-11.csv'), 9, sample);
     d.FACTORS = fac;
     for j = 1:nfactors, d.(sprintf('PC%d', j)) = fac(:, j); end
 end

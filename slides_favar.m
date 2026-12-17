@@ -12,6 +12,12 @@
 %    favar_news_full.png, favar_surprise_full.png   (factors not shown)
 %    favar_news_realrate.png   spending, 1-year and 10-year real rates, inequality (from 1982Q1)
 %
+%  Settings at the top of the code: INEQUALITY (which inequality series) and SAMPLE (first and
+%  last quarter). With INEQUALITY = 'cex' the data come from Data/dataset.csv (build_dataset.m)
+%  and, when the sample includes 2020, the volatility of the Covid quarters is scaled as in
+%  Lenza and Primiceri (2022). Results for a sample other than 1981Q4-2019Q4 go to a subfolder
+%  named after the sample. With INEQUALITY = 'data' the data set of the slides is used.
+%
 %  Run from the repository root:  >> slides_favar
 %  Needs no toolbox. Also runs in GNU Octave.
 
@@ -20,16 +26,20 @@ root = fileparts(mfilename('fullpath'));
 addpath(fullfile(root, 'Functions', 'slides'));
 INEQUALITY = 'cex';               % inequality series: 'cex' = rebuilt from the survey (cex_inequality.m), 'data' = those in Data/data.xlsx
 sl_inequality_source(INEQUALITY);
-cfg = sl_config(root);
+SAMPLE = [1981 4; 2025 2];        % first and last quarter [year quarter]. Used with INEQUALITY = 'cex' only.
+                                  %   [1981 4; 2019 4]  the sample of the slides
+                                  %   [1981 4; 2023 1]  stops before the 2023 and 2024 changes in the expenditure survey
+                                  %   [1981 4; 2025 2]  the longest sample available
+cfg = sl_config(root, SAMPLE);
 sl_set_seed(2027);
 
 NF = 3;
-EXTRAS = {'SUR', 'FED_FUNDS', 'CSCICP03USM665S'};
+EXTRAS = {'SUR', 'FED_FUNDS', 'CONF'};
 MEASURES = {'Standard Deviation', 'C_SD_LNCONS_SA'; '90-10 Gap', 'C_9010_LNCONS_SA'; 'Gini', 'GINI'};
 SD = 'C_SD_LNCONS_SA';
 out = @(name) fullfile(cfg.out, name);
 
-d = sl_load_data(root, NF);
+d = sl_load_data(root, NF, SAMPLE);
 fprintf('sample %dQ%d to %dQ%d, %d quarters\n', d.YEAR(1), d.QUARTER(1), d.YEAR(end), d.QUARTER(end), numel(d.YEAR));
 
 %% 1. Inequality after the two shocks; the three inequality measures after news
@@ -80,7 +90,8 @@ sl_figure({sl_get(rr, crr, 'FEDGOV'), sl_get(rr, crr, 'RR1'), sl_get(rr, crr, 'R
 %% 4. Informational sufficiency: the shocks on lags of the factors not in the model (4 to 7)
 fprintf('informational sufficiency: rejections at 10%% out of 16 (factors 4 to 7, 1 to 4 lags)\n');
 for m = 1:3
-    t = sl_sufficiency(d, sl_cols(EXTRAS, MEASURES{m, 2}, 'F_cl', {}, NF), 'F_cl', d.FACTORS, NF, cfg.p);
+    cm = sl_cols(EXTRAS, MEASURES{m, 2}, 'F_cl', {}, NF);
+    t = sl_sufficiency(d, cm, 'F_cl', d.FACTORS, NF, cfg.p, sl_covid_w(d, sl_matrix(d, cm), cfg));
     fprintf('  %-20s surprise %d, news %d   (smallest p-value %.3f)\n', MEASURES{m, 1}, ...
         sum(t.surprise < 0.10), sum(t.news < 0.10), min([t.surprise, t.news]));
 end

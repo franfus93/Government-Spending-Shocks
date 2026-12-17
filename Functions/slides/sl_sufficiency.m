@@ -1,15 +1,19 @@
-function out = sl_sufficiency(d, cols, newsname, fac, skip, p)
+function out = sl_sufficiency(d, cols, newsname, fac, skip, p, w)
 % SL_SUFFICIENCY  Informational sufficiency test of Forni and Gambetti (2014).
 %   The two shocks, from the OLS VAR(p) with recursive identification, are regressed on
 %   1 to 4 lags of each FRED-QD factor in turn (factors skip+1 to 7). An F test is run for
 %   each regression. out.surprise and out.news hold the p-values; a rejection at 10% means
-%   the factor predicts the shock.
+%   the factor predicts the shock. w: optional volatility scales (sl_covid_w.m).
 y = zeros(numel(d.YEAR), numel(cols));
 for j = 1:numel(cols), y(:, j) = d.(cols{j}); end
 T = size(y, 1);
 X = ones(T - p, 1);
 for l = 1:p, X = [X, y(p-l+1:T-l, :)]; end %#ok<AGROW>
-u = y(p+1:end, :) - X * (X \ y(p+1:end, :));
+if nargin > 6 && ~isempty(w)                       % volatility scales: weighted least squares
+    wr = w(p+1:end); X = X ./ repmat(wr, 1, size(X, 2)); yy = y(p+1:end, :) ./ repmat(wr, 1, size(y, 2));
+else, yy = y(p+1:end, :);
+end
+u = yy - X * (X \ yy);
 L = chol(u' * u / (size(u, 1) - size(X, 2)), 'lower');
 eta = (L \ u')';
 idx = [find(strcmp(cols, 'FEDGOV')), find(strcmp(cols, newsname))];

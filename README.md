@@ -94,8 +94,19 @@ output and is not regenerated here.
   interest rates, confidence, the SPF and Greenbook forecasts, real rates, and both sets of
   inequality series. `build_dataset.m` writes it from the source files and prints a comparison
   with the earlier data file.
-- **The VAR scripts do not read it yet.** They still load `Data/data.xlsx` (through its CSV
-  copy) and the 2019 vintage of FRED-QD, on the sample 1981Q4 to 2019Q4.
+- **`slides_bvar.m` and `slides_favar.m` read it** when `INEQUALITY = 'cex'`, on the sample set
+  by the line `SAMPLE = [1981 4; 2025 2];` at the top of each script (first and last quarter).
+  The confidence variable is then Michigan sentiment, and when the sample includes 2020 the
+  volatility of the Covid quarters is scaled (Lenza and Primiceri, 2022; `sl_covid_scale.m`,
+  switched off with `cfg.covid = false` in `sl_config.m`). Results for a sample other than
+  1981Q4-2019Q4 go to a subfolder named after the sample. The Greenbook robustness check is
+  skipped when the sample goes beyond 2019, where the Greenbook data end.
+- **With `INEQUALITY = 'data'`** these two scripts use the data set of the slides
+  (`Data/data.xlsx` and the 2019 vintage of FRED-QD, 1981Q4-2019Q4) and ignore `SAMPLE`.
+  The other VAR scripts (`checks_*.m`, `counterfactual_monetary.m`, `regime_zlb.m`) always
+  use that data set, with the inequality series chosen by `INEQUALITY`.
+- **Not yet run.** The extended-sample code was written without running the estimation; only
+  the loading of the data was checked (in GNU Octave).
 
 ## What is not reproduced here
 
