@@ -94,6 +94,12 @@ output and is not regenerated here.
   interest rates, confidence, the SPF and Greenbook forecasts, real rates, and both sets of
   inequality series. `build_dataset.m` writes it from the source files and prints a comparison
   with the earlier data file.
+- **Main scripts and full scripts.** `slides_bvar.m` and `slides_favar.m` estimate the model
+  under the main cleaning only and write two figures each, one for the news shock and one for
+  the surprise shock (all variables), and print the main numbers and the sufficiency test.
+  `slides_bvar_all.m` and `slides_favar_all.m` are the earlier, full versions: they also
+  produce the robustness checks, the real-rate and shock-series figures and the other
+  figures of the slides. All four have the same settings at the top.
 - **Variables of the BVAR and FAVAR.** `slides_bvar.m` and `slides_favar.m` have two more lines at the top: `SPENDING`
   (`'total'` government spending, as in the slides, or `'federal'`) and `EXTRAS`, the list of
   variables between consumption and inequality. The comment beside it lists the available

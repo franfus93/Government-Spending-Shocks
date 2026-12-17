@@ -1,16 +1,16 @@
-%% slides_favar.m  -  Figures and numbers for the slides: FAVAR (appendix)
+%% slides_favar.m  -  FAVAR: responses to the news shock and to the surprise shock
 %
 %  "Fiscal anticipation and consumption inequality" (Dhamija, Fusari and Tara)
 %
-%  The VAR of slides_bvar.m without the 10-year bond yield, augmented with the first three
-%  principal components of FRED-QD. Same news variable, identification, prior and sample.
-%  Order: government spending, cleaned F(1,4), real GDP, consumption, federal surplus,
-%  fed funds rate, consumer confidence, consumption inequality, three factors.
+%  The VAR of slides_bvar.m augmented with the first NF principal components of FRED-QD, ordered
+%  last. Order: government spending, cleaned F(1,4), real GDP, consumption, the variables listed
+%  in EXTRAS, consumption inequality, the factors. Same news variable, identification and prior.
 %
-%  Figures written to "Slides/Figures Slides/"
-%    favar_surprise_inequality.png, favar_news_inequality.png, favar_news_inequality_measures.png
-%    favar_news_full.png, favar_surprise_full.png   (factors not shown)
-%    favar_news_realrate.png   spending, 1-year and 10-year real rates, inequality (from 1982Q1)
+%  Output: two figures, all variables of the model except the factors
+%    favar_news_full.png       responses to the news shock
+%    favar_surprise_full.png   responses to the surprise shock
+%  and, printed, the main numbers and the informational sufficiency test (factors not in the model).
+%  The other figures of the slides are in slides_favar_all.m, which has the same settings.
 %
 %  Settings at the top of the code: INEQUALITY (which inequality series) and SAMPLE (first and
 %  last quarter). With INEQUALITY = 'cex' the data come from Data/dataset.csv (build_dataset.m)
@@ -41,7 +41,6 @@ cfg = sl_config(root, SAMPLE);
 sl_set_seed(2027);
 
 NF = 3;
-MEASURES = {'Standard Deviation', 'C_SD_LNCONS_SA'; '90-10 Gap', 'C_9010_LNCONS_SA'; 'Gini', 'GINI'};
 SD = 'C_SD_LNCONS_SA';
 out = @(name) fullfile(cfg.out, name);
 
@@ -59,30 +58,21 @@ for j = 1:numel(EXTRAS)
 end
 fprintf('model: %s, news, GDP, consumption, %s, inequality, %d factors\n', lower(GLAB), strjoin(EXTRAS, ', '), NF);
 
-%% 1. Inequality after the two shocks; the three inequality measures after news
-res = cell(3, 1); cols = sl_cols(EXTRAS, SD, 'F_cl', {}, NF);
-for m = 1:3
-    cm = sl_cols(EXTRAS, MEASURES{m, 2}, 'F_cl', {}, NF);
-    [nw, sr] = sl_irfs(d, cm, 'F_cl', cfg);
-    res{m} = sl_get(nw, cm, MEASURES{m, 2});
-    if m == 1, base = nw; base_sur = sr; end
-end
-fprintf('news shock, baseline model\n');
-sl_report('government spending', sl_get(base, cols, 'FEDGOV'));
-sl_report('consumption (ND + S)', sl_get(base, cols, 'C_ndsv'));
-sl_report_var('fed funds rate', base, cols, 'FED_FUNDS');
-for m = 1:3, sl_report(sprintf('inequality (%s)', MEASURES{m, 1}), res{m}); end
-fprintf('surprise shock, baseline model\n');
-sl_report('government spending', sl_get(base_sur, cols, 'FEDGOV'));
-sl_report('consumption (ND + S)', sl_get(base_sur, cols, 'C_ndsv'));
-sl_report('inequality (Standard Deviation)', sl_get(base_sur, cols, SD));
-sl_figure({sl_get(base_sur, cols, 'FEDGOV'), sl_get(base_sur, cols, SD)}, ...
-    {GLAB, 'Consumption Inequality'}, out('favar_surprise_inequality.png'));
-sl_figure({sl_get(base, cols, 'FEDGOV'), sl_get(base, cols, SD)}, ...
-    {GLAB, 'Consumption Inequality'}, out('favar_news_inequality.png'));
-sl_figure(res, MEASURES(:, 1)', out('favar_news_inequality_measures.png'));
+%% 1. The model: responses to the two shocks
+cols = sl_cols(EXTRAS, SD, 'F_cl', {}, NF);
+[base, base_sur] = sl_irfs(d, cols, 'F_cl', cfg);
+shown = find(~strncmp(cols, 'PC', 2) & ~strcmp(cols, 'F_cl'));
+fprintf('news shock\n');
+lab = cell(1, numel(cols));
+for j = 1:numel(cols), lab{j} = lower(sl_label(cols{j})); end
+lab{1} = lower(GLAB);
+for j = shown, sl_report(lab{j}, base(:, :, j)); end
+fprintf('surprise shock\n');
+for j = shown, sl_report(lab{j}, base_sur(:, :, j)); end
+zs = sl_get(base_sur, cols, SD);
+fprintf('  P(inequality falls after a surprise shock, cumulated over two years) %.2f\n', mean(sum(zs(:, 1:9), 2) < 0));
 
-%% 2. All responses, news and surprise shocks (factors not shown)
+%% 2. The two figures (factors not shown)
 nshow = numel(cols) - NF;
 pn = cell(1, nshow); ps = pn; lb = pn;
 for j = 1:nshow
@@ -92,25 +82,7 @@ end
 sl_figure(pn, lb, out('favar_news_full.png'), 4);
 sl_figure(ps, lb, out('favar_surprise_full.png'), 4);
 
-%% 3. Real rates after a news shock: Cleveland Fed 1-year and 10-year real rates added, from 1982Q1
-dr = sl_subset(d, ~isnan(d.RR10) & ~isnan(d.RR1));
-ex_rr = EXTRAS(~strcmp(EXTRAS, 'x10YBOND'));               % the real rates replace the bond yield, if it is in the list
-crr = sl_cols([ex_rr, {'RR10', 'RR1'}], SD, 'F_cl', {}, NF);
-rr = sl_irfs(dr, crr, 'F_cl', cfg);
-fprintf('news shock, model with the real rates, sample %dQ%d to %dQ%d\n', dr.YEAR(1), dr.QUARTER(1), dr.YEAR(end), dr.QUARTER(end));
-sl_report('government spending', sl_get(rr, crr, 'FEDGOV'));
-sl_report('1-year real rate', sl_get(rr, crr, 'RR1'));
-sl_report('10-year real rate', sl_get(rr, crr, 'RR10'));
-sl_report('inequality (Standard Deviation)', sl_get(rr, crr, SD));
-sl_figure({sl_get(rr, crr, 'FEDGOV'), sl_get(rr, crr, 'RR1'), sl_get(rr, crr, 'RR10'), sl_get(rr, crr, SD)}, ...
-    {GLAB, '1-Year Real Rate', '10-Year Real Rate', 'Consumption Inequality'}, ...
-    out('favar_news_realrate.png'), 4);
-
-%% 4. Informational sufficiency: the shocks on lags of the factors not in the model (4 to 7)
-fprintf('informational sufficiency: rejections at 10%% out of 16 (factors 4 to 7, 1 to 4 lags)\n');
-for m = 1:3
-    cm = sl_cols(EXTRAS, MEASURES{m, 2}, 'F_cl', {}, NF);
-    t = sl_sufficiency(d, cm, 'F_cl', d.FACTORS, NF, cfg.p, sl_covid_w(d, sl_matrix(d, cm), cfg));
-    fprintf('  %-20s surprise %d, news %d   (smallest p-value %.3f)\n', MEASURES{m, 1}, ...
-        sum(t.surprise < 0.10), sum(t.news < 0.10), min([t.surprise, t.news]));
-end
+%% 3. Informational sufficiency: the shocks on lags of the factors not in the model
+fprintf('informational sufficiency: rejections at 10%% out of %d (factors %d to 7, 1 to 4 lags)\n', 4 * (7 - NF), NF + 1);
+t = sl_sufficiency(d, cols, 'F_cl', d.FACTORS, NF, cfg.p, sl_covid_w(d, sl_matrix(d, cols), cfg));
+fprintf('  surprise %d, news %d   (smallest p-value %.3f)\n', sum(t.surprise < 0.10), sum(t.news < 0.10), min([t.surprise, t.news]));
