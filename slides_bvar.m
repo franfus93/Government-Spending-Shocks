@@ -12,6 +12,8 @@
 %    news = innovation to cleaned F(1,4).
 %    Bayesian VAR, 4 lags, Minnesota prior (overall tightness 0.2) with dummy observations,
 %    5,000 posterior draws. Figures show the median and the 68% band.
+%    TREND = true adds a linear time trend to every equation (diffuse prior on its coefficient);
+%    the results then go to a subfolder named trend.
 %
 %  Output: two figures, all variables of the model in each
 %    bvar_news_full.png       responses to the news shock
@@ -51,7 +53,10 @@ EXTRAS = {'SUR', 'x10YBOND', 'FED_FUNDS', 'CONF'};
                                   %   SP500 real stock prices    OIL real oil price
                                   % With INEQUALITY = 'data' only SUR, x10YBOND, FED_FUNDS and CONF exist, SPENDING
                                   % must be 'total', and CONF is the (mis-dated) confidence series of the slides.
+TREND = false;                    % true: add a linear time trend to every equation of the VAR
 cfg = sl_config(root, SAMPLE);
+cfg.trend = TREND;
+if TREND, cfg.out = fullfile(cfg.out, 'trend'); if ~exist(cfg.out, 'dir'), mkdir(cfg.out); end, end   % results with a trend are kept apart
 sl_set_seed(2026);
 
 SD = 'C_SD_LNCONS_SA';
@@ -70,6 +75,7 @@ for j = 1:numel(EXTRAS)
     if any(isnan(d.(EXTRAS{j}))), error('slides_bvar:extras', 'EXTRAS: %s is not available for the whole sample', EXTRAS{j}); end
 end
 fprintf('model: %s, news, GDP, consumption, %s, inequality\n', lower(GLAB), strjoin(EXTRAS, ', '));
+if TREND, fprintf('with a linear time trend\n'); end
 
 %% 1. The model: responses to the two shocks
 cols = sl_cols(EXTRAS, SD);
@@ -100,5 +106,5 @@ else                                                   % the data set of the sli
     fac = sl_factors(fullfile(root, 'Data', 'FRED-QD.csv'), 9);
 end
 fprintf('informational sufficiency: rejections at 10%% out of 28 (7 factors, 1 to 4 lags)\n');
-t = sl_sufficiency(d, cols, 'F_cl', fac, 0, cfg.p, sl_covid_w(d, sl_matrix(d, cols), cfg));
+t = sl_sufficiency(d, cols, 'F_cl', fac, 0, cfg.p, sl_covid_w(d, sl_matrix(d, cols), cfg), cfg.trend);
 fprintf('  surprise %d, news %d   (smallest p-value %.3f)\n', sum(t.surprise < 0.10), sum(t.news < 0.10), min([t.surprise, t.news]));

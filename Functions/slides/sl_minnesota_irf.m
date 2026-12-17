@@ -1,11 +1,13 @@
 function irf = sl_minnesota_irf(y, opt)
 % SL_MINNESOTA_IRF  Posterior draws of recursive (Cholesky) impulse responses.
 %   irf(draw, horizon, variable, shock). Explosive draws are discarded.
-%   opt.p lags, opt.lam tightness, opt.draws, opt.hor; opt.w optional volatility scales
+%   opt.p lags, opt.lam tightness, opt.draws, opt.hor; opt.w optional volatility scales;
+%   opt.trend optional, true for a linear trend in the VAR
 n = size(y, 2); p = opt.p;
 if isfield(opt, 'w'), w = opt.w; else, w = []; end      % optional volatility scales (sl_covid_scale.m)
-[B, S, df, Lx] = sl_posterior(y, p, opt.lam, w);
-k = n * p + 1;
+trend = isfield(opt, 'trend') && opt.trend;             % optional linear trend
+[B, S, df, Lx] = sl_posterior(y, p, opt.lam, w, trend);
+k = size(B, 1);
 C = chol(inv((S + S') / 2));           % C'*C = inv(S)
 irf = zeros(opt.draws, opt.hor, n, n);
 i = 0;
