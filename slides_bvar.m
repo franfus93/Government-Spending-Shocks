@@ -77,8 +77,13 @@ TIGHTNESS = 0.2;                  % overall tightness of the Minnesota prior: sm
                                   %   'optimal' chooses the value with the highest marginal likelihood
 LAGS = 4;                         % number of lags
 TREND = false;                    % true: add a linear time trend to every equation of the VAR
+SERVICES_ONCE = true;             % true: services counted once in consumption. false: the measure of Coibion et al.
+                                  % (2017), in which the services items count twice. Needs INEQUALITY = 'cex'.
 SMALL_DURABLES = true;            % false: inequality of consumption WITHOUT small durables (furniture and household
                                   % equipment, entertainment equipment, jewellery). Needs INEQUALITY = 'cex'.
+REDESIGN_FIX = false;             % true: the inequality series with the survey-redesign quarters 1996Q1 and 2005Q1
+                                  % replaced by the mean of their neighbours (as the authors do for 1982Q1 and 1986Q1).
+                                  % Needs INEQUALITY = 'cex'.
 cfg = sl_config(root, SAMPLE);
 cfg.trend = TREND;
 cfg.p = LAGS; cfg.prior = PRIOR;
@@ -91,7 +96,9 @@ if ~(strcmp(PRIOR, 'minnesota') && isequal(TIGHTNESS, 0.2) && LAGS == 4)      % 
     cfg.out = fullfile(cfg.out, sprintf('%s_tight%s_lags%d', PRIOR, tt, LAGS));
 end
 if TREND, cfg.out = fullfile(cfg.out, 'trend'); end                    % results with a trend are kept apart,
+if ~SERVICES_ONCE, cfg.out = fullfile(cfg.out, 'services_twice'); end
 if ~SMALL_DURABLES, cfg.out = fullfile(cfg.out, 'no_durables'); end    % and so are those without small durables
+if REDESIGN_FIX, cfg.out = fullfile(cfg.out, 'redesign_fix'); end
 if ~strcmp(NEWS_MEASURE, 'cleaned'), cfg.out = fullfile(cfg.out, ['news_' NEWS_MEASURE]); end   % and those with another news variable
 if ~exist(cfg.out, 'dir'), mkdir(cfg.out); end
 sl_set_seed(2026);
@@ -102,11 +109,17 @@ out = @(name) fullfile(cfg.out, name);
 d = sl_load_data(root, 0, SAMPLE, NEWS);
 [d, NLAB] = sl_news_measure(d, NEWS_MEASURE);            % the chosen news variable, under the name F_cl
 fprintf('sample %dQ%d to %dQ%d, %d quarters\n', d.YEAR(1), d.QUARTER(1), d.YEAR(end), d.QUARTER(end), numel(d.YEAR));
-if ~SMALL_DURABLES
-    if ~isfield(d, 'SD_NODUR'), error('slides_bvar:durables', 'SMALL_DURABLES = false needs INEQUALITY = ''cex'''); end
-    d.C_SD_LNCONS_SA = d.SD_NODUR; d.C_9010_LNCONS_SA = d.P9010_NODUR; d.C_9050_LNCONS_SA = d.P9050_NODUR;
-    d.C_5010_LNCONS_SA = d.P5010_NODUR; d.GINI = d.GINI_NODUR;
-    fprintf('inequality: consumption without small durables\n');
+if isfield(d, 'SD_S1')                                  % the chosen version of the rebuilt inequality series
+    tag = '_S1'; if ~SERVICES_ONCE, tag = '_S2'; end
+    if ~SMALL_DURABLES, tag = [tag '_NODUR']; end
+    if REDESIGN_FIX, tag = [tag '_RD']; end
+    d.C_SD_LNCONS_SA = d.(['SD' tag]); d.C_9010_LNCONS_SA = d.(['P9010' tag]); d.C_9050_LNCONS_SA = d.(['P9050' tag]);
+    d.C_5010_LNCONS_SA = d.(['P5010' tag]); d.GINI = d.(['GINI' tag]);
+    if ~SERVICES_ONCE, fprintf('inequality: services counted twice (the measure of Coibion et al.)\n'); end
+    if ~SMALL_DURABLES, fprintf('inequality: consumption without small durables\n'); end
+    if REDESIGN_FIX, fprintf('inequality: survey-redesign quarters 1996Q1 and 2005Q1 interpolated\n'); end
+elseif ~SERVICES_ONCE || ~SMALL_DURABLES || REDESIGN_FIX
+    fprintf('note: SERVICES_ONCE, SMALL_DURABLES and REDESIGN_FIX only apply with INEQUALITY = ''cex''\n');
 end
 GLAB = 'Government Spending';
 if strcmp(SPENDING, 'federal')

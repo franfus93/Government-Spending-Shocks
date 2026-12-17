@@ -37,12 +37,16 @@
 %  FY_gb                  Greenbook forecast of GDP growth, same horizon (to 2019)  csv/greenbook_grgdp.csv
 %  RR10, RR1              Cleveland Fed 10-year and 1-year real rates, last month   REAINTRATREARAT*_monthly.csv
 %                         of the quarter
-%  SD_cex, P9010_cex,     consumption inequality rebuilt by cex_inequality.m,       Tables/cex_inequality.csv
-%  P9050_cex, P5010_cex,  times 100 (to 2025Q2)
-%  GINI_cex
-%  SD_nodur, P9010_nodur, the same for consumption without small durables           Tables/cex_inequality.csv
-%  P9050_nodur,           (furniture and household equipment, entertainment
-%  P5010_nodur, GINI_nodur equipment, jewellery)
+%  SD_s1, P9010_s1,       consumption inequality rebuilt by cex_inequality.m, times   Tables/cex_inequality.csv
+%  P9050_s1, P5010_s1,    100 (to 2025Q2), with services counted once: the series
+%  GINI_s1                the VAR scripts use
+%  ..._cex                the same with the authors' consumption measure, in which
+%                         services count twice
+%  ..._nodur              without small durables (furniture and household equipment,
+%                         entertainment equipment, jewellery)
+%  ..._rd                 with the survey-redesign quarters 1996Q1 and 2005Q1 also
+%                         replaced by the mean of their neighbours
+%                         (the suffixes combine, e.g. SD_s1_nodur_rd, SD_nodur_rd)
 %  SD_data, P9010_data,   the inequality series of Data/data.xlsx (to 2019Q4)       csv/data.csv
 %  P9050_data, P5010_data,
 %  GINI_data
@@ -137,8 +141,12 @@ O = sl_read_csv(fullfile(dat, 'csv', 'data.csv'));
 ok = 4 * sl_col(O, 'YEAR') + sl_col(O, 'QUARTER');
 P = {'SD', 'sd_ln_sa', 'C_SD_LNCONS_SA'; 'P9010', 'p9010_ln_sa', 'C_9010_LNCONS_SA'; 'P9050', 'p9050_ln_sa', 'C_9050_LNCONS_SA'; ...
      'P5010', 'p5010_ln_sa', 'C_5010_LNCONS_SA'; 'GINI', 'gini_sa', 'GINI'};
-for j = 1:size(P, 1), d.([P{j, 1} '_cex']) = 100 * get(xk, sl_col(X, P{j, 2})); end
-for j = 1:size(P, 1), d.([P{j, 1} '_nodur']) = 100 * get(xk, sl_col(X, strrep(P{j, 2}, '_sa', '_nodur_sa'))); end
+% the eight versions of the rebuilt series: column suffix in the table, suffix in the data set
+VERS = {'', '_cex'; '_rd', '_cex_rd'; '_nodur', '_nodur'; '_nodur_rd', '_nodur_rd'; ...
+        '_s1', '_s1'; '_s1_rd', '_s1_rd'; '_s1_nodur', '_s1_nodur'; '_s1_nodur_rd', '_s1_nodur_rd'};
+for v = 1:size(VERS, 1)
+    for j = 1:size(P, 1), d.([P{j, 1} VERS{v, 2}]) = 100 * get(xk, sl_col(X, strrep(P{j, 2}, '_sa', [VERS{v, 1} '_sa']))); end
+end
 for j = 1:size(P, 1), d.([P{j, 1} '_data']) = get(ok, sl_col(O, P{j, 3})); end
 d.CONF_data = get(ok, sl_col(O, 'CSCICP03USM665S'));
 

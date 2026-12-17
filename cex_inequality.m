@@ -19,17 +19,18 @@
 %
 %  Inputs, both in Data/cex/ and unpacked automatically on the first run:
 %   CGK_Expenditures.zip    five columns of the household file of their replication package
-%                           (household, month, weight, consumption, total expenditure, small
-%                           durables), to 2011. In Stata:
-%                           export delimited NEWIDunique date fwt cons totalexp3 durables
+%                           (household, month, weight, consumption, services,
+%                           small durables), to 2011. In Stata:
+%                           export delimited NEWIDunique date fwt cons services durables
 %   CEX_households_raw.zip  the same consumption measure built from the raw survey files for
 %                           2006 onwards by cex_build_households.m
 %   The series use the first file to 2010Q4 and the second from 2011Q1. The trimming limits are
 %   those of the first file, so adding years does not change the earlier values.
 %   Set the environment variable CEX_SOURCE_DIR to read the CSV files from another folder.
 %
-%  The measures are also computed for consumption without the small durables (furniture and
-%  household equipment, entertainment equipment, jewellery): columns ending in _nodur.
+%  The measures are computed for eight versions of consumption: services counted twice (the
+%  authors' measure) or once, with or without small durables, and with or without the
+%  correction of the 1996 and 2005 survey-redesign quarters. See the list of suffixes below.
 %
 %  Output: Tables/cex_inequality.csv (not adjusted and adjusted series; source 1 = authors'
 %   household file, 2 = raw survey files; compared on screen with the published
@@ -50,20 +51,40 @@ src = getenv('CEX_SOURCE_DIR'); if isempty(src), src = fullfile(root, 'Data', 'c
 
 %% the two household sources: the authors' file (to 2010Q4) and the raw survey files (from 2006)
 cx_unpack(src, 'CGK_Expenditures');
-[A.hid, A.hq, A.c, A.fw, A.cdur] = cx_quarterly(fullfile(src, 'CGK_Expenditures.csv'));
+[A.hid, A.hq, A.c, A.fw, A.cdur, A.csvc] = cx_quarterly(fullfile(src, 'CGK_Expenditures.csv'));
 cx_unpack(src, 'CEX_households_raw');
-[B.hid, B.hq, B.c, B.fw, B.cdur] = cx_quarterly(fullfile(src, 'CEX_households_raw.csv'));
+[B.hid, B.hq, B.c, B.fw, B.cdur, B.csvc] = cx_quarterly(fullfile(src, 'CEX_households_raw.csv'));
 
-%% steps 003 and 101: moments by quarter, splice, seasonal adjustment (cx_series.m)
+%% steps 003 and 101: moments by quarter, splice, seasonal adjustment (cx_series.m), for every
+%  version of the consumption measure. The suffix of the columns tells the version:
+%    (none)   the authors' measure: nondurables, services and small durables, where their
+%             "nondurables" already contains the services items, so services count twice
+%    _s1      services counted once
+%    _nodur   without the small durables (furniture and household equipment, entertainment
+%             equipment, jewellery)
+%    _rd      the quarters of the 1996 and 2005 survey redesigns (1996Q1, 2005Q1) also replaced by
+%             the mean of the adjacent quarters. Household identifiers change in those quarters,
+%             as in 1982Q1 and 1986Q1, and only a fraction of households can be matched to the
+%             previous quarter; the authors' code corrects the first two only.
+%  The suffixes combine, in this order: _s1_nodur_rd.
 LAB = {'sd_ln', 'p9010_ln', 'p9050_ln', 'p5010_ln', 'gini', 'gini_nozero'};
-S = cx_series(A, B, 'consumption');
-% the same for consumption without the small durables (furniture and household equipment,
-% entertainment equipment, jewellery): columns ending in _nodur
-A2 = A; A2.c = A.c - A.cdur; B2 = B; B2.c = B.c - B.cdur;
-N = cx_series(A2, B2, 'consumption without small durables');
+BREAKS = [1982 1; 1986 1; 1996 1; 2005 1];
+V = struct('suffix', {}, 'S', {});
+for once = 0:1
+    for nodur = 0:1
+        for rd = 0:1
+            A2 = A; B2 = B; suffix = ''; label = 'consumption';
+            if once,  A2.c = A2.c - A.csvc; B2.c = B2.c - B.csvc; suffix = [suffix '_s1']; label = [label ', services once']; end %#ok<AGROW>
+            if nodur, A2.c = A2.c - A.cdur; B2.c = B2.c - B.cdur; suffix = [suffix '_nodur']; label = [label ', no small durables']; end %#ok<AGROW>
+            if rd,    S1 = cx_series(A2, B2, [label ', redesign quarters interpolated'], BREAKS); suffix = [suffix '_rd']; %#ok<AGROW>
+            else,     S1 = cx_series(A2, B2, label);
+            end
+            V(end+1) = struct('suffix', suffix, 'S', S1); %#ok<SAGROW>
+        end
+    end
+end
+S = V(1).S;                                      % the authors' measure: sets the dates and is compared below
 year = S.year; quarter = S.quarter; nh = S.nh; source = S.source; raw = S.raw; adj = S.adj; T = numel(year);
-[tfn, locn] = ismember(S.qs, N.qs);
-raw_nd = nan(T, 6); adj_nd = raw_nd; raw_nd(tfn, :) = N.raw(locn(tfn), :); adj_nd(tfn, :) = N.adj(locn(tfn), :);
 
 %% compare with the published series and with the series used in the paper
 pub = sl_read_csv(fullfile(root, 'Data', 'csv', 'cgks_inequality_published.csv'));
@@ -76,10 +97,15 @@ ip = match(pub, year, quarter); id_ = match(dat, year, quarter);
 rows = cell(T, 1);
 for t = 1:T
     r = struct('year', year(t), 'quarter', quarter(t), 'households', nh(t), 'source', source(t));
-    for j = 1:numel(LAB), r.(LAB{j}) = raw(t, j); end
-    for j = 1:numel(LAB), r.([LAB{j} '_sa']) = adj(t, j); end
-    for j = 1:numel(LAB), r.([LAB{j} '_nodur']) = raw_nd(t, j); end
-    for j = 1:numel(LAB), r.([LAB{j} '_nodur_sa']) = adj_nd(t, j); end
+    for v = 1:numel(V)
+        k = find(V(v).S.qs == S.qs(t), 1);
+        for j = 1:numel(LAB)
+            if isempty(k), r.([LAB{j} V(v).suffix]) = NaN; else, r.([LAB{j} V(v).suffix]) = V(v).S.raw(k, j); end
+        end
+        for j = 1:numel(LAB)
+            if isempty(k), r.([LAB{j} V(v).suffix '_sa']) = NaN; else, r.([LAB{j} V(v).suffix '_sa']) = V(v).S.adj(k, j); end
+        end
+    end
     rows{t} = r;
 end
 cx_write_series(fullfile(cfg.tables, 'cex_inequality.csv'), rows);

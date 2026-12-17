@@ -100,6 +100,18 @@ output and is not regenerated here.
   `slides_bvar_all.m` and `slides_favar_all.m` are the earlier, full versions: they also
   produce the robustness checks, the real-rate and shock-series figures and the other
   figures of the slides. All four have the same settings at the top.
+- **Services counted once.** In the household file of Coibion et al. (2017) consumption is
+  nondurables plus services plus small durables, where their "nondurables" already contains
+  the services items, so services enter twice. The VAR scripts now use the measure with
+  services counted once. `cex_inequality.m` builds both (columns ending in `_s1` count services
+  once; the columns without it are the authors' measure, used for the comparison with their
+  published series), and `slides_bvar.m` has a line `SERVICES_ONCE = true;` to go back.
+- **Survey-redesign quarters.** In 1996Q1 and 2005Q1 the survey changed its sample and household
+  identifiers, so only a fraction of households can be matched to the previous quarter (899 of
+  4,262 and 1,505 of 5,909). The authors' code corrects the same problem in 1982Q1 and 1986Q1
+  by interpolation but not in these two quarters; 2005Q1 shows a one-quarter spike in
+  inequality. `slides_bvar.m` has a line `REDESIGN_FIX = false;`: with `true` it uses series
+  in which 1996Q1 and 2005Q1 are interpolated too (columns ending in `_rd`).
 - **Consumption without small durables.** `slides_bvar.m` has a line `SMALL_DURABLES = true;`.
   With `false`, the inequality series are those of consumption without furniture and household
   equipment, entertainment equipment and jewellery (columns ending in `_nodur` in
@@ -199,8 +211,8 @@ output and is not regenerated here.
 
   Things to know:
   - The authors' consumption measure gives services a weight of two (their "nondurables"
-    already contains the services items). This is reproduced, so that the series continue
-    theirs. `Data/cex/ucc_consumption_map.csv` lists the expenditure codes and weights.
+    already contains the services items). Both versions are built; the VAR scripts use the
+    one with services counted once. `Data/cex/ucc_consumption_map.csv` lists the codes.
   - Two changes in the survey affect the last years: from 2023Q2 dining out is asked in a
     single question and reported spending on it is markedly higher; from 2024Q2 food at home
     is no longer collected and is approximated from total grocery purchases.
