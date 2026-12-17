@@ -139,9 +139,9 @@ The MATLAB scripts read CSV files: three are copies of spreadsheets, in `Data/cs
   scripts were in Python and remain in the git history.
 - **Inequality measures.** `cex_inequality.m` (functions in `Functions/cex/`) rebuilds the
   consumption inequality measures from household data, following the do-files of Coibion,
-  Gorodnichenko, Kueng and Silvia (2017) in `CGSS17/`. Its input, `CGK_Expenditures.csv`, is
-  exported from their replication package and is too large for the repository (the script
-  header gives the Stata command). Over 1980-2008 the annual averages match their published
+  Gorodnichenko, Kueng and Silvia (2017) in `CGSS17/`. Its input, `Data/cex/CGK_Expenditures.zip`, holds
+  five columns of the household file of their replication package and is unpacked on the
+  first run. Over 1980-2008 the annual averages match their published
   series almost exactly (correlation above 0.999); quarter by quarter the correlation is 0.98
   to 0.997 because the seasonal adjustment here uses the X-11 filters and not X-12. The sample
   ends in 2008: extending it needs the raw survey files and a mapping to their spending

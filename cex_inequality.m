@@ -16,11 +16,12 @@
 %            (1982Q1, 1986Q1) replaced by the mean of the adjacent quarters
 %   step101  seasonal adjustment (they use X-12 in EViews; here the X-11 filters, cx_x11.m)
 %
-%  Input: the household expenditure file of their replication package, exported to CSV.
-%   It is too large for the repository. In Stata:
+%  Input: Data/cex/CGK_Expenditures.zip, unpacked automatically on the first run. It holds five
+%   columns of the household expenditure file of their replication package (household, month,
+%   weight, consumption, total expenditure). To rebuild it from the original file, in Stata:
 %      use CGK_Expenditures, clear
-%      export delimited NEWIDunique date fwt cons totalexp3 nondur services durables using CGK_Expenditures.csv
-%   Put the CSV in Data/cex/ or set the environment variable CEX_SOURCE_DIR to its folder.
+%      export delimited NEWIDunique date fwt cons totalexp3 using CGK_Expenditures.csv
+%   Set the environment variable CEX_SOURCE_DIR to read the CSV from another folder.
 %
 %  Output: Tables/cex_inequality.csv (not adjusted and adjusted series, with the published
 %   series of the replication package and the series in Data/csv/data.csv alongside),
@@ -38,6 +39,9 @@ VAR = 'cons';                                   % the spending measure (a column
 
 %% step001: quarterly household consumption
 file = fullfile(src, 'CGK_Expenditures.csv');
+if ~exist(file, 'file') && exist(fullfile(src, 'CGK_Expenditures.zip'), 'file')
+    fprintf('unpacking CGK_Expenditures.zip\n'); unzip(fullfile(src, 'CGK_Expenditures.zip'), src);
+end
 fid = fopen(file, 'r'); if fid < 0, error('cex_inequality:input', 'Cannot open %s', file); end
 names = strsplit(strtrim(fgetl(fid)), ',');
 M = textscan(fid, repmat('%f', 1, numel(names)), 'Delimiter', ',', 'CollectOutput', true); fclose(fid);
