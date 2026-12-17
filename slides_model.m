@@ -37,8 +37,7 @@ for s = 1:size(specs, 1)
     shock = T.text(:, strcmp(T.names, 'shock'));
     per = sl_col(T, 'period'); val = sl_col(T, 'response');
     nr = specs{s, 3}; nc = specs{s, 4}; sz = specs{s, 5}; vars = specs{s, 6}; ttl = specs{s, 7};
-    fig = figure('Visible', 'off', 'Color', 'w');
-    set(fig, 'PaperUnits', 'inches', 'PaperPosition', [0 0 sz], 'PaperSize', sz);
+    fig = sl_fig_open(sz(1), sz(2), specs{s, 2});
     ml = 0.045; mr = 0.012; mt = 0.16 / nr + 0.06; mb = 0.13 / nr + 0.04; gx = 0.045; gy = 0.16;
     aw = (1 - ml - mr - (nc - 1) * gx) / nc; ah = (1 - mt - mb - (nr - 1) * gy) / nr;
     for i = 1:numel(vars)
@@ -61,16 +60,13 @@ for s = 1:size(specs, 1)
     end
     sl_legend([0 1 - 0.55 * mt 1 0.5 * mt], {'Surprise', NAVY, '-', 2.8; 'News', ACCENT, '--', 2.8; ...
         'News announced, spending not yet in place', SHADE, 'patch', 0});
-    print(fig, fullfile(cfg.out, specs{s, 2}), '-dpng', '-r200');
-    close(fig);
-    fprintf('saved %s\n', fullfile(cfg.out, specs{s, 2}));
+    sl_fig_save(fig, fullfile(cfg.out, specs{s, 2}), 200);
 end
 
 %% 3. News shock: nominal rate, expected real rate and its running sum
 T = sl_read_csv(fullfile(tab, 'model_regimeM_real_rate_news.csv'));
 per = sl_col(T, 'period'); nom = sl_col(T, 'nominal_rate'); rr = sl_col(T, 'real_rate'); cum = sl_col(T, 'cumulative_real_rate');
-fig = figure('Visible', 'off', 'Color', 'w');
-set(fig, 'PaperUnits', 'inches', 'PaperPosition', [0 0 10 5.6], 'PaperSize', [10 5.6]);
+fig = sl_fig_open(10, 5.6, 'model_real_rate');
 axes('Position', [0.09 0.13 0.88 0.70]);
 lo = min([nom; rr; cum]); hi = max([nom; rr; cum]); pad = 0.08 * (hi - lo); lo = lo - pad; hi = hi + pad;
 fill([0 NEWS_LAG NEWS_LAG 0], [lo lo hi hi], SHADE, 'EdgeColor', 'none'); hold on;
@@ -86,6 +82,4 @@ set(gca, 'XTick', 0:8:32, 'YTick', [-0.15 -0.10 -0.05 0 0.05], 'FontName', 'Time
 xlabel('Quarters', 'FontName', 'Times', 'FontSize', 15);
 sl_legend([0 0.86 1 0.10], {'Nominal rate', GREY, '-', 2.2; 'Real rate expected at announcement', ACCENT, '--', 2.8; ...
     'Its running sum', NAVY, '-', 3.2});
-print(fig, fullfile(cfg.out, 'model_real_rate.png'), '-dpng', '-r200');
-close(fig);
-fprintf('saved %s\n', fullfile(cfg.out, 'model_real_rate.png'));
+sl_fig_save(fig, fullfile(cfg.out, 'model_real_rate.png'), 200);

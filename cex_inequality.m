@@ -115,8 +115,7 @@ end
 
 % figure: the three measures, this script against the published series
 tq = year + (quarter - 1) / 4; show = [1 2 5]; ttl = {'Standard Deviation', '90-10 Gap', 'Gini'};
-f = figure('Visible', 'off', 'Color', 'w'); w_ = 15; h_ = 4.6;
-set(f, 'PaperUnits', 'inches', 'PaperPosition', [0 0 w_ h_], 'PaperSize', [w_ h_]);
+w_ = 15; h_ = 4.6; f = sl_fig_open(w_, h_, 'cex_inequality');
 for i = 1:3
     axes('Position', [0.05 + (i - 1) * 0.325, 0.24, 0.27, 0.62]); %#ok<LAXES>
     plot(tq, P(:, show(i)), '-', 'Color', [0.6 0.6 0.6], 'LineWidth', 3.0); hold on;
@@ -128,4 +127,4 @@ end
 sl_legend([0.05 0.89 0.90 0.09], {'Published (CGKS)', [0.6 0.6 0.6], '-', 3.0; 'This script', [0 0 0], '-', 1.2; ...
     'Series in data.csv (divided by 100)', [0.80 0.15 0.15], '--', 1.2});
 file = fullfile(cfg.out, 'cex_inequality.png');
-print(f, file, '-dpng', '-r150'); close(f); fprintf('saved %s\n', file);
+sl_fig_save(f, file);

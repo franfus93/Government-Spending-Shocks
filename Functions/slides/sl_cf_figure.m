@@ -2,8 +2,7 @@ function sl_cf_figure(base, cf, labels, file)
 % SL_CF_FIGURE  Baseline responses (median, 68% band) against counterfactual ones (median, 68% band lines).
 %   base, cf  cell arrays of draws x horizons arrays;  labels  panel labels;  file  output PNG
 np = numel(base); w = 4.6 * np; hgt = 4.6;
-fig = figure('Visible', 'off', 'Color', 'w');
-set(fig, 'PaperUnits', 'inches', 'PaperPosition', [0 0 w hgt], 'PaperSize', [w hgt]);
+[~, nm] = fileparts(file); fig = sl_fig_open(w, hgt, nm);
 ml = 0.70 / w; mr = 0.15 / w; mt = 0.55 / hgt; gapx = 0.75 / w; mb = 1.05 / hgt;
 aw = (1 - ml - mr - (np - 1) * gapx) / np; ah = 1 - mt - mb;
 red = [0.80 0.15 0.15];
@@ -27,6 +26,5 @@ end
 sl_legend([0.05, 1 - 0.50 / hgt, 0.90, 0.40 / hgt], ...
     {'Estimated response (68% band)', [0.8 0.8 1.0], 'patch', 1; 'Estimated, median', [0 0 0], '-', 1.8; ...
      'Policy rate held fixed (median, 68% band)', red, '-', 2.0});
-print(fig, file, '-dpng', '-r150'); close(fig);
-fprintf('saved %s\n', file);
+sl_fig_save(fig, file);
 end

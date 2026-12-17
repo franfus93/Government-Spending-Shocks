@@ -8,8 +8,7 @@ if nargin < 4 || isempty(ncols)
 else
     nc = ncols; nr = ceil(np / nc); w = 4.6 * nc; hgt = 4.0 * nr;
 end
-fig = figure('Visible', 'off', 'Color', 'w');
-set(fig, 'PaperUnits', 'inches', 'PaperPosition', [0 0 w hgt], 'PaperSize', [w hgt]);
+[~, nm] = fileparts(file); fig = sl_fig_open(w, hgt, nm);
 % axes placed by hand, so that the panel labels always have room (same layout in MATLAB and Octave)
 ml = 0.70 / w; mr = 0.15 / w; mt = 0.12 / hgt; gapx = 0.70 / w; gapy = 1.15 / hgt;
 aw = (1 - ml - mr - (nc - 1) * gapx) / nc;
@@ -29,7 +28,5 @@ for i = 1:np
     set(gca, 'XTick', [0 5 10 15], 'FontName', 'Times', 'FontSize', 16, 'Box', 'on');
     xlabel(labels{i}, 'FontName', 'Times', 'FontSize', 18);
 end
-print(fig, file, '-dpng', '-r150');
-close(fig);
-fprintf('saved %s\n', file);
+sl_fig_save(fig, file);
 end
