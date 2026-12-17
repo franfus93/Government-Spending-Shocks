@@ -11,7 +11,8 @@
 %    Recursive identification: surprise = innovation to government spending;
 %    news = innovation to cleaned F(1,4).
 %    Bayesian VAR, 4 lags, Minnesota prior (overall tightness 0.2) with dummy observations,
-%    5,000 posterior draws. Figures show the median and the 68% band.
+%    5,000 posterior draws. Figures show the median and the 68% band. PRIOR, TIGHTNESS and LAGS
+%    change these settings; the results then go to a subfolder named after them.
 %    SMALL_DURABLES = false uses the inequality of consumption without small durables; the
 %    results then go to a subfolder named no_durables.
 %    TREND = true adds a linear time trend to every equation (diffuse prior on its coefficient);
@@ -65,11 +66,30 @@ EXTRAS = {'SUR', 'x10YBOND', 'FED_FUNDS', 'CONF'};
                                   %   SP500 real stock prices    OIL real oil price
                                   % With INEQUALITY = 'data' only SUR, x10YBOND, FED_FUNDS and CONF exist, SPENDING
                                   % must be 'total', and CONF is the (mis-dated) confidence series of the slides.
+PRIOR = 'minnesota';              % the prior on the VAR coefficients:
+                                  %   'minnesota'          random walk for persistent series, white noise otherwise (main)
+                                  %   'minnesota_soc'      adds the sum-of-coefficients prior (unit roots without drift)
+                                  %   'minnesota_soc_dio'  adds also the dummy-initial-observation prior (allows cointegration)
+                                  %   'flat'               no prior information: centred on OLS
+                                  % (The Covid volatility scales, when the sample includes 2020, are always chosen
+                                  % under the Minnesota prior.)
+TIGHTNESS = 0.2;                  % overall tightness of the Minnesota prior: smaller is tighter (0.2 is the main value).
+                                  %   'optimal' chooses the value with the highest marginal likelihood
+LAGS = 4;                         % number of lags
 TREND = false;                    % true: add a linear time trend to every equation of the VAR
 SMALL_DURABLES = true;            % false: inequality of consumption WITHOUT small durables (furniture and household
                                   % equipment, entertainment equipment, jewellery). Needs INEQUALITY = 'cex'.
 cfg = sl_config(root, SAMPLE);
 cfg.trend = TREND;
+cfg.p = LAGS; cfg.prior = PRIOR;
+if ischar(TIGHTNESS)
+    if ~strcmp(TIGHTNESS, 'optimal'), error('TIGHTNESS must be a number or ''optimal'''); end
+else, cfg.lam = TIGHTNESS;
+end
+if ~(strcmp(PRIOR, 'minnesota') && isequal(TIGHTNESS, 0.2) && LAGS == 4)      % other estimation settings are kept apart
+    if ischar(TIGHTNESS), tt = 'optimal'; else, tt = strrep(sprintf('%g', TIGHTNESS), '.', 'p'); end
+    cfg.out = fullfile(cfg.out, sprintf('%s_tight%s_lags%d', PRIOR, tt, LAGS));
+end
 if TREND, cfg.out = fullfile(cfg.out, 'trend'); end                    % results with a trend are kept apart,
 if ~SMALL_DURABLES, cfg.out = fullfile(cfg.out, 'no_durables'); end    % and so are those without small durables
 if ~strcmp(NEWS_MEASURE, 'cleaned'), cfg.out = fullfile(cfg.out, ['news_' NEWS_MEASURE]); end   % and those with another news variable
@@ -100,9 +120,14 @@ for j = 1:numel(EXTRAS)
 end
 fprintf('model: %s, news, GDP, consumption, %s, inequality\n', lower(GLAB), strjoin(EXTRAS, ', '));
 if TREND, fprintf('with a linear time trend\n'); end
+fprintf('estimation: prior %s, %d lags\n', PRIOR, LAGS);
 
 %% 1. The model: responses to the two shocks
 cols = sl_cols(EXTRAS, SD);
+if ischar(TIGHTNESS)                                    % tightness chosen by the marginal likelihood of this model
+    yy = sl_matrix(d, cols); cfg.w = sl_covid_w(d, yy, cfg);
+    cfg.lam = sl_tightness(yy, cfg); cfg = rmfield(cfg, 'w');
+end
 [base, base_sur] = sl_irfs(d, cols, 'F_cl', cfg);
 fprintf('news shock\n');
 lab = cell(1, numel(cols));

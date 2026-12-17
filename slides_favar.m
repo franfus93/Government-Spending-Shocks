@@ -46,7 +46,26 @@ EXTRAS = {'SUR', 'FED_FUNDS', 'CONF'};
                                   % the variables between consumption and inequality, in this order (the factors come
                                   % last). Available: see the list in slides_bvar.m. With INEQUALITY = 'data' only SUR,
                                   % x10YBOND, FED_FUNDS and CONF exist and SPENDING must be 'total'.
+PRIOR = 'minnesota';              % the prior on the VAR coefficients:
+                                  %   'minnesota'          random walk for persistent series, white noise otherwise (main)
+                                  %   'minnesota_soc'      adds the sum-of-coefficients prior (unit roots without drift)
+                                  %   'minnesota_soc_dio'  adds also the dummy-initial-observation prior (allows cointegration)
+                                  %   'flat'               no prior information: centred on OLS
+                                  % (The Covid volatility scales, when the sample includes 2020, are always chosen
+                                  % under the Minnesota prior.)
+TIGHTNESS = 0.2;                  % overall tightness of the Minnesota prior: smaller is tighter (0.2 is the main value).
+                                  %   'optimal' chooses the value with the highest marginal likelihood
+LAGS = 4;                         % number of lags
 cfg = sl_config(root, SAMPLE);
+cfg.p = LAGS; cfg.prior = PRIOR;
+if ischar(TIGHTNESS)
+    if ~strcmp(TIGHTNESS, 'optimal'), error('TIGHTNESS must be a number or ''optimal'''); end
+else, cfg.lam = TIGHTNESS;
+end
+if ~(strcmp(PRIOR, 'minnesota') && isequal(TIGHTNESS, 0.2) && LAGS == 4)      % other estimation settings are kept apart
+    if ischar(TIGHTNESS), tt = 'optimal'; else, tt = strrep(sprintf('%g', TIGHTNESS), '.', 'p'); end
+    cfg.out = fullfile(cfg.out, sprintf('%s_tight%s_lags%d', PRIOR, tt, LAGS));
+end
 if ~strcmp(NEWS_MEASURE, 'cleaned'), cfg.out = fullfile(cfg.out, ['news_' NEWS_MEASURE]); end   % other news variables are kept apart
 if ~exist(cfg.out, 'dir'), mkdir(cfg.out); end
 sl_set_seed(2027);
@@ -69,9 +88,14 @@ for j = 1:numel(EXTRAS)
     if any(isnan(d.(EXTRAS{j}))), error('slides_favar:extras', 'EXTRAS: %s is not available for the whole sample', EXTRAS{j}); end
 end
 fprintf('model: %s, news, GDP, consumption, %s, inequality, %d factors\n', lower(GLAB), strjoin(EXTRAS, ', '), NF);
+fprintf('estimation: prior %s, %d lags\n', PRIOR, LAGS);
 
 %% 1. The model: responses to the two shocks
 cols = sl_cols(EXTRAS, SD, 'F_cl', {}, NF);
+if ischar(TIGHTNESS)                                    % tightness chosen by the marginal likelihood of this model
+    yy = sl_matrix(d, cols); cfg.w = sl_covid_w(d, yy, cfg);
+    cfg.lam = sl_tightness(yy, cfg); cfg = rmfield(cfg, 'w');
+end
 [base, base_sur] = sl_irfs(d, cols, 'F_cl', cfg);
 shown = find(~strncmp(cols, 'PC', 2) & ~strcmp(cols, 'F_cl'));
 fprintf('news shock\n');

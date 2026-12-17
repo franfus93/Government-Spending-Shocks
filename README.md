@@ -105,6 +105,11 @@ output and is not regenerated here.
   equipment, entertainment equipment and jewellery (columns ending in `_nodur` in
   `Tables/cex_inequality.csv`, built by `cex_inequality.m`), and the results go to a subfolder
   named `no_durables`.
+- **Estimation settings.** `slides_bvar.m` and `slides_favar.m` have three lines: `PRIOR`
+  (`'minnesota'`, `'minnesota_soc'`, `'minnesota_soc_dio'` or `'flat'`), `TIGHTNESS` (a number, 0.2
+  in the main results, or `'optimal'` to choose it by the marginal likelihood) and `LAGS`. The
+  priors are described in `Functions/slides/sl_posterior.m`. Results for settings other than the
+  main ones go to a subfolder named after them.
 - **Linear trend.** `slides_bvar.m` has a line `TREND = false;`. With `true`, a linear time
   trend enters every equation of the VAR (diffuse prior on its coefficient, as for the
   intercept), and the results go to a subfolder named `trend`.
