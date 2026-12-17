@@ -27,7 +27,7 @@ To compile the slides: `cd Slides && pdflatex slides.tex` (twice).
 | Script | What it does |
 |---|---|
 | `slides_bvar.m` | Baseline Bayesian VAR, 1981Q4-2019Q4: four lags, Minnesota prior, 5,000 draws, recursive identification of surprise and news shocks. Also the robustness checks, the shock series, the informational sufficiency test and the real-rate results. |
-| `slides_favar.m` | The same VAR without the 10-year Treasury rate, augmented with three FRED-QD factors. |
+| `slides_favar.m` | The VAR with the federal funds rate, the federal surplus and the Baa spread, augmented with FRED-QD factors. With `NF = 'auto'` factors are added one at a time until the model is informationally sufficient. |
 | `slides_model.m` | The three model figures (monetary-led regime). |
 
 The functions they use are in `Functions/slides/` (all named `sl_*.m`):
