@@ -100,6 +100,11 @@ output and is not regenerated here.
   `slides_bvar_all.m` and `slides_favar_all.m` are the earlier, full versions: they also
   produce the robustness checks, the real-rate and shock-series figures and the other
   figures of the slides. All four have the same settings at the top.
+- **Consumption without small durables.** `slides_bvar.m` has a line `SMALL_DURABLES = true;`.
+  With `false`, the inequality series are those of consumption without furniture and household
+  equipment, entertainment equipment and jewellery (columns ending in `_nodur` in
+  `Tables/cex_inequality.csv`, built by `cex_inequality.m`), and the results go to a subfolder
+  named `no_durables`.
 - **Linear trend.** `slides_bvar.m` has a line `TREND = false;`. With `true`, a linear time
   trend enters every equation of the VAR (diffuse prior on its coefficient, as for the
   intercept), and the results go to a subfolder named `trend`.

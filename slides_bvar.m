@@ -12,6 +12,8 @@
 %    news = innovation to cleaned F(1,4).
 %    Bayesian VAR, 4 lags, Minnesota prior (overall tightness 0.2) with dummy observations,
 %    5,000 posterior draws. Figures show the median and the 68% band.
+%    SMALL_DURABLES = false uses the inequality of consumption without small durables; the
+%    results then go to a subfolder named no_durables.
 %    TREND = true adds a linear time trend to every equation (diffuse prior on its coefficient);
 %    the results then go to a subfolder named trend.
 %
@@ -54,9 +56,13 @@ EXTRAS = {'SUR', 'x10YBOND', 'FED_FUNDS', 'CONF'};
                                   % With INEQUALITY = 'data' only SUR, x10YBOND, FED_FUNDS and CONF exist, SPENDING
                                   % must be 'total', and CONF is the (mis-dated) confidence series of the slides.
 TREND = false;                    % true: add a linear time trend to every equation of the VAR
+SMALL_DURABLES = true;            % false: inequality of consumption WITHOUT small durables (furniture and household
+                                  % equipment, entertainment equipment, jewellery). Needs INEQUALITY = 'cex'.
 cfg = sl_config(root, SAMPLE);
 cfg.trend = TREND;
-if TREND, cfg.out = fullfile(cfg.out, 'trend'); if ~exist(cfg.out, 'dir'), mkdir(cfg.out); end, end   % results with a trend are kept apart
+if TREND, cfg.out = fullfile(cfg.out, 'trend'); end                    % results with a trend are kept apart,
+if ~SMALL_DURABLES, cfg.out = fullfile(cfg.out, 'no_durables'); end    % and so are those without small durables
+if ~exist(cfg.out, 'dir'), mkdir(cfg.out); end
 sl_set_seed(2026);
 
 SD = 'C_SD_LNCONS_SA';
@@ -64,6 +70,12 @@ out = @(name) fullfile(cfg.out, name);
 
 d = sl_load_data(root, 0, SAMPLE, NEWS);
 fprintf('sample %dQ%d to %dQ%d, %d quarters\n', d.YEAR(1), d.QUARTER(1), d.YEAR(end), d.QUARTER(end), numel(d.YEAR));
+if ~SMALL_DURABLES
+    if ~isfield(d, 'SD_NODUR'), error('slides_bvar:durables', 'SMALL_DURABLES = false needs INEQUALITY = ''cex'''); end
+    d.C_SD_LNCONS_SA = d.SD_NODUR; d.C_9010_LNCONS_SA = d.P9010_NODUR; d.C_9050_LNCONS_SA = d.P9050_NODUR;
+    d.C_5010_LNCONS_SA = d.P5010_NODUR; d.GINI = d.GINI_NODUR;
+    fprintf('inequality: consumption without small durables\n');
+end
 GLAB = 'Government Spending';
 if strcmp(SPENDING, 'federal')
     if ~isfield(d, 'GOV_FEDERAL'), error('slides_bvar:spending', 'SPENDING = ''federal'' needs INEQUALITY = ''cex'''); end
