@@ -25,6 +25,8 @@
 clear; close all;
 root = fileparts(mfilename('fullpath'));
 addpath(fullfile(root, 'Functions', 'slides'));
+INEQUALITY = 'cex';               % inequality series: 'cex' = rebuilt from the survey (cex_inequality.m), 'data' = those in Data/data.xlsx
+sl_inequality_source(INEQUALITY);
 cfg = sl_check_config(root);
 sl_set_seed(2026);
 

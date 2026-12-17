@@ -168,13 +168,13 @@ The MATLAB scripts read CSV files: three are copies of spreadsheets, in `Data/cs
     use the unadjusted index); October 2025, not published, is interpolated.
   - The series in `Data/data.xlsx` used by the VAR scripts are a different construction and
     are not replaced by these.
-- **Choosing the inequality series.** The VAR scripts (`slides_bvar.m`, `slides_favar.m`, the
-  `checks_*.m` scripts, `counterfactual_monetary.m`, `regime_zlb.m`) use either the series in
-  `Data/data.xlsx` (the default, used in the slides) or the ones rebuilt by `cex_inequality.m`.
-  The choice is one line in `Functions/slides/sl_inequality_source.m`, or for one session
-  `setenv('SLIDES_INEQUALITY', 'cex')`. With the rebuilt series, figures and tables go to a
-  subfolder named `cex`, so nothing made with the default is overwritten. The two Gini series
-  are different measures (see the note in that file).
+- **Choosing the inequality series.** Each VAR script (`slides_bvar.m`, `slides_favar.m`, the
+  `checks_*.m` scripts, `counterfactual_monetary.m`, `regime_zlb.m`) has a line near the top,
+  `INEQUALITY = 'cex';`. With `'cex'`, the default, it uses the series rebuilt by
+  `cex_inequality.m`; with `'data'`, the series in `Data/data.xlsx`, which are the ones behind
+  the figures in the slides. With `'cex'`, figures and tables go to a subfolder named `cex`,
+  so the slide figures are not overwritten. The two Gini series are different measures (see
+  `Functions/slides/sl_inequality_source.m`).
 - **Figures on screen.** Every script shows its figures in windows as it runs, each named
   after the file it is saved to, and leaves them open. To save the files without opening
   windows, set `tf = false` in `Functions/slides/sl_show_figures.m`, or for one session
