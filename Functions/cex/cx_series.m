@@ -30,7 +30,7 @@ fprintf('\n%s: trimming limits (1982-84 dollars per quarter) %.0f and %.0f\n', l
 % how close the two sources are where they overlap (not seasonally adjusted). From 2007Q2: in
 % the earlier quarters the raw-file series are higher, for a reason not yet identified; those
 % quarters are not used, the splice is in 2011.
-LAB = {'sd_ln', 'p9010_ln', 'p9050_ln', 'p5010_ln', 'gini', 'gini_nozero'};
+LAB = {'sd_ln', 'p9010_ln', 'p9050_ln', 'p5010_ln', 'gini', 'gini_nozero', 'gini_ln'};
 [tf, loc] = ismember(qb, qa); ov = tf & ~isnan(rb(:, 1)) & qb >= (2007 - 1960) * 4 + 1; ov(tf) = ov(tf) & ~isnan(ra(loc(tf), 1));
 fprintf('overlap of the two household files, %dQ%d to %dQ%d, not seasonally adjusted\n', 1960 + floor(min(qb(ov)) / 4), ...
     mod(min(qb(ov)), 4) + 1, 1960 + floor(max(qb(ov)) / 4), mod(max(qb(ov)), 4) + 1);
@@ -40,7 +40,7 @@ for j = 1:numel(LAB), cx_report(LAB{j}, 'authors'' households', rb(ov, j), ra(lo
 % splice
 SPLICE = (2011 - 1960) * 4;                      % 2011Q1
 qs = (min(qa):max(qb))'; keep_b = qb >= SPLICE & nb > 0;
-raw = nan(numel(qs), 6); nh = zeros(numel(qs), 1); source = ones(numel(qs), 1);
+raw = nan(numel(qs), 7); nh = zeros(numel(qs), 1); source = ones(numel(qs), 1);
 [~, ia] = ismember(qa(qa < SPLICE), qs); raw(ia, :) = ra(qa < SPLICE, :); nh(ia) = na(qa < SPLICE);
 [~, ib] = ismember(qb(keep_b), qs); raw(ib, :) = rb(keep_b, :); nh(ib) = nb(keep_b); source(qs >= SPLICE) = 2;
 MINHH = 1000;                                    % (2025Q3 and 2025Q4: interviews were suspended in late 2025)
