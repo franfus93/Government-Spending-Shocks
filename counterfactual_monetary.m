@@ -31,7 +31,7 @@ INEQUALITY = 'cex';               % inequality series: 'cex' = rebuilt from the 
 sl_inequality_source(INEQUALITY);
 cfg = sl_check_config(root);
 sl_set_seed(2030);
-SD = 'C_SD_LNCONS_SA'; CC = 'CSCICP03USM665S';
+SD = 'C_SD_LNCONS_SA'; CC = 'CONF';
 
 d0 = sl_load_data(root, 0); d3 = sl_load_data(root, 3);
 d0.RR_yoy = d0.FED_FUNDS - d0.YOY_PCE; dr = sl_subset(d0, ~isnan(d0.RR_yoy));

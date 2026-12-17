@@ -28,6 +28,12 @@
 %  Also printed: the informational sufficiency test, and the real rate measured as the fed funds
 %  rate less year-on-year PCE inflation.
 %
+%  Settings at the top of the code: INEQUALITY (which inequality series) and SAMPLE (first and
+%  last quarter). With INEQUALITY = 'cex' the data come from Data/dataset.csv (build_dataset.m)
+%  and, when the sample includes 2020, the volatility of the Covid quarters is scaled as in
+%  Lenza and Primiceri (2022). Results for a sample other than 1981Q4-2019Q4 go to a subfolder
+%  named after the sample. With INEQUALITY = 'data' the data set of the slides is used.
+%
 %  Run from the repository root:  >> slides_bvar
 %  Needs no toolbox. Also runs in GNU Octave.
 
@@ -36,15 +42,19 @@ root = fileparts(mfilename('fullpath'));
 addpath(fullfile(root, 'Functions', 'slides'));
 INEQUALITY = 'cex';               % inequality series: 'cex' = rebuilt from the survey (cex_inequality.m), 'data' = those in Data/data.xlsx
 sl_inequality_source(INEQUALITY);
-cfg = sl_config(root);
+SAMPLE = [1981 4; 2025 2];        % first and last quarter [year quarter]. Used with INEQUALITY = 'cex' only.
+                                  %   [1981 4; 2019 4]  the sample of the slides
+                                  %   [1981 4; 2023 1]  stops before the 2023 and 2024 changes in the expenditure survey
+                                  %   [1981 4; 2025 2]  the longest sample available
+cfg = sl_config(root, SAMPLE);
 sl_set_seed(2026);
 
-EXTRAS = {'SUR', 'x10YBOND', 'FED_FUNDS', 'CSCICP03USM665S'};
+EXTRAS = {'SUR', 'x10YBOND', 'FED_FUNDS', 'CONF'};
 MEASURES = {'Standard Deviation', 'C_SD_LNCONS_SA'; '90-10 Gap', 'C_9010_LNCONS_SA'; 'Gini', 'GINI'};
 SD = 'C_SD_LNCONS_SA';
 out = @(name) fullfile(cfg.out, name);
 
-d = sl_load_data(root, 0);
+d = sl_load_data(root, 0, SAMPLE);
 fprintf('sample %dQ%d to %dQ%d, %d quarters\n', d.YEAR(1), d.QUARTER(1), d.YEAR(end), d.QUARTER(end), numel(d.YEAR));
 
 %% 1. Inequality after the two shocks; the three inequality measures after news
@@ -82,7 +92,7 @@ sl_figure(ps, lb, out('bvar_surprise_full.png'), 5);
 %     The 10-year real rate replaces the 10-year bond yield; the 1-year rate is added.
 keep = ~isnan(d.RR10) & ~isnan(d.RR1);
 dr = sl_subset(d, keep);
-crr = sl_cols({'SUR', 'RR10', 'FED_FUNDS', 'CSCICP03USM665S', 'RR1'}, SD);
+crr = sl_cols({'SUR', 'RR10', 'FED_FUNDS', 'CONF', 'RR1'}, SD);
 rr = sl_irfs(dr, crr, 'F_cl', cfg);
 fprintf('news shock, model with the real rates, sample %dQ%d to %dQ%d\n', dr.YEAR(1), dr.QUARTER(1), dr.YEAR(end), dr.QUARTER(end));
 sl_report('government spending', sl_get(rr, crr, 'FEDGOV'));
@@ -125,6 +135,9 @@ sl_figure({sl_get(ic, ci, 'FEDGOV'), sl_get(ic, ci, 'C_ndsv'), sl_get(ic, ci, SD
 %% 7. Robustness: cleaning with GDP growth forecasts made before the survey round
 PRE = {'F_gb', 'greenbook', 'Greenbook GDP growth forecast'; 'F_prev', 'prevspf', 'previous-round SPF GDP growth forecast'};
 for j = 1:size(PRE, 1)
+    if any(isnan(d.(PRE{j, 1})))
+        fprintf('skipped: F(1,4) cleaned of the %s (not available for the whole sample)\n', PRE{j, 3}); continue;
+    end
     cp = sl_cols(EXTRAS, SD, PRE{j, 1});
     [rb, rbs] = sl_irfs(d, cp, PRE{j, 1}, cfg);
     fprintf('news shock, F(1,4) cleaned of the %s\n', PRE{j, 3});
@@ -141,10 +154,15 @@ for j = 1:size(PRE, 1)
 end
 
 %% 8. Informational sufficiency (Forni and Gambetti, 2014): the shocks on lags of FRED-QD factors
-fac = sl_factors(fullfile(root, 'Data', 'FRED-QD.csv'), 9);
+if isfield(d, 'GOV_FEDERAL')                           % Data/dataset.csv: factors from the current FRED-QD, on the sample
+    fac = sl_factors(fullfile(root, 'Data', 'FRED-QD_2026-11.csv'), 9, cfg.sample);
+else                                                   % the data set of the slides
+    fac = sl_factors(fullfile(root, 'Data', 'FRED-QD.csv'), 9);
+end
 fprintf('informational sufficiency: rejections at 10%% out of 28 (7 factors, 1 to 4 lags)\n');
 for m = 1:3
-    t = sl_sufficiency(d, sl_cols(EXTRAS, MEASURES{m, 2}), 'F_cl', fac, 0, cfg.p);
+    cm = sl_cols(EXTRAS, MEASURES{m, 2});
+    t = sl_sufficiency(d, cm, 'F_cl', fac, 0, cfg.p, sl_covid_w(d, sl_matrix(d, cm), cfg));
     fprintf('  %-20s surprise %d, news %d   (smallest p-value %.3f)\n', MEASURES{m, 1}, ...
         sum(t.surprise < 0.10), sum(t.news < 0.10), min([t.surprise, t.news]));
 end
@@ -152,7 +170,7 @@ end
 %% 9. Real rate as the fed funds rate less year-on-year PCE inflation (in place of the bond yield)
 d.RR_yoy = d.FED_FUNDS - d.YOY_PCE;
 dy = sl_subset(d, ~isnan(d.RR_yoy));
-cy = sl_cols({'SUR', 'RR_yoy', 'FED_FUNDS', 'CSCICP03USM665S'}, SD);
+cy = sl_cols({'SUR', 'RR_yoy', 'FED_FUNDS', 'CONF'}, SD);
 ry = sl_irfs(dy, cy, 'F_cl', cfg);
 fprintf('news shock, fed funds rate less year-on-year PCE inflation, sample %dQ%d to %dQ%d\n', dy.YEAR(1), dy.QUARTER(1), dy.YEAR(end), dy.QUARTER(end));
 sl_report('real rate (fed funds - inflation)', sl_get(ry, cy, 'RR_yoy'));

@@ -1,4 +1,4 @@
-function fac = sl_factors(file, kmax)
+function fac = sl_factors(file, kmax, sample)
 % SL_FACTORS  Principal-component factors from FRED-QD with the EM algorithm of Stock and
 %   Watson for missing values and the Bai-Ng criterion for the number of factors
 %   (McCracken and Ng). Same steps as Functions/get_factors.m, written without toolbox
@@ -8,11 +8,30 @@ function fac = sl_factors(file, kmax)
 %   NOTE ON DATES. As in get_factors.m, the rows kept are the FRED-QD quarters 1981Q3 to
 %   2019Q3 (153 rows), which are then lined up with the VAR sample 1981Q4 to 2019Q4. The
 %   factors therefore enter one quarter earlier than their FRED-QD date.
+%
+%   With a third argument, sample = [first year, quarter; last year, quarter], the factors
+%   are instead computed on that sample of the given FRED-QD file, dated correctly (the two
+%   quarters before the sample are used for the transformations), and exactly kmax factors
+%   are returned.
 Q = sl_read_csv(file);
 tcode = Q.num(2, 2:end);                 % row "transform"
 raw = Q.num(2:end, 2:end);               % transform row followed by the data, as in get_factors.m
-Tq = 155;                                % 1981.5 : 0.25 : 2020.0
-raw = raw(1:Tq, :);
+if nargin < 3
+    Tq = 155;                            % 1981.5 : 0.25 : 2020.0
+    raw = raw(1:Tq, :);
+else
+    qk = nan(size(Q.num, 1), 1);
+    for i = 3:size(Q.num, 1)
+        f = regexp(Q.text{i, 1}, '/', 'split');
+        if numel(f) == 3, qk(i) = 4 * str2double(f{3}) + str2double(f{1}) / 3; end
+    end
+    k1 = 4 * sample(1, 1) + sample(1, 2); k2 = 4 * sample(2, 1) + sample(2, 2);
+    rows = find(qk >= k1 - 2 & qk <= k2);
+    if numel(rows) ~= k2 - k1 + 3, error('sl_factors:sample', 'The FRED-QD file does not cover the sample'); end
+    raw = [Q.num(2, 2:end); Q.num(rows, 2:end)];   % transform row, then the data
+    keepcol = mean(isnan(raw(2:end, :)), 1) < 0.25;  % drop series missing for a quarter of the sample or more
+    raw = raw(:, keepcol); tcode = tcode(keepcol);
+end
 [T, N] = size(raw);
 yt = nan(T, N);
 for i = 1:N
@@ -28,7 +47,7 @@ for i = 1:N
     end
     yt(:, i) = y;
 end
-yt = yt(3:end, :);
+yt = yt(3 + (nargin >= 3):end, :);           % with a sample: also drop the second lead-in quarter
 % outliers: more than 10 interquartile ranges from the median
 [T, N] = size(yt);
 for i = 1:N
@@ -56,6 +75,7 @@ while err > 1e-6 && it < 50
     err = sum(sum((chat - chat0).^2)) / sum(sum(chat0.^2));
     chat0 = chat;
 end
+if nargin >= 3, fhat = pc(x3, kmax); end
 fac = fhat;
 end
 

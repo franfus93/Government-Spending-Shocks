@@ -10,7 +10,7 @@ switch name
     case 'SUR', s = 'Federal Surplus';
     case 'x10YBOND', s = 'Bond Yield';
     case 'FED_FUNDS', s = 'Fed Funds Rate';
-    case 'CSCICP03USM665S', s = 'Consumer Confidence';
+    case 'CONF', s = 'Consumer Confidence';
     case 'RR10', s = '10-Year Real Rate';
     case 'RR1', s = '1-Year Real Rate';
     case {'C_SD_LNCONS_SA', 'C_9010_LNCONS_SA', 'GINI'}, s = 'Consumption Inequality';
