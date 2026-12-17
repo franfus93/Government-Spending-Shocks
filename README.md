@@ -27,7 +27,7 @@ To compile the slides: `cd Slides && pdflatex slides.tex` (twice).
 | Script | What it does |
 |---|---|
 | `slides_bvar.m` | Baseline Bayesian VAR, 1981Q4-2019Q4: four lags, Minnesota prior, 5,000 draws, recursive identification of surprise and news shocks. Also the robustness checks, the shock series, the informational sufficiency test and the real-rate results. |
-| `slides_favar.m` | The same VAR without the 10-year Treasury rate, augmented with three FRED-QD factors. |
+| `slides_favar.m` | The VAR with the federal funds rate, the federal surplus and the Baa spread, augmented with FRED-QD factors. With `NF = 'auto'` factors are added one at a time until the model is informationally sufficient. |
 | `slides_model.m` | The three model figures (monetary-led regime). |
 
 The functions they use are in `Functions/slides/` (all named `sl_*.m`):
@@ -128,7 +128,8 @@ output and is not regenerated here.
 - **Variables of the BVAR and FAVAR.** `slides_bvar.m` and `slides_favar.m` have two more lines at the top: `SPENDING`
   (`'total'` government spending, as in the slides, or `'federal'`) and `EXTRAS`, the list of
   variables between consumption and inequality. The comment beside it lists the available
-  ones. The real-rate sections replace the bond yield in that list with the real rate.
+  ones. Any other name is looked up in the FRED-QD file, so every FRED-QD series can be
+  used. The real-rate sections replace the bond yield in that list with the real rate.
 - **Choice of news variable.** `slides_bvar.m` and `slides_favar.m` have a line
   `NEWS_MEASURE = 'cleaned';`. The alternatives are the unadjusted forecast (`'raw'`), three
   other cleanings (`'gdp_forecast'`, `'previous'`, `'greenbook'`) and the forecast revision

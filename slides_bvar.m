@@ -64,6 +64,8 @@ EXTRAS = {'SUR', 'x10YBOND', 'FED_FUNDS', 'CONF'};
                                   %   UNRATE unemployment rate   HOURS hours worked         RWAGE real compensation
                                   %   INV investment             TAX federal receipts       DEBT federal debt to GDP
                                   %   SP500 real stock prices    OIL real oil price
+                                  % Any other name is looked up in FRED-QD (Data/FRED-QD_2026-11.csv), for example
+                                  % 'AWHMAN' (weekly hours in manufacturing): in logs x 100 where FRED-QD uses logs.
                                   % With INEQUALITY = 'data' only SUR, x10YBOND, FED_FUNDS and CONF exist, SPENDING
                                   % must be 'total', and CONF is the (mis-dated) confidence series of the slides.
 PRIOR = 'minnesota';              % the prior on the VAR coefficients:
@@ -128,7 +130,14 @@ if strcmp(SPENDING, 'federal')
 elseif ~strcmp(SPENDING, 'total'), error('slides_bvar:spending', 'SPENDING must be ''total'' or ''federal''');
 end
 for j = 1:numel(EXTRAS)
-    if ~isfield(d, EXTRAS{j}), error('slides_bvar:extras', 'EXTRAS: the variable %s is not in the data set', EXTRAS{j}); end
+    if ~isfield(d, EXTRAS{j}) && isfield(d, 'GOV_FEDERAL')          % not in the data set: look for it in FRED-QD
+        [x, how] = sl_fredqd(root, EXTRAS{j}, d);
+        if ~isempty(x)
+            fprintf('%s: taken from FRED-QD (%s)\n', EXTRAS{j}, how);
+            fn = sl_fieldname(EXTRAS{j}); d.(fn) = x; EXTRAS{j} = fn;
+        end
+    end
+    if ~isfield(d, EXTRAS{j}), error('slides_bvar:extras', 'EXTRAS: the variable %s is neither in the data set nor in FRED-QD', EXTRAS{j}); end
     if any(isnan(d.(EXTRAS{j}))), error('slides_bvar:extras', 'EXTRAS: %s is not available for the whole sample', EXTRAS{j}); end
 end
 fprintf('model: %s, news, GDP, consumption, %s, inequality\n', lower(GLAB), strjoin(EXTRAS, ', '));

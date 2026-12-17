@@ -6,6 +6,15 @@
 %  last. Order: government spending, cleaned F(1,4), real GDP, consumption, the variables listed
 %  in EXTRAS, consumption inequality, the factors. Same news variable, identification and prior.
 %
+%  The model: total government spending, the news variable from the SPF forecasts of federal
+%  spending, GDP, consumption, the federal funds rate, the federal surplus, the Baa spread and
+%  consumption inequality (services counted once, survey-redesign quarters interpolated).
+%
+%  With NF = 'auto' (the default) the factors are added one at a time, starting from none, until
+%  the model is informationally sufficient: neither the surprise shock nor the news shock is
+%  predicted, at the level SUFF_LEVEL, by 1 to 4 lags of any of the factors not in the model
+%  (Forni and Gambetti, 2014). The search stops at NF_MAX factors. NF can also be set to a number.
+%
 %  Output: two figures, all variables of the model except the factors
 %    favar_news_full.png       responses to the news shock
 %    favar_surprise_full.png   responses to the surprise shock
@@ -26,7 +35,7 @@ root = fileparts(mfilename('fullpath'));
 addpath(fullfile(root, 'Functions', 'slides'));
 INEQUALITY = 'cex';               % inequality series: 'cex' = rebuilt from the survey (cex_inequality.m), 'data' = those in Data/data.xlsx
 sl_inequality_source(INEQUALITY);
-SAMPLE = [1981 4; 2025 2];        % first and last quarter [year quarter]. Used with INEQUALITY = 'cex' only.
+SAMPLE = [1981 4; 2019 4];        % first and last quarter [year quarter]. Used with INEQUALITY = 'cex' only.
                                   %   [1981 4; 2019 4]  the sample of the slides
                                   %   [1981 4; 2023 1]  stops before the 2023 and 2024 changes in the expenditure survey
                                   %   [1981 4; 2025 2]  the longest sample available
@@ -42,9 +51,9 @@ NEWS_MEASURE = 'cleaned';         % the news variable:
                                   %   'revision'          the forecast revision n as it is
                                   %   'revision_cleaned'  n cleaned of the SPF GDP growth forecast and its revision
                                   % Results for a choice other than 'cleaned' go to a subfolder named after it.
-EXTRAS = {'SUR', 'FED_FUNDS', 'CONF'};
+EXTRAS = {'FED_FUNDS', 'SUR', 'BAASPREAD'};
                                   % the variables between consumption and inequality, in this order (the factors come
-                                  % last). Available: see the list in slides_bvar.m. With INEQUALITY = 'data' only SUR,
+                                  % last). Available: see the list in slides_bvar.m. Any other name is looked up in FRED-QD. With INEQUALITY = 'data' only SUR,
                                   % x10YBOND, FED_FUNDS and CONF exist and SPENDING must be 'total'.
 PRIOR = 'minnesota';              % the prior on the VAR coefficients:
                                   %   'minnesota'          random walk for persistent series, white noise otherwise (main)
@@ -53,9 +62,20 @@ PRIOR = 'minnesota';              % the prior on the VAR coefficients:
                                   %   'flat'               no prior information: centred on OLS
                                   % (The Covid volatility scales, when the sample includes 2020, are always chosen
                                   % under the Minnesota prior.)
-TIGHTNESS = 0.2;                  % overall tightness of the Minnesota prior: smaller is tighter (0.2 is the main value).
+TIGHTNESS = 0.5;                  % overall tightness of the Minnesota prior: smaller is tighter.
                                   %   'optimal' chooses the value with the highest marginal likelihood
 LAGS = 4;                         % number of lags
+NF = 'auto';                      % number of FRED-QD factors in the model: a number (0 to 6), or 'auto' to add factors
+                                  % one at a time until the model is informationally sufficient
+NF_MAX = 6;                       % with NF = 'auto': the largest number of factors tried
+SUFF_LEVEL = 0.10;                % with NF = 'auto': the model is sufficient when no test rejects at this level
+SERVICES_ONCE = true;             % true: services counted once in consumption. false: the measure of Coibion et al.
+                                  % (2017), in which the services items count twice. Needs INEQUALITY = 'cex'.
+SMALL_DURABLES = true;            % false: inequality of consumption WITHOUT small durables (furniture and household
+                                  % equipment, entertainment equipment, jewellery). Needs INEQUALITY = 'cex'.
+REDESIGN_FIX = true;              % true: the inequality series with the survey-redesign quarters 1996Q1 and 2005Q1
+                                  % replaced by the mean of their neighbours (as the authors do for 1982Q1 and 1986Q1).
+                                  % Needs INEQUALITY = 'cex'.
 cfg = sl_config(root, SAMPLE);
 cfg.p = LAGS; cfg.prior = PRIOR;
 if ischar(TIGHTNESS)
@@ -66,17 +86,40 @@ if ~(strcmp(PRIOR, 'minnesota') && isequal(TIGHTNESS, 0.2) && LAGS == 4)      % 
     if ischar(TIGHTNESS), tt = 'optimal'; else, tt = strrep(sprintf('%g', TIGHTNESS), '.', 'p'); end
     cfg.out = fullfile(cfg.out, sprintf('%s_tight%s_lags%d', PRIOR, tt, LAGS));
 end
+if ~SERVICES_ONCE, cfg.out = fullfile(cfg.out, 'services_twice'); end      % other inequality series are kept apart
+if ~SMALL_DURABLES, cfg.out = fullfile(cfg.out, 'no_durables'); end
+if REDESIGN_FIX, cfg.out = fullfile(cfg.out, 'redesign_fix'); end
 if ~strcmp(NEWS_MEASURE, 'cleaned'), cfg.out = fullfile(cfg.out, ['news_' NEWS_MEASURE]); end   % other news variables are kept apart
 if ~exist(cfg.out, 'dir'), mkdir(cfg.out); end
 sl_set_seed(2027);
 
-NF = 3;
+AUTO = ischar(NF);
+if AUTO
+    if ~strcmp(NF, 'auto'), error('slides_favar:nf', 'NF must be a number or ''auto'''); end
+    if NF_MAX < 0 || NF_MAX > 6, error('slides_favar:nf', 'NF_MAX must be between 0 and 6'); end
+    NLOAD = NF_MAX;
+else
+    if NF < 0 || NF > 6 || NF ~= round(NF), error('slides_favar:nf', 'NF must be a whole number between 0 and 6'); end
+    NLOAD = NF;
+end
 SD = 'C_SD_LNCONS_SA';
 out = @(name) fullfile(cfg.out, name);
 
-d = sl_load_data(root, NF, SAMPLE, NEWS);
+d = sl_load_data(root, max(NLOAD, 1), SAMPLE, NEWS);     % at least one factor, so that the factors are loaded
 [d, NLAB] = sl_news_measure(d, NEWS_MEASURE);            % the chosen news variable, under the name F_cl
 fprintf('sample %dQ%d to %dQ%d, %d quarters\n', d.YEAR(1), d.QUARTER(1), d.YEAR(end), d.QUARTER(end), numel(d.YEAR));
+if isfield(d, 'SD_S1')                                  % the chosen version of the rebuilt inequality series
+    tag = '_S1'; if ~SERVICES_ONCE, tag = '_S2'; end
+    if ~SMALL_DURABLES, tag = [tag '_NODUR']; end
+    if REDESIGN_FIX, tag = [tag '_RD']; end
+    d.C_SD_LNCONS_SA = d.(['SD' tag]); d.C_9010_LNCONS_SA = d.(['P9010' tag]); d.C_9050_LNCONS_SA = d.(['P9050' tag]);
+    d.C_5010_LNCONS_SA = d.(['P5010' tag]); d.GINI = d.(['GINI' tag]);
+    if ~SERVICES_ONCE, fprintf('inequality: services counted twice (the measure of Coibion et al.)\n'); end
+    if ~SMALL_DURABLES, fprintf('inequality: consumption without small durables\n'); end
+    if REDESIGN_FIX, fprintf('inequality: survey-redesign quarters 1996Q1 and 2005Q1 interpolated\n'); end
+elseif ~SERVICES_ONCE || ~SMALL_DURABLES || REDESIGN_FIX
+    fprintf('note: SERVICES_ONCE, SMALL_DURABLES and REDESIGN_FIX only apply with INEQUALITY = ''cex''\n');
+end
 GLAB = 'Government Spending';
 if strcmp(SPENDING, 'federal')
     if ~isfield(d, 'GOV_FEDERAL'), error('slides_favar:spending', 'SPENDING = ''federal'' needs INEQUALITY = ''cex'''); end
@@ -84,8 +127,31 @@ if strcmp(SPENDING, 'federal')
 elseif ~strcmp(SPENDING, 'total'), error('slides_favar:spending', 'SPENDING must be ''total'' or ''federal''');
 end
 for j = 1:numel(EXTRAS)
-    if ~isfield(d, EXTRAS{j}), error('slides_favar:extras', 'EXTRAS: the variable %s is not in the data set', EXTRAS{j}); end
+    if ~isfield(d, EXTRAS{j}) && isfield(d, 'GOV_FEDERAL')          % not in the data set: look for it in FRED-QD
+        [x, how] = sl_fredqd(root, EXTRAS{j}, d);
+        if ~isempty(x)
+            fprintf('%s: taken from FRED-QD (%s)\n', EXTRAS{j}, how);
+            fn = sl_fieldname(EXTRAS{j}); d.(fn) = x; EXTRAS{j} = fn;
+        end
+    end
+    if ~isfield(d, EXTRAS{j}), error('slides_favar:extras', 'EXTRAS: the variable %s is neither in the data set nor in FRED-QD', EXTRAS{j}); end
     if any(isnan(d.(EXTRAS{j}))), error('slides_favar:extras', 'EXTRAS: %s is not available for the whole sample', EXTRAS{j}); end
+end
+
+%% 0. The number of factors: added one at a time until the model is informationally sufficient
+if AUTO
+    fprintf('number of factors: rejections at %g%% of the informational sufficiency test (factors not in the model, 1 to 4 lags)\n', 100 * SUFF_LEVEL);
+    NF = NF_MAX; found = false;
+    for nf = 0:NF_MAX
+        cn = sl_cols(EXTRAS, SD, 'F_cl', {}, nf);
+        t = sl_sufficiency(d, cn, 'F_cl', d.FACTORS, nf, cfg.p, sl_covid_w(d, sl_matrix(d, cn), cfg));
+        rs = sum(t.surprise < SUFF_LEVEL); rn = sum(t.news < SUFF_LEVEL);
+        fprintf('  %d factors: surprise %d, news %d out of %d   (smallest p-value %.3f)\n', nf, rs, rn, 4 * (7 - nf), min([t.surprise, t.news]));
+        if rs + rn == 0, NF = nf; found = true; break; end
+    end
+    if found, fprintf('  informationally sufficient with %d factors\n', NF);
+    else, fprintf('  not informationally sufficient with up to %d factors: %d factors used\n', NF_MAX, NF);
+    end
 end
 fprintf('model: %s, news, GDP, consumption, %s, inequality, %d factors\n', lower(GLAB), strjoin(EXTRAS, ', '), NF);
 fprintf('estimation: prior %s, %d lags\n', PRIOR, LAGS);
@@ -120,6 +186,6 @@ sl_figure(pn, lb, out('favar_news_full.png'), 4);
 sl_figure(ps, lb, out('favar_surprise_full.png'), 4);
 
 %% 3. Informational sufficiency: the shocks on lags of the factors not in the model
-fprintf('informational sufficiency: rejections at 10%% out of %d (factors %d to 7, 1 to 4 lags)\n', 4 * (7 - NF), NF + 1);
+fprintf('informational sufficiency of the model: rejections at 10%% out of %d (factors %d to 7, 1 to 4 lags)\n', 4 * (7 - NF), NF + 1);
 t = sl_sufficiency(d, cols, 'F_cl', d.FACTORS, NF, cfg.p, sl_covid_w(d, sl_matrix(d, cols), cfg));
 fprintf('  surprise %d, news %d   (smallest p-value %.3f)\n', sum(t.surprise < 0.10), sum(t.news < 0.10), min([t.surprise, t.news]));
