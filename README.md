@@ -45,14 +45,15 @@ The functions they use are in `Functions/slides/` (all named `sl_*.m`):
 The news variable is the SPF mean forecast of federal spending growth over the next four
 quarters, cleaned of the SPF GDP growth forecast and its revision (`sl_load_data`).
 
-**How the MATLAB code was checked.** It was written from the Python scripts that produced the
-current slide figures (`slides_bvar.py`, `slides_favar.py`, `slides_model.py`, kept in the
-repository) and run in GNU Octave 8.4. Everything that does not depend on random draws matches
-the Python output exactly: the cleaning regressions, the shock values at the marked episodes and
-the sufficiency test. The posterior medians, bands and probabilities agree to within simulation
+**How the MATLAB code was checked.** It was run in GNU Octave 8.4 and compared with the
+earlier Python scripts that produced the current slide figures (since removed from the
+repository; they remain in the git history). Everything that does not depend on random draws
+matched exactly: the cleaning regressions, the shock values at the marked episodes and the
+sufficiency test. The posterior medians, bands and probabilities agreed to within simulation
 noise (about 0.01). It has not been run in MATLAB itself, and the figures were rendered with
-Octave only, so check their appearance the first time you run it in MATLAB. The figures in
-`Slides/Figures Slides/` are still the ones produced by the Python scripts.
+Octave only, so check their appearance the first time you run it in MATLAB. The figures
+currently in `Slides/Figures Slides/` are still the ones drawn by those earlier scripts; running
+the MATLAB scripts overwrites them.
 
 ## Slide by slide
 
@@ -109,11 +110,11 @@ The MATLAB scripts read CSV files: three are copies of spreadsheets, in `Data/cs
 
 ## Other code in the repository
 
-- **Python.** `slides_bvar.py`, `slides_favar.py` and `slides_model.py` are the scripts the MATLAB
-  code was ported from. The remaining Python scripts in the root are the specification checks
+- **Specification checks.** The files in `Tables/` and `Figures/` are the output of the checks
   run while choosing the baseline (alternative cleanings of the news variable, sample splits,
-  alternative consumption and real-rate measures). They write to `Tables/` and `Figures/`, and
-  have not been ported to MATLAB.
+  alternative consumption and real-rate measures). They were produced by Python scripts that
+  are no longer in the repository and have not been ported to MATLAB, so there is no code here
+  that regenerates them. The scripts remain in the git history.
 - **Earlier MATLAB code.** `main_var.m`, `main_favar.m`, `run_all.m` and the files directly in
   `Functions/` implement the previous specification (Jeffreys prior, a different variable set)
   and produce the figures of the August 2026 draft of the paper, not the current slides.
