@@ -131,9 +131,10 @@ output and is not regenerated here.
   `EXTRAS = {'SUR', 'FED_FUNDS', 'AAAFFM'}` and `TIGHTNESS = 0.2` the responses are close to those of
   the slides.
 - **Inequality measure.** `MEASURE` in `slides_bvar.m` and `slides_favar.m` chooses the measure in the model:
-  `'sd'` (main), `'9010'`, `'9050'`, `'5010'` or `'gini'`. With `SLIDES_INEQUALITY = false` the Gini is that of
-  consumption; with `true` or `'replica'` it is the Gini of log consumption, the measure in the series of
-  Mangiante and Meichtry. Figures for a measure other than `'sd'` go to a subfolder `measure_<name>`.
+  `'sd'` (main), `'9010'`, `'9050'`, `'5010'`, `'gini'` (Gini of consumption) or `'gini_log'` (Gini of log
+  consumption, the "Gini" in the series of Mangiante and Meichtry). Their series have no Gini of consumption:
+  with `SLIDES_INEQUALITY = true`, `'gini'` uses that of the reproduction. Figures for a measure other than
+  `'sd'` go to a subfolder `measure_<name>`.
 - **Estimation settings.** `slides_bvar.m` and `slides_favar.m` have three lines: `PRIOR`
   (`'minnesota'`, `'minnesota_soc'`, `'minnesota_soc_dio'` or `'flat'`), `TIGHTNESS` (a number, 0.2
   in the main results, or `'optimal'` to choose it by the marginal likelihood) and `LAGS`. The

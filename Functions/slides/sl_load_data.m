@@ -132,13 +132,13 @@ MAP = {'YEAR', 'YEAR'; 'QUARTER', 'QUARTER'; 'FEDGOV', 'GOV_TOTAL'; 'GOV_FEDERAL
        'CCI', 'CSCICP03USM665S'; 'UMCSENT', 'UMCSENT'; 'TB3MS', 'TB3MS'; 'BAASPREAD', 'BAASPREAD'; 'T5YFFM', 'T5YFFM'; 'UNRATE', 'UNRATE'; 'DEBT', 'DEBT'; ...
        'HOURS', 'HOURS'; 'INV', 'INV'; 'TAX', 'TAX'; 'RWAGE', 'RWAGE'; 'INFL', 'INFL'; 'SP500', 'SP500'; 'OIL', 'OIL'; ...
        'C_SD_LNCONS_SA', 'SD_s1'; 'C_9010_LNCONS_SA', 'P9010_s1'; 'C_9050_LNCONS_SA', 'P9050_s1'; ...
-       'C_5010_LNCONS_SA', 'P5010_s1'; 'GINI', 'GINI_s1'};
+       'C_5010_LNCONS_SA', 'P5010_s1'; 'GINI', 'GINI_s1'; 'GINILN', 'GINILN_s1'};
 d = struct();
 for j = 1:size(MAP, 1), v = g(MAP{j, 2}); d.(MAP{j, 1}) = v(keep); end
 % every version of the inequality series, under the names <measure>_<S1 or S2>[_NODUR][_RD]:
 % S1 services counted once (the default above), S2 twice (the authors' measure); NODUR without
 % small durables; RD with the 1996Q1 and 2005Q1 survey-redesign quarters interpolated
-MEAS = {'SD', 'P9010', 'P9050', 'P5010', 'GINI'};
+MEAS = {'SD', 'P9010', 'P9050', 'P5010', 'GINI', 'GINILN'};   % GINI: Gini of consumption; GINILN: Gini of log consumption
 VERS = {'_S2', '_cex'; '_S2_RD', '_cex_rd'; '_S2_NODUR', '_nodur'; '_S2_NODUR_RD', '_nodur_rd'; ...
         '_S1', '_s1'; '_S1_RD', '_s1_rd'; '_S1_NODUR', '_s1_nodur'; '_S1_NODUR_RD', '_s1_nodur_rd'};
 for m = 1:numel(MEAS)
