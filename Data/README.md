@@ -16,6 +16,7 @@ its definition and its source. Rerun it after updating a source file.
 | `FRED-MD.csv`, `FRED-MD_tcodes.csv` | FRED-MD and its transformation codes (specification checks; consumer price index) | St. Louis Fed |
 | `bos/bos_dif.csv` | Philadelphia Fed Business Outlook Survey | Philadelphia Fed |
 | `csv/spf_mean_rfedgov_growth.csv`, `csv/spf_mean_rgdp_growth.csv` | SPF mean forecasts of federal spending growth and GDP growth | Philadelphia Fed (CSV copies of `spreadsheets/SPF_Mean_*.xlsx`) |
+| `csv/spf_mean_rfedgov_level.csv`, `csv/spf_mean_rslgov_level.csv` | SPF mean level forecasts of federal and of state and local spending, used for the forecast of total government spending | Philadelphia Fed (CSV copies of `spreadsheets/SPF_Mean_*_Level.xlsx`) |
 | `csv/spf_median_cpi_level.csv`, `csv/spf_median_tbill_level.csv` | SPF median forecasts of inflation and the Treasury bill rate | CSV copies of `spreadsheets/SPF_Median_*.xlsx` |
 | `csv/greenbook_grgdp.csv`, `csv/greenbook_gpgdp.csv`, `csv/greenbook_unemp.csv` | Greenbook forecasts | sheets of `spreadsheets/GBweb_Row_Format.xlsx` |
 | `csv/realtime_ipt.csv`, `csv/realtime_cum.csv` | real-time industrial production and capacity utilisation | `spreadsheets/iptMvMd.xlsx` (trimmed), `spreadsheets/cumMvMd.xlsx` |

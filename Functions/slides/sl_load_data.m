@@ -1,4 +1,4 @@
-function d = sl_load_data(root, nfactors, sample)
+function d = sl_load_data(root, nfactors, sample, news)
 % SL_LOAD_DATA  Data for the VAR scripts, as a struct of column vectors.
 %
 %   d = sl_load_data(root, nfactors)          the data set of the slides: Data/data.xlsx (CSV
@@ -9,6 +9,9 @@ function d = sl_load_data(root, nfactors, sample)
 %       data vintage, Michigan sentiment as the confidence variable, rebuilt inequality
 %       series. With INEQUALITY = 'data' the sample is ignored and the first form is used.
 %
+%   news (optional, with sample): 'federal' (default) or 'total', the SPF spending forecast
+%   behind the news variable. With 'total', F and N are the forecasts for total government
+%   spending (federal plus state and local) and F_cl is cleaned from them.
 %   With the third argument the struct also has GOV_FEDERAL (federal spending), CCI (OECD
 %   consumer confidence, to 2023Q4) and the other variables listed in slides_bvar.m.
 %   Fields: FEDGOV (total government spending), GDP, C_ndsv, SUR, x10YBOND, FED_FUNDS, CONF,
@@ -24,7 +27,8 @@ function d = sl_load_data(root, nfactors, sample)
 %   The inequality series are those chosen with INEQUALITY in the calling script.
 if nargin < 2, nfactors = 0; end
 if nargin > 2 && ~isempty(sample) && strcmp(sl_inequality_source(), 'cex')
-    d = load_dataset(root, nfactors, sample);
+    if nargin < 4 || isempty(news), news = 'federal'; end
+    d = load_dataset(root, nfactors, sample, news);
     return;
 end
 dat = fullfile(root, 'Data');
@@ -109,7 +113,7 @@ for j = 1:size(pre, 1)
 end
 end
 
-function d = load_dataset(root, nfactors, sample)
+function d = load_dataset(root, nfactors, sample, news)
 % the data set built by build_dataset.m, on the requested sample
 file = fullfile(root, 'Data', 'dataset.csv');
 if ~exist(file, 'file'), error('sl_load_data:dataset', 'Data/dataset.csv not found: run build_dataset first'); end
@@ -121,7 +125,7 @@ keep = key >= k1 & key <= k2;
 if sum(keep) ~= k2 - k1 + 1, error('sl_load_data:sample', 'Data/dataset.csv does not cover the whole sample'); end
 MAP = {'YEAR', 'YEAR'; 'QUARTER', 'QUARTER'; 'FEDGOV', 'GOV_TOTAL'; 'GOV_FEDERAL', 'GOV_FEDERAL'; 'GDP', 'GDP'; 'CONS', 'CONS'; ...
        'C_ndsv', 'C_ndsv'; 'SUR', 'SUR'; 'x10YBOND', 'x10YBOND'; 'FED_FUNDS', 'FED_FUNDS'; 'CONF', 'UMCSENT'; 'YOY_PCE', 'YOY_PCE'; ...
-       'F', 'F'; 'N', 'N'; 'FY', 'FY'; 'nY', 'nY'; 'FY_prev', 'FY_prev'; 'FY_gb', 'FY_gb'; 'RR10', 'RR10'; 'RR1', 'RR1'; ...
+       'F', 'F'; 'N', 'N'; 'F_TOTAL', 'F_TOTAL'; 'N_TOTAL', 'N_TOTAL'; 'FY', 'FY'; 'nY', 'nY'; 'FY_prev', 'FY_prev'; 'FY_gb', 'FY_gb'; 'RR10', 'RR10'; 'RR1', 'RR1'; ...
        'CCI', 'CSCICP03USM665S'; 'UMCSENT', 'UMCSENT'; 'TB3MS', 'TB3MS'; 'BAASPREAD', 'BAASPREAD'; 'UNRATE', 'UNRATE'; 'DEBT', 'DEBT'; ...
        'HOURS', 'HOURS'; 'INV', 'INV'; 'TAX', 'TAX'; 'RWAGE', 'RWAGE'; 'INFL', 'INFL'; 'SP500', 'SP500'; 'OIL', 'OIL'; ...
        'C_SD_LNCONS_SA', 'SD_cex'; 'C_9010_LNCONS_SA', 'P9010_cex'; 'C_9050_LNCONS_SA', 'P9050_cex'; ...
@@ -137,6 +141,12 @@ for j = 1:numel(need)
         error('sl_load_data:missing', '%s is missing in %dQ%d: choose a shorter SAMPLE (the inequality series end in 2025Q2, the SPF forecasts start in 1981Q3)', ...
             need{j}, d.YEAR(t), d.QUARTER(t));
     end
+end
+d.F_FEDERAL = d.F; d.N_FEDERAL = d.N;
+if strcmp(news, 'total')
+    d.F = d.F_TOTAL; d.N = d.N_TOTAL;
+    fprintf('news variable: SPF forecast of total government spending (federal plus state and local)\n');
+elseif ~strcmp(news, 'federal'), error('sl_load_data:news', 'NEWS must be ''federal'' or ''total''');
 end
 d = clean_news(d);
 if nfactors > 0

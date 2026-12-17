@@ -28,6 +28,9 @@
 %  SP500, OIL             S&P 500 and oil price over the PCE deflator, 100 x log    FRED-QD (S&P 500, OILPRICEx)
 %  F, N                   SPF mean forecast of federal spending growth over the     csv/spf_mean_rfedgov_growth.csv
 %                         next four quarters, and its revision
+%  F_TOTAL, N_TOTAL       the same for total government spending: growth of the     csv/spf_mean_rfedgov_level.csv,
+%                         sum of the SPF mean level forecasts of federal and of     csv/spf_mean_rslgov_level.csv
+%                         state and local spending
 %  FY, nY, FY_prev        the same for real GDP growth; FY_prev is FY of the        csv/spf_mean_rgdp_growth.csv
 %                         previous survey round
 %  FY_gb                  Greenbook forecast of GDP growth, same horizon (to 2019)  csv/greenbook_grgdp.csv
@@ -95,6 +98,22 @@ d.CSCICP03USM665S = get(ck, C.num(:, 2));
 
 % ---- SPF mean forecasts: federal spending growth and GDP growth over quarters t+1..t+4
 [d.F, d.N] = sl_spf_sums(fullfile(dat, 'csv', 'spf_mean_rfedgov_growth.csv'), 'DRFEDGOV', key);
+% total government spending: the SPF asks for federal and for state and local spending separately.
+% The forecast of the total is the growth of the sum of the two mean level forecasts (annualised
+% quarterly growth, as the SPF computes its growth forecasts). Chained-dollar levels are not exactly
+% additive, so this is an approximation.
+LF = sl_read_csv(fullfile(dat, 'csv', 'spf_mean_rfedgov_level.csv')); LS = sl_read_csv(fullfile(dat, 'csv', 'spf_mean_rslgov_level.csv'));
+lk = 4 * sl_col(LF, 'YEAR') + sl_col(LF, 'QUARTER');
+if ~isequal(lk, 4 * sl_col(LS, 'YEAR') + sl_col(LS, 'QUARTER')), error('build_dataset:spf', 'The two SPF level files do not have the same dates'); end
+gt = nan(numel(lk), 6);                                   % column h: growth in the quarter of horizon h (2 = current quarter)
+for h = 2:6
+    tot1 = sl_col(LF, sprintf('RFEDGOV%d', h)) + sl_col(LS, sprintf('RSLGOV%d', h));
+    tot0 = sl_col(LF, sprintf('RFEDGOV%d', h - 1)) + sl_col(LS, sprintf('RSLGOV%d', h - 1));
+    gt(:, h) = 100 * ((tot1 ./ tot0).^4 - 1);
+end
+ft = sum(gt(:, 3:6), 2);
+nt = nan(size(ft)); nt(2:end) = sum(gt(2:end, 3:5), 2) - sum(gt(1:end-1, 4:6), 2);
+d.F_TOTAL = get(lk, ft); d.N_TOTAL = get(lk, nt);
 [d.FY, d.nY, d.FY_prev] = sl_spf_sums(fullfile(dat, 'csv', 'spf_mean_rgdp_growth.csv'), 'DRGDP', key);
 
 % ---- Greenbook forecast of GDP growth

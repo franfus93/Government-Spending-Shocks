@@ -94,10 +94,14 @@ output and is not regenerated here.
   interest rates, confidence, the SPF and Greenbook forecasts, real rates, and both sets of
   inequality series. `build_dataset.m` writes it from the source files and prints a comparison
   with the earlier data file.
-- **Variables of the BVAR.** `slides_bvar.m` has two more lines at the top: `SPENDING`
+- **Variables of the BVAR and FAVAR.** `slides_bvar.m` and `slides_favar.m` have two more lines at the top: `SPENDING`
   (`'total'` government spending, as in the slides, or `'federal'`) and `EXTRAS`, the list of
   variables between consumption and inequality. The comment beside it lists the available
   ones. The real-rate sections replace the bond yield in that list with the real rate.
+- **News about total spending.** The line `NEWS = 'federal';` in the same two scripts chooses
+  the SPF forecast behind the news variable. With `'total'` it is the forecast of total
+  government spending, built in `build_dataset.m` from the SPF level forecasts of federal and
+  of state and local spending.
 - **The confidence variable of the slides is mis-dated** in `Data/data.xlsx` (monthly values
   in quarterly rows; see `Data/README.md`). With `INEQUALITY = 'cex'`, `CONF` is Michigan
   sentiment and `CCI` the OECD indicator, both correctly dated.
@@ -192,12 +196,14 @@ output and is not regenerated here.
   after the file it is saved to, and leaves them open. To save the files without opening
   windows, set `tf = false` in `Functions/slides/sl_show_figures.m`, or for one session
   `setenv('SLIDES_SHOW_FIGURES', '0')`.
-- **Search for an informationally sufficient VAR.** `sufficiency_search.m` keeps federal
+- **Search over specifications with federal spending.** `sufficiency_search.m` keeps federal
   spending, the news variable, GDP, consumption and inequality, adds every subset of two to
-  five variables from a list without any confidence measure, and runs the Forni-Gambetti test
-  on each (three inequality measures, 168 tests per specification). It writes
-  `Tables/cex/sufficiency_search.csv` and estimates the responses for the specifications
-  listed in `CHOSEN`. It has a `SAMPLE` line like `slides_bvar.m`.
+  five variables from a list of 15, and for each runs the Forni-Gambetti test (three
+  inequality measures, 168 tests) and computes the responses at the posterior mean: of
+  consumption and inequality to news, and of inequality to a surprise shock. It writes
+  `Tables/cex/sufficiency_search.csv` and then estimates in full the specifications listed
+  in `CHOSEN`. It has a `SAMPLE` line like `slides_bvar.m`. Any specification can be run in
+  `slides_bvar.m` by setting `SPENDING = 'federal'` and `EXTRAS` to its list of variables.
 - **Earlier MATLAB code.** `main_var.m`, `main_favar.m`, `run_all.m` and the files directly in
   `Functions/` implement the previous specification (Jeffreys prior, a different variable set)
   and produce the figures of the August 2026 draft of the paper, not the current slides.
