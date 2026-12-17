@@ -1,0 +1,321 @@
+variable,shock,period,response
+Output,surprise,0,0.4362
+Output,surprise,1,0.3203
+Output,surprise,2,0.2517
+Output,surprise,3,0.2091
+Output,surprise,4,0.1798
+Output,surprise,5,0.1578
+Output,surprise,6,0.1403
+Output,surprise,7,0.1256
+Output,surprise,8,0.1128
+Output,surprise,9,0.1017
+Output,surprise,10,0.0915
+Output,surprise,11,0.0825
+Output,surprise,12,0.0744
+Output,surprise,13,0.0671
+Output,surprise,14,0.0606
+Output,surprise,15,0.0545
+Output,surprise,16,0.0492
+Output,surprise,17,0.0444
+Output,surprise,18,0.0401
+Output,surprise,19,0.0357
+Output,news,0,-0.111
+Output,news,1,-0.1095
+Output,news,2,-0.1412
+Output,news,3,-0.1968
+Output,news,4,0.4186
+Output,news,5,0.3117
+Output,news,6,0.2479
+Output,news,7,0.2073
+Output,news,8,0.1787
+Output,news,9,0.1566
+Output,news,10,0.1408
+Output,news,11,0.1256
+Output,news,12,0.1126
+Output,news,13,0.1018
+Output,news,14,0.0916
+Output,news,15,0.0827
+Output,news,16,0.0745
+Output,news,17,0.0672
+Output,news,18,0.0607
+Output,news,19,0.0548
+Inflation,surprise,0,0.0858
+Inflation,surprise,1,0.0479
+Inflation,surprise,2,0.0282
+Inflation,surprise,3,0.0178
+Inflation,surprise,4,0.0121
+Inflation,surprise,5,0.0087
+Inflation,surprise,6,0.0066
+Inflation,surprise,7,0.0051
+Inflation,surprise,8,0.0041
+Inflation,surprise,9,0.0033
+Inflation,surprise,10,0.0026
+Inflation,surprise,11,0.0017
+Inflation,surprise,12,0.0012
+Inflation,surprise,13,0.0014
+Inflation,surprise,14,0.0014
+Inflation,surprise,15,0.0011
+Inflation,surprise,16,0.0006
+Inflation,surprise,17,0.0003
+Inflation,surprise,18,0.0005
+Inflation,surprise,19,-0.0007
+Inflation,news,0,-0.0328
+Inflation,news,1,-0.0111
+Inflation,news,2,0.0106
+Inflation,news,3,0.0393
+Inflation,news,4,0.0793
+Inflation,news,5,0.0445
+Inflation,news,6,0.0265
+Inflation,news,7,0.0172
+Inflation,news,8,0.0116
+Inflation,news,9,0.0085
+Inflation,news,10,0.0066
+Inflation,news,11,0.0053
+Inflation,news,12,0.0042
+Inflation,news,13,0.0035
+Inflation,news,14,0.0028
+Inflation,news,15,0.0023
+Inflation,news,16,0.002
+Inflation,news,17,0.0016
+Inflation,news,18,0.0015
+Inflation,news,19,0.0013
+Consumption,surprise,0,-0.0158
+Consumption,surprise,1,-0.0874
+Consumption,surprise,2,-0.115
+Consumption,surprise,3,-0.121
+Consumption,surprise,4,-0.1171
+Consumption,surprise,5,-0.1096
+Consumption,surprise,6,-0.1002
+Consumption,surprise,7,-0.0908
+Consumption,surprise,8,-0.0819
+Consumption,surprise,9,-0.0736
+Consumption,surprise,10,-0.0661
+Consumption,surprise,11,-0.0593
+Consumption,surprise,12,-0.0531
+Consumption,surprise,13,-0.0476
+Consumption,surprise,14,-0.0427
+Consumption,surprise,15,-0.0382
+Consumption,surprise,16,-0.0342
+Consumption,surprise,17,-0.0307
+Consumption,surprise,18,-0.0275
+Consumption,surprise,19,-0.0246
+Consumption,news,0,-0.1099
+Consumption,news,1,-0.1094
+Consumption,news,2,-0.1403
+Consumption,news,3,-0.2019
+Consumption,news,4,-0.0323
+Consumption,news,5,-0.0964
+Consumption,news,6,-0.1193
+Consumption,news,7,-0.1231
+Consumption,news,8,-0.1184
+Consumption,news,9,-0.1099
+Consumption,news,10,-0.1007
+Consumption,news,11,-0.091
+Consumption,news,12,-0.0819
+Consumption,news,13,-0.0739
+Consumption,news,14,-0.0661
+Consumption,news,15,-0.0593
+Consumption,news,16,-0.0532
+Consumption,news,17,-0.0477
+Consumption,news,18,-0.0427
+Consumption,news,19,-0.0384
+Labour,surprise,0,0.434
+Labour,surprise,1,0.3186
+Labour,surprise,2,0.2506
+Labour,surprise,3,0.2084
+Labour,surprise,4,0.1792
+Labour,surprise,5,0.1574
+Labour,surprise,6,0.1399
+Labour,surprise,7,0.1253
+Labour,surprise,8,0.1126
+Labour,surprise,9,0.1014
+Labour,surprise,10,0.0914
+Labour,surprise,11,0.0825
+Labour,surprise,12,0.0744
+Labour,surprise,13,0.0672
+Labour,surprise,14,0.0606
+Labour,surprise,15,0.0547
+Labour,surprise,16,0.0494
+Labour,surprise,17,0.0445
+Labour,surprise,18,0.0401
+Labour,surprise,19,0.0365
+Labour,news,0,-0.1093
+Labour,news,1,-0.1094
+Labour,news,2,-0.1405
+Labour,news,3,-0.1936
+Labour,news,4,0.4173
+Labour,news,5,0.3098
+Labour,news,6,0.2466
+Labour,news,7,0.2058
+Labour,news,8,0.1786
+Labour,news,9,0.1568
+Labour,news,10,0.14
+Labour,news,11,0.1255
+Labour,news,12,0.1124
+Labour,news,13,0.1017
+Labour,news,14,0.0915
+Labour,news,15,0.0826
+Labour,news,16,0.0742
+Labour,news,17,0.0673
+Labour,news,18,0.0603
+Labour,news,19,0.0553
+Taxes,surprise,0,0.0471
+Taxes,surprise,1,0.0843
+Taxes,surprise,2,0.1175
+Taxes,surprise,3,0.1446
+Taxes,surprise,4,0.1656
+Taxes,surprise,5,0.1811
+Taxes,surprise,6,0.1917
+Taxes,surprise,7,0.1983
+Taxes,surprise,8,0.2
+Taxes,surprise,9,0.2
+Taxes,surprise,10,0.1994
+Taxes,surprise,11,0.195
+Taxes,surprise,12,0.1905
+Taxes,surprise,13,0.184
+Taxes,surprise,14,0.177
+Taxes,surprise,15,0.1694
+Taxes,surprise,16,0.1614
+Taxes,surprise,17,0.1532
+Taxes,surprise,18,0.1449
+Taxes,surprise,19,0.1368
+Taxes,news,0,0.0016
+Taxes,news,1,0.0025
+Taxes,news,2,0.0025
+Taxes,news,3,0.001
+Taxes,news,4,0.0438
+Taxes,news,5,0.0827
+Taxes,news,6,0.1164
+Taxes,news,7,0.1438
+Taxes,news,8,0.1651
+Taxes,news,9,0.1809
+Taxes,news,10,0.1913
+Taxes,news,11,0.1984
+Taxes,news,12,0.2002
+Taxes,news,13,0.1999
+Taxes,news,14,0.1991
+Taxes,news,15,0.1958
+Taxes,news,16,0.1903
+Taxes,news,17,0.184
+Taxes,news,18,0.177
+Taxes,news,19,0.1694
+Government borrowing,surprise,0,0.3615
+Government borrowing,surprise,1,0.6707
+Government borrowing,surprise,2,0.9305
+Government borrowing,surprise,3,1.1349
+Government borrowing,surprise,4,1.2905
+Government borrowing,surprise,5,1.4021
+Government borrowing,surprise,6,1.4779
+Government borrowing,surprise,7,1.5207
+Government borrowing,surprise,8,1.529
+Government borrowing,surprise,9,1.528
+Government borrowing,surprise,10,1.521
+Government borrowing,surprise,11,1.4861
+Government borrowing,surprise,12,1.4459
+Government borrowing,surprise,13,1.3963
+Government borrowing,surprise,14,1.3409
+Government borrowing,surprise,15,1.2818
+Government borrowing,surprise,16,1.2206
+Government borrowing,surprise,17,1.1575
+Government borrowing,surprise,18,1.0945
+Government borrowing,surprise,19,1.0324
+Government borrowing,news,0,0.0203
+Government borrowing,news,1,0.0224
+Government borrowing,news,2,0.0009
+Government borrowing,news,3,-0.0155
+Government borrowing,news,4,0.3432
+Government borrowing,news,5,0.6615
+Government borrowing,news,6,0.9242
+Government borrowing,news,7,1.131
+Government borrowing,news,8,1.2869
+Government borrowing,news,9,1.4
+Government borrowing,news,10,1.4751
+Government borrowing,news,11,1.5207
+Government borrowing,news,12,1.5277
+Government borrowing,news,13,1.5287
+Government borrowing,news,14,1.5184
+Government borrowing,news,15,1.4877
+Government borrowing,news,16,1.4454
+Government borrowing,news,17,1.3957
+Government borrowing,news,18,1.3412
+Government borrowing,news,19,1.2816
+Wages,surprise,0,0.3745
+Wages,surprise,1,0.1944
+Wages,surprise,2,0.1028
+Wages,surprise,3,0.0571
+Wages,surprise,4,0.0333
+Wages,surprise,5,0.0213
+Wages,surprise,6,0.014
+Wages,surprise,7,0.011
+Wages,surprise,8,0.0098
+Wages,surprise,9,0.0071
+Wages,surprise,10,0.0072
+Wages,surprise,11,0.0057
+Wages,surprise,12,0.0045
+Wages,surprise,13,0.0029
+Wages,surprise,14,0.0034
+Wages,surprise,15,0.0018
+Wages,surprise,16,0.0017
+Wages,surprise,17,0.0018
+Wages,surprise,18,0.0018
+Wages,surprise,19,0.0016
+Wages,news,0,-0.213
+Wages,news,1,-0.2103
+Wages,news,2,-0.2713
+Wages,news,3,-0.3896
+Wages,news,4,0.3403
+Wages,news,5,0.178
+Wages,news,6,0.094
+Wages,news,7,0.0541
+Wages,news,8,0.0318
+Wages,news,9,0.0211
+Wages,news,10,0.0146
+Wages,news,11,0.0111
+Wages,news,12,0.0091
+Wages,news,13,0.0092
+Wages,news,14,0.0069
+Wages,news,15,0.0065
+Wages,news,16,0.0054
+Wages,news,17,0.0046
+Wages,news,18,0.0024
+Wages,news,19,0.0035
+Nominal interest rate,surprise,0,0.0265
+Nominal interest rate,surprise,1,0.0357
+Nominal interest rate,surprise,2,0.0371
+Nominal interest rate,surprise,3,0.0352
+Nominal interest rate,surprise,4,0.0318
+Nominal interest rate,surprise,5,0.0281
+Nominal interest rate,surprise,6,0.0245
+Nominal interest rate,surprise,7,0.0212
+Nominal interest rate,surprise,8,0.0183
+Nominal interest rate,surprise,9,0.0157
+Nominal interest rate,surprise,10,0.0134
+Nominal interest rate,surprise,11,0.0114
+Nominal interest rate,surprise,12,0.0097
+Nominal interest rate,surprise,13,0.0082
+Nominal interest rate,surprise,14,0.0069
+Nominal interest rate,surprise,15,0.0058
+Nominal interest rate,surprise,16,0.0049
+Nominal interest rate,surprise,17,0.004
+Nominal interest rate,surprise,18,0.0035
+Nominal interest rate,surprise,19,0.0032
+Nominal interest rate,news,0,-0.0102
+Nominal interest rate,news,1,-0.0113
+Nominal interest rate,news,2,-0.0059
+Nominal interest rate,news,3,0.0072
+Nominal interest rate,news,4,0.0299
+Nominal interest rate,news,5,0.0373
+Nominal interest rate,news,6,0.038
+Nominal interest rate,news,7,0.0356
+Nominal interest rate,news,8,0.032
+Nominal interest rate,news,9,0.0283
+Nominal interest rate,news,10,0.0246
+Nominal interest rate,news,11,0.0213
+Nominal interest rate,news,12,0.0184
+Nominal interest rate,news,13,0.0157
+Nominal interest rate,news,14,0.0134
+Nominal interest rate,news,15,0.0114
+Nominal interest rate,news,16,0.0097
+Nominal interest rate,news,17,0.0082
+Nominal interest rate,news,18,0.0069
+Nominal interest rate,news,19,0.0058

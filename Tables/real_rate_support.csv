@@ -1,0 +1,70 @@
+block,spec,stat,median,lo,hi,P_pos
+A in-VAR,INF_PCE,"real rate, quarter 0",0.001,-0.082,0.088,0.504
+A in-VAR,INF_PCE,"real rate, quarter 1",-0.06,-0.138,0.014,0.208
+A in-VAR,INF_PCE,"real rate, quarter 2",0.041,-0.031,0.113,0.708
+A in-VAR,INF_PCE,"real rate, quarter 4",0.014,-0.049,0.078,0.591
+A in-VAR,INF_PCE,"real rate, quarter 8",-0.015,-0.079,0.046,0.402
+A in-VAR,INF_PCE,running sum to quarter 4,0.009,-0.046,0.067,0.566
+A in-VAR,INF_PCE,running sum to quarter 8,0.007,-0.093,0.106,0.528
+A in-VAR,INF_PCE,running sum to quarter 16,-0.106,-0.288,0.065,0.267
+A in-VAR,INF_PCE,running sum to quarter 40,-0.219,-0.471,-0.019,0.137
+A in-VAR,INF_PCE,"fed funds, quarter 0",0.006,-0.022,0.033,0.587
+A in-VAR,INF_PCE,"fed funds, quarter 2",0.092,0.038,0.146,0.954
+A in-VAR,INF_PCE,"fed funds, quarter 4",0.097,0.034,0.164,0.937
+A in-VAR,INF_PCE,"inflation, quarter 0",-0.194,-0.29,-0.102,0.017
+A in-VAR,INF_PCE,"inflation, quarter 2",0.108,0.035,0.179,0.929
+A in-VAR,INF_PCE,"inflation, quarter 4",0.059,0.007,0.113,0.873
+A in-VAR,INF_PCE,"inequality, impact",0.163,0.087,0.243,0.983
+A in-VAR,INF_CPI,"real rate, quarter 0",-0.021,-0.127,0.09,0.422
+A in-VAR,INF_CPI,"real rate, quarter 1",-0.062,-0.156,0.033,0.261
+A in-VAR,INF_CPI,"real rate, quarter 2",0.027,-0.057,0.111,0.628
+A in-VAR,INF_CPI,"real rate, quarter 4",0.028,-0.035,0.092,0.662
+A in-VAR,INF_CPI,"real rate, quarter 8",-0.014,-0.074,0.045,0.403
+A in-VAR,INF_CPI,running sum to quarter 4,0.007,-0.052,0.066,0.546
+A in-VAR,INF_CPI,running sum to quarter 8,0.008,-0.086,0.103,0.532
+A in-VAR,INF_CPI,running sum to quarter 16,-0.102,-0.27,0.068,0.269
+A in-VAR,INF_CPI,running sum to quarter 40,-0.181,-0.416,0.018,0.185
+A in-VAR,INF_CPI,"fed funds, quarter 0",0.005,-0.023,0.033,0.575
+A in-VAR,INF_CPI,"fed funds, quarter 2",0.09,0.038,0.143,0.957
+A in-VAR,INF_CPI,"fed funds, quarter 4",0.096,0.034,0.162,0.937
+A in-VAR,INF_CPI,"inflation, quarter 0",-0.25,-0.374,-0.126,0.023
+A in-VAR,INF_CPI,"inflation, quarter 2",0.105,0.013,0.2,0.872
+A in-VAR,INF_CPI,"inflation, quarter 4",0.047,-0.022,0.115,0.752
+A in-VAR,INF_CPI,"inequality, impact",0.166,0.085,0.246,0.98
+A in-VAR,INF_GDP,"real rate, quarter 0",0.04,-0.012,0.092,0.776
+A in-VAR,INF_GDP,"real rate, quarter 1",0.038,-0.015,0.091,0.759
+A in-VAR,INF_GDP,"real rate, quarter 2",0.071,0.017,0.125,0.905
+A in-VAR,INF_GDP,"real rate, quarter 4",0.047,-0.01,0.103,0.792
+A in-VAR,INF_GDP,"real rate, quarter 8",-0.002,-0.061,0.062,0.487
+A in-VAR,INF_GDP,running sum to quarter 4,0.063,0.01,0.117,0.886
+A in-VAR,INF_GDP,running sum to quarter 8,0.079,-0.017,0.18,0.796
+A in-VAR,INF_GDP,running sum to quarter 16,-0.009,-0.183,0.167,0.478
+A in-VAR,INF_GDP,running sum to quarter 40,-0.129,-0.37,0.079,0.267
+A in-VAR,INF_GDP,"fed funds, quarter 0",0.003,-0.025,0.03,0.538
+A in-VAR,INF_GDP,"fed funds, quarter 2",0.082,0.029,0.133,0.939
+A in-VAR,INF_GDP,"fed funds, quarter 4",0.087,0.023,0.146,0.912
+A in-VAR,INF_GDP,"inflation, quarter 0",-0.027,-0.079,0.026,0.303
+A in-VAR,INF_GDP,"inflation, quarter 2",0.001,-0.043,0.044,0.507
+A in-VAR,INF_GDP,"inflation, quarter 4",0.033,-0.0,0.068,0.836
+A in-VAR,INF_GDP,"inequality, impact",0.15,0.074,0.228,0.975
+B SPF,"SPF real rate, current quarter",quarter 0,0.131,0.057,0.208,0.957
+B SPF,"SPF real rate, current quarter",quarter 1,0.015,-0.055,0.082,0.58
+B SPF,"SPF real rate, current quarter",quarter 2,0.004,-0.057,0.065,0.528
+B SPF,"SPF real rate, current quarter",quarter 4,0.069,0.015,0.125,0.893
+B SPF,"SPF real rate, current quarter",quarter 8,-0.002,-0.051,0.047,0.48
+B SPF,"SPF real rate, current quarter",sum over first year,0.262,,,0.907
+B SPF,"SPF real rate, current quarter","inequality, impact",0.15,0.071,0.229,0.972
+B SPF,"SPF expected real rate, next 4 quarters",quarter 0,-0.012,-0.041,0.015,0.333
+B SPF,"SPF expected real rate, next 4 quarters",quarter 1,-0.016,-0.055,0.021,0.339
+B SPF,"SPF expected real rate, next 4 quarters",quarter 2,0.028,-0.018,0.073,0.73
+B SPF,"SPF expected real rate, next 4 quarters",quarter 4,0.049,0.001,0.097,0.843
+B SPF,"SPF expected real rate, next 4 quarters",quarter 8,0.013,-0.04,0.067,0.605
+B SPF,"SPF expected real rate, next 4 quarters",sum over first year,0.092,,,0.691
+B SPF,"SPF expected real rate, next 4 quarters","inequality, impact",0.158,0.078,0.239,0.974
+B SPF,"SPF expected real rate, 4 quarters ahead",quarter 0,-0.026,-0.056,0.006,0.218
+B SPF,"SPF expected real rate, 4 quarters ahead",quarter 1,-0.021,-0.061,0.019,0.299
+B SPF,"SPF expected real rate, 4 quarters ahead",quarter 2,0.035,-0.01,0.082,0.779
+B SPF,"SPF expected real rate, 4 quarters ahead",quarter 4,0.057,0.006,0.106,0.875
+B SPF,"SPF expected real rate, 4 quarters ahead",quarter 8,0.019,-0.032,0.071,0.645
+B SPF,"SPF expected real rate, 4 quarters ahead",sum over first year,0.095,,,0.693
+B SPF,"SPF expected real rate, 4 quarters ahead","inequality, impact",0.161,0.082,0.243,0.978

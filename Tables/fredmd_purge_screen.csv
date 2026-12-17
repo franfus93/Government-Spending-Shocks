@@ -1,0 +1,16 @@
+indicator,group,coef,t,R2,corr_with_SPF_GDP_forecast
+m_UNRATE,timely,0.911,2.222,0.038,0.293
+m_dUNRATE,timely,3.462,1.591,0.023,-0.288
+m_PAYEMS_g,timely,-3.333,-2.256,0.039,0.188
+m_CLAIMS,timely,0.074,2.353,0.042,0.195
+m_dCLAIMS,timely,-0.019,-0.192,0.007,-0.328
+m_SPREAD,timely,1.11,1.717,0.026,0.329
+m_dFEDFUNDS,timely,-1.582,-1.522,0.022,0.016
+m_dGS10,timely,-0.165,-0.131,0.007,0.031
+m_CREDIT,timely,-0.109,-0.076,0.007,-0.1
+m_SENT,timely,0.018,0.311,0.007,0.145
+m_dSENT,timely,0.015,0.138,0.007,0.197
+m_INDPRO_g,slow,-0.807,-1.608,0.023,0.264
+m_CUMFNS,slow,-1.004,-6.793,0.239,-0.26
+m_PCE_g,slow,0.758,0.714,0.01,0.316
+m_CPI_12,slow,0.169,0.376,0.007,0.014
