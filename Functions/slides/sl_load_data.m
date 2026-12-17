@@ -141,6 +141,11 @@ for j = 1:size(MAP, 1), v = g(MAP{j, 2}); d.(MAP{j, 1}) = v(keep); end
 MEAS = {'SD', 'P9010', 'P9050', 'P5010', 'GINI', 'GINILN'};   % GINI: Gini of consumption; GINILN: Gini of log consumption
 VERS = {'_S2', '_cex'; '_S2_RD', '_cex_rd'; '_S2_NODUR', '_nodur'; '_S2_NODUR_RD', '_nodur_rd'; ...
         '_S1', '_s1'; '_S1_RD', '_s1_rd'; '_S1_NODUR', '_s1_nodur'; '_S1_NODUR_RD', '_s1_nodur_rd'};
+% NP: all households, not only those also observed in the previous quarter (in place of RD);
+% TQ: trimmed within each quarter. E.g. SD_S1_NP, SD_S1_RD_TQ, SD_S1_NODUR_NP_TQ.
+NP = VERS(1:2:end, :); for j = 1:size(NP, 1), NP{j, 1} = [NP{j, 1} '_NP']; NP{j, 2} = [NP{j, 2} '_np']; end
+VERS = [VERS; NP]; TQ = VERS; for j = 1:size(TQ, 1), TQ{j, 1} = [TQ{j, 1} '_TQ']; TQ{j, 2} = [TQ{j, 2} '_tq']; end
+VERS = [VERS; TQ];
 for m = 1:numel(MEAS)
     for j = 1:size(VERS, 1), v = g([MEAS{m} VERS{j, 2}]); d.([MEAS{m} VERS{j, 1}]) = v(keep); end
 end

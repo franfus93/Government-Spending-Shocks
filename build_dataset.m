@@ -47,6 +47,10 @@
 %  ..._rd                 with the survey-redesign quarters 1996Q1 and 2005Q1 also
 %                         replaced by the mean of their neighbours
 %                         (the suffixes combine, e.g. SD_s1_nodur_rd, SD_nodur_rd)
+%  ..._np                 all households with three months in the quarter, also those not
+%                         observed in the previous quarter (in place of _rd)
+%  ..._tq                 trimmed to the 1st and 99th percentiles of each quarter
+%                         (e.g. SD_s1_np, SD_s1_rd_tq, SD_s1_np_tq)
 %  SD_data, P9010_data,   the inequality series of Data/data.xlsx (to 2019Q4)       csv/data.csv
 %  P9050_data, P5010_data,
 %  GINI_data              (GINI_data is the Gini of LOG consumption times 1000)
@@ -151,6 +155,11 @@ P = {'SD', 'sd_ln_sa', 'C_SD_LNCONS_SA'; 'P9010', 'p9010_ln_sa', 'C_9010_LNCONS_
 % the eight versions of the rebuilt series: column suffix in the table, suffix in the data set
 VERS = {'', '_cex'; '_rd', '_cex_rd'; '_nodur', '_nodur'; '_nodur_rd', '_nodur_rd'; ...
         '_s1', '_s1'; '_s1_rd', '_s1_rd'; '_s1_nodur', '_s1_nodur'; '_s1_nodur_rd', '_s1_nodur_rd'};
+% all households instead of those also observed in the previous quarter (_np, in place of _rd),
+% and trimming within each quarter (_tq)
+NP = VERS(1:2:end, :); for v = 1:size(NP, 1), NP{v, 1} = [NP{v, 1} '_np']; NP{v, 2} = [NP{v, 2} '_np']; end
+VERS = [VERS; NP]; TQ = VERS; for v = 1:size(TQ, 1), TQ{v, 1} = [TQ{v, 1} '_tq']; TQ{v, 2} = [TQ{v, 2} '_tq']; end
+VERS = [VERS; TQ];
 for v = 1:size(VERS, 1)
     for j = 1:size(P, 1), d.([P{j, 1} VERS{v, 2}]) = 100 * get(xk, sl_col(X, strrep(P{j, 2}, '_sa', [VERS{v, 1} '_sa']))); end
 end

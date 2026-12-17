@@ -1,4 +1,4 @@
-function S = cx_series(A, B, label, breaks, whole)
+function S = cx_series(A, B, label, breaks, whole, opt)
 % CX_SERIES  Quarterly inequality series from the two household sources, spliced and adjusted.
 %   A, B   structs with fields hid, hq, c, fw (household, quarter, consumption, weight):
 %          A the authors' household file, B the households built from the raw survey files
@@ -9,6 +9,9 @@ function S = cx_series(A, B, label, breaks, whole)
 %   whole  optional, true: the trimming limits are the 1st and 99th percentiles (not weighted)
 %          of all the household-quarters used, A to 2010Q4 and B from 2011Q1, instead of those
 %          of A. Default false.
+%   opt    optional struct passed to cx_moments.m: opt.previous = false uses every household with
+%          three months in the quarter; opt.byquarter = true trims within each quarter. With
+%          opt.previous = false no quarter is replaced for a break in identifiers.
 %   Steps: trimming limits from A (1st and 99th percentiles of positive consumption); moments by
 %   quarter for each source (cx_moments.m); A to 2010Q4 and B from 2011Q1; the two quarters with
 %   a break in household identifiers (1982Q1, 1986Q1) and quarters without interviews replaced
@@ -24,8 +27,10 @@ if nargin > 4 && ~isempty(whole) && whole
     lim = interp1((1:n)', pool, 1 + (n - 1) * [0.01 0.99]);
 end
 fprintf('\n%s: trimming limits (1982-84 dollars per quarter) %.0f and %.0f\n', label, lim);
-[qa, ra, na] = cx_moments(A.hid, A.hq, A.c, A.fw, lim);
-[qb, rb, nb] = cx_moments(B.hid, B.hq, B.c, B.fw, lim);   % same limits, so that the earlier series are unchanged
+if nargin < 6, opt = []; end
+if ~isempty(opt) && isfield(opt, 'previous') && ~opt.previous, breaks = zeros(0, 2); end   % no matching, no break
+[qa, ra, na] = cx_moments(A.hid, A.hq, A.c, A.fw, lim, opt);
+[qb, rb, nb] = cx_moments(B.hid, B.hq, B.c, B.fw, lim, opt);   % same limits, so that the earlier series are unchanged
 
 % how close the two sources are where they overlap (not seasonally adjusted). From 2007Q2: in
 % the earlier quarters the raw-file series are higher, for a reason not yet identified; those
