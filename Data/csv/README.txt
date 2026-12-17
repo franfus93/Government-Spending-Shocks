@@ -5,5 +5,14 @@ They hold the same numbers as the original files; if an original is updated, exp
   spf_mean_rgdp_growth.csv  Data/SPF_Mean_RGDP_Growth.xlsx
   greenbook_grgdp.csv       Data/greenbook/GBweb_Row_Format.xlsx, sheet "gRGDP"
 
+Read by the specification checks (checks_*.m):
+  greenbook_gpgdp.csv         Data/greenbook/GBweb_Row_Format.xlsx, sheet "gPGDP"
+  greenbook_unemp.csv         Data/greenbook/GBweb_Row_Format.xlsx, sheet "UNEMP"
+  realtime_ipt.csv            Data/realtime/iptMvMd.xlsx, rows 1979:01 to 2019:12, vintages of the first
+                              and second month of each quarter, 1981 to 2019
+  realtime_cum.csv            Data/realtime/cumMvMd.xlsx
+  spf_median_tbill_level.csv  Data/SPF_Median_TBILL_Level.xlsx
+  spf_median_cpi_level.csv    Data/SPF_Median_CPI_Level.xlsx
+
 The other inputs are already CSV files and are read from Data/ directly:
   FRED-QD.csv, REAINTRATREARAT10Y_monthly.csv, REAINTRATREARAT1YE_monthly.csv

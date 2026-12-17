@@ -11,7 +11,7 @@ end
 fig = figure('Visible', 'off', 'Color', 'w');
 set(fig, 'PaperUnits', 'inches', 'PaperPosition', [0 0 w hgt], 'PaperSize', [w hgt]);
 % axes placed by hand, so that the panel labels always have room (same layout in MATLAB and Octave)
-ml = 0.50 / w; mr = 0.15 / w; mt = 0.12 / hgt; gapx = 0.70 / w; gapy = 1.15 / hgt;
+ml = 0.70 / w; mr = 0.15 / w; mt = 0.12 / hgt; gapx = 0.70 / w; gapy = 1.15 / hgt;
 aw = (1 - ml - mr - (nc - 1) * gapx) / nc;
 ah = (1 - mt - nr * gapy) / nr;
 for i = 1:np

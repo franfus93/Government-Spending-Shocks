@@ -110,11 +110,24 @@ The MATLAB scripts read CSV files: three are copies of spreadsheets, in `Data/cs
 
 ## Other code in the repository
 
-- **Specification checks.** The files in `Tables/` and `Figures/` are the output of the checks
-  run while choosing the baseline (alternative cleanings of the news variable, sample splits,
-  alternative consumption and real-rate measures). They were produced by Python scripts that
-  are no longer in the repository and have not been ported to MATLAB, so there is no code here
-  that regenerates them. The scripts remain in the git history.
+- **Specification checks.** Three scripts rerun the checks made around the current baseline.
+  Each has one section per check, runs both the BVAR and the FAVAR where the check does, and
+  writes its tables to `Tables/` and its figures to `Figures/`.
+
+  | Script | Checks |
+  |---|---|
+  | `checks_cleaning_forecasts.m` | News variable cleaned with the SPF nowcast, the Greenbook forecasts (GDP only and the full Romer-Romer set), real-time industrial production, the Business Outlook Survey, its own lags; the revision n cleaned in the same way as F |
+  | `checks_cleaning_indicators.m` | News variable cleaned with FRED-MD indicators and factors, indicators selected by BIC and LASSO, the search over combinations, real-time capacity utilisation and unemployment, slack and outlook measures |
+  | `checks_real_rate.m` | Real-rate measures after a news shock: Cleveland Fed rates at different maturities and within-quarter timing, fed funds rate less inflation, and the comparison with the model |
+
+  Their helper functions are in `Functions/slides/` (`sl_check_*`, `sl_clean`, `sl_write_table`,
+  `sl_fc_*`, `sl_md_*`, `sl_rr_*`). Set the environment variable `CHECKS_OUT_DIR` to write the
+  output somewhere else and `SLIDES_DRAWS` for a quick run. In Octave the regressions, selected
+  variables and correlations matched the existing tables exactly and the posterior numbers to
+  within simulation noise; the scripts have not been run in MATLAB. The files now in `Tables/`
+  and `Figures/` are still the earlier output. `Tables/` and `Figures/` also hold output of
+  older checks, made for previous specifications, for which there is no code here; those
+  scripts were in Python and remain in the git history.
 - **Earlier MATLAB code.** `main_var.m`, `main_favar.m`, `run_all.m` and the files directly in
   `Functions/` implement the previous specification (Jeffreys prior, a different variable set)
   and produce the figures of the August 2026 draft of the paper, not the current slides.
