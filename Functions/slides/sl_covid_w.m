@@ -6,6 +6,6 @@ w = [];
 if ~isfield(opt, 'covid') || ~opt.covid, return; end
 t0 = find(d.YEAR == 2020 & d.QUARTER == 2, 1);
 if isempty(t0) || t0 <= opt.p, return; end
-[w, par] = sl_covid_scale(y, opt.p, opt.lam, t0);
+[w, par] = sl_covid_scale(y, opt.p, opt.lam, t0, isfield(opt, 'trend') && opt.trend);
 fprintf('  Covid volatility scales: 2020Q2 %.1f, 2020Q3 %.1f, 2020Q4 %.1f, then decaying at %.2f per quarter\n', par);
 end

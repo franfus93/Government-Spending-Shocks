@@ -6,6 +6,7 @@ cfg.p = 4;            % lags
 cfg.lam = 0.2;        % overall tightness of the Minnesota prior
 cfg.draws = 5000;     % posterior draws
 cfg.hor = 17;         % horizons (quarters 0 to 16)
+cfg.trend = false;    % true: a linear time trend in every equation of the VAR (set by TREND in slides_bvar.m)
 cfg.covid = true;     % if the sample includes 2020Q2: scale the volatility of the Covid quarters
                       % (Lenza and Primiceri, 2022; sl_covid_scale.m). false: treat them as any other quarter
 cfg.out = fullfile(root, 'Slides', 'Figures Slides');

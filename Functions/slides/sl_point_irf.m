@@ -3,7 +3,7 @@ function ir = sl_point_irf(y, opt, shock, hor)
 %   the variables in y to the recursive shock number shock. Used to screen many specifications.
 if isfield(opt, 'w'), w = opt.w; else, w = []; end
 n = size(y, 2); p = opt.p;
-[B, S, df] = sl_posterior(y, p, opt.lam, w);
+[B, S, df] = sl_posterior(y, p, opt.lam, w, isfield(opt, 'trend') && opt.trend);
 Ls = chol(S / (df - n - 1), 'lower');
 A = zeros(n * p); A(1:n, :) = B(1:n*p, :)'; A(n+1:end, 1:n*(p-1)) = eye(n * (p - 1));
 M = eye(n * p); ir = zeros(hor, n);
