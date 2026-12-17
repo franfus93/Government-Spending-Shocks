@@ -25,7 +25,9 @@
 %   CEX_households_raw.zip  the same consumption measure built from the raw survey files for
 %                           2006 onwards by cex_build_households.m
 %   The series use the first file to 2010Q4 and the second from 2011Q1. The trimming limits are
-%   those of the first file, so adding years does not change the earlier values.
+%   the 1st and 99th percentiles of all the household-quarters used (both files), so adding years
+%   changes the earlier values slightly. With WHOLE = false they are those of the first file only,
+%   as in the authors' series, which end in 2008.
 %   Set the environment variable CEX_SOURCE_DIR to read the CSV files from another folder.
 %
 %  The measures are computed for eight versions of consumption: services counted twice (the
@@ -70,6 +72,7 @@ cx_unpack(src, 'CEX_households_raw');
 %  The suffixes combine, in this order: _s1_nodur_rd.
 LAB = {'sd_ln', 'p9010_ln', 'p9050_ln', 'p5010_ln', 'gini', 'gini_nozero'};
 BREAKS = [1982 1; 1986 1; 1996 1; 2005 1];
+WHOLE = true;                                    % trimming limits from the whole pooled sample (false: from the authors' file only)
 V = struct('suffix', {}, 'S', {});
 for once = 0:1
     for nodur = 0:1
@@ -77,8 +80,8 @@ for once = 0:1
             A2 = A; B2 = B; suffix = ''; label = 'consumption';
             if once,  A2.c = A2.c - A.csvc; B2.c = B2.c - B.csvc; suffix = [suffix '_s1']; label = [label ', services once']; end %#ok<AGROW>
             if nodur, A2.c = A2.c - A.cdur; B2.c = B2.c - B.cdur; suffix = [suffix '_nodur']; label = [label ', no small durables']; end %#ok<AGROW>
-            if rd,    S1 = cx_series(A2, B2, [label ', redesign quarters interpolated'], BREAKS); suffix = [suffix '_rd']; %#ok<AGROW>
-            else,     S1 = cx_series(A2, B2, label);
+            if rd,    S1 = cx_series(A2, B2, [label ', redesign quarters interpolated'], BREAKS, WHOLE); suffix = [suffix '_rd']; %#ok<AGROW>
+            else,     S1 = cx_series(A2, B2, label, [], WHOLE);
             end
             V(end+1) = struct('suffix', suffix, 'S', S1); %#ok<SAGROW>
         end
