@@ -15,8 +15,7 @@ function d = sl_load_data(root, nfactors, sample, news)
 %   The default inequality series count services once. With the third argument the struct
 %   also has every version as <measure>_<S1 or S2>[_NODUR][_RD], e.g. SD_S2 (the authors'
 %   measure, services twice), SD_S1_NODUR_RD, the series of the slides (Data/data.xlsx, to
-%   2019Q4) as <measure>_DATA, e.g. SD_DATA, the same continued to 2025Q2 as <measure>_MM, and
-%   their reproduction from the household files as <measure>_REP.
+%   2019Q4) as <measure>_DATA, e.g. SD_DATA, and the same continued to 2025Q2 as <measure>_MM.
 %   With the third argument the struct also has GOV_FEDERAL (federal spending), CCI (OECD
 %   consumer confidence, to 2023Q4) and the other variables listed in slides_bvar.m.
 %   Fields: FEDGOV (total government spending), GDP, C_ndsv, SUR, x10YBOND, FED_FUNDS, CONF,
@@ -146,10 +145,8 @@ for m = 1:numel(MEAS)
 end
 % the inequality series of the slides (Data/data.xlsx, to 2019Q4), under the names <measure>_DATA
 for m = 1:numel(MEAS), v = g([MEAS{m} '_data']); d.([MEAS{m} '_DATA']) = v(keep); end
-% the same series continued after 2019Q4 (build_dataset.m), as <measure>_MM, and this project's
-% reproduction of them from the household files, as <measure>_REP
+% the same series continued after 2019Q4 with the rebuilt ones (build_dataset.m), as <measure>_MM
 for m = 1:numel(MEAS), v = g([MEAS{m} '_mm']); d.([MEAS{m} '_MM']) = v(keep); end
-for m = 1:numel(MEAS), v = g([MEAS{m} '_rep']); d.([MEAS{m} '_REP']) = v(keep); end
 fprintf('data: Data/dataset.csv, %dQ%d to %dQ%d; inequality rebuilt from the Consumer Expenditure Survey (services counted once); confidence: Michigan sentiment\n', ...
     sample(1, 1), sample(1, 2), sample(2, 1), sample(2, 2));
 need = {'FEDGOV', 'GDP', 'C_ndsv', 'SUR', 'x10YBOND', 'FED_FUNDS', 'CONF', 'F', 'FY', 'nY', 'C_SD_LNCONS_SA', 'C_9010_LNCONS_SA', 'GINI'};
