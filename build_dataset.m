@@ -157,12 +157,14 @@ d.CONF_data = get(ok, sl_col(O, 'CSCICP03USM665S'));
 
 % ---- the series of Mangiante and Meichtry (those of data.xlsx, to 2019Q4)
 %      _rep: this project's reproduction of them from the household files (cex_inequality.m,
-%            columns _mm), to 2025Q2. The Gini is that of consumption; the one in data.xlsx is
-%            on a different scale.
+%            columns _mm), to 2025Q2. GINI_rep is the Gini of LOG consumption times 1000, which
+%            is what the Gini of data.xlsx measures (not the Gini of consumption).
 %      _mm:  the series of data.xlsx to 2019Q4, continued with the reproduction, shifted by the
 %            mean gap between the two over 2013Q2-2019Q4 so that there is no jump in 2020Q1.
 UNIT = [1 1 1 0.01 1];                          % units of the data.xlsx series relative to the rebuilt ones
 for j = 1:size(P, 1), d.([P{j, 1} '_rep']) = UNIT(j) * 100 * get(xk, sl_col(X, strrep(P{j, 2}, '_sa', '_mm_sa'))); end
+% the Gini of data.xlsx is the Gini of LOG consumption times 1000: reproduce that one
+d.GINI_rep = 1000 * get(xk, sl_col(X, 'gini_ln_mm_sa'));
 CHAIN = [4 * 2013 + 2, 4 * 2019 + 4];           % quarters over which the gap is measured
 fprintf('series of data.xlsx and their reproduction, 1981Q4-2019Q4; gap over 2013Q2-2019Q4 used to continue them\n');
 for j = 1:size(P, 1)

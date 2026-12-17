@@ -6,6 +6,8 @@
 %  bystanders? Monetary policy and inequality" (replication files in CGSS17/), that build the
 %  inequality measures used in the paper:
 %     standard deviation of log consumption, 90-10 gap of log consumption, Gini of consumption.
+%  It also computes the Gini of LOG consumption (gini_ln): this is what the column GINI of
+%  Data/data.xlsx (Mangiante and Meichtry) measures.
 %
 %  Steps (the file names are those of their do-files)
 %   step001  monthly household spending summed to calendar quarters; households with fewer
@@ -25,7 +27,9 @@
 %   CEX_households_raw.zip  the same consumption measure built from the raw survey files for
 %                           2006 onwards by cex_build_households.m
 %   The series use the first file to 2010Q4 and the second from 2011Q1. The trimming limits are
-%   those of the first file, so adding years does not change the earlier values.
+%   the 1st and 99th percentiles of all the household-quarters used (both files), so adding years
+%   changes the earlier values slightly. With WHOLE = false they are those of the first file only,
+%   as in the authors' series, which end in 2008.
 %   Set the environment variable CEX_SOURCE_DIR to read the CSV files from another folder.
 %
 %  The measures are computed for eight versions of consumption: services counted twice (the
@@ -68,8 +72,9 @@ cx_unpack(src, 'CEX_households_raw');
 %             as in 1982Q1 and 1986Q1, and only a fraction of households can be matched to the
 %             previous quarter; the authors' code corrects the first two only.
 %  The suffixes combine, in this order: _s1_nodur_rd.
-LAB = {'sd_ln', 'p9010_ln', 'p9050_ln', 'p5010_ln', 'gini', 'gini_nozero'};
+LAB = {'sd_ln', 'p9010_ln', 'p9050_ln', 'p5010_ln', 'gini', 'gini_nozero', 'gini_ln'};
 BREAKS = [1982 1; 1986 1; 1996 1; 2005 1];
+WHOLE = true;                                    % trimming limits from the whole pooled sample (false: from the authors' file only)
 V = struct('suffix', {}, 'S', {});
 for once = 0:1
     for nodur = 0:1
@@ -77,8 +82,8 @@ for once = 0:1
             A2 = A; B2 = B; suffix = ''; label = 'consumption';
             if once,  A2.c = A2.c - A.csvc; B2.c = B2.c - B.csvc; suffix = [suffix '_s1']; label = [label ', services once']; end %#ok<AGROW>
             if nodur, A2.c = A2.c - A.cdur; B2.c = B2.c - B.cdur; suffix = [suffix '_nodur']; label = [label ', no small durables']; end %#ok<AGROW>
-            if rd,    S1 = cx_series(A2, B2, [label ', redesign quarters interpolated'], BREAKS); suffix = [suffix '_rd']; %#ok<AGROW>
-            else,     S1 = cx_series(A2, B2, label);
+            if rd,    S1 = cx_series(A2, B2, [label ', redesign quarters interpolated'], BREAKS, WHOLE); suffix = [suffix '_rd']; %#ok<AGROW>
+            else,     S1 = cx_series(A2, B2, label, [], WHOLE);
             end
             V(end+1) = struct('suffix', suffix, 'S', S1); %#ok<SAGROW>
         end
@@ -109,9 +114,11 @@ year = S.year; quarter = S.quarter; nh = S.nh; source = S.source; raw = S.raw; a
 %% compare with the published series and with the series used in the paper
 pub = sl_read_csv(fullfile(root, 'Data', 'csv', 'cgks_inequality_published.csv'));
 dat = sl_read_csv(fullfile(root, 'Data', 'csv', 'data.csv'));
-PUB = {'C_SD_LNCONS_SA', 'C_P9010_LNCONS_SA', '', '', 'C_GINI_CONS_SA', 'C_GINI2_CONS_SA'};
-OWN = {'C_SD_LNCONS_SA', 'C_9010_LNCONS_SA', 'C_9050_LNCONS_SA', 'C_5010_LNCONS_SA', 'GINI', 'GINI'};
-SCALE = [100 100 100 1 100 100];                 % units of the series in data.csv relative to this script
+PUB = {'C_SD_LNCONS_SA', 'C_P9010_LNCONS_SA', '', '', 'C_GINI_CONS_SA', 'C_GINI2_CONS_SA', ''};
+OWN = {'C_SD_LNCONS_SA', 'C_9010_LNCONS_SA', 'C_9050_LNCONS_SA', 'C_5010_LNCONS_SA', 'GINI', 'GINI', 'GINI'};
+SCALE = [100 100 100 1 100 100 1000];            % units of the series in data.csv relative to this script
+% The column GINI of data.csv is the Gini of LOG consumption times 1000 (level about 46), the last
+% measure here (gini_ln). The Gini of consumption (gini) is about 0.34 and is a different measure.
 match = @(s, yy, qq) arrayfun(@(a, b) cx_find_row(s, a, b), yy, qq);
 ip = match(pub, year, quarter); id_ = match(dat, year, quarter);
 rows = cell(T, 1);
