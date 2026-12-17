@@ -15,10 +15,17 @@
 %                                                                                   nominal GDP from FRED-QD
 %  x10YBOND, FED_FUNDS    10-year Treasury yield, federal funds rate                FRED-QD (GS10, FEDFUNDS)
 %  CSCICP03USM665S        OECD consumer confidence (ends 2023Q4, discontinued)      CSCICP03USM665S.csv
-%  CONF_data              the series with that name in Data/data.xlsx (to 2019Q4);  csv/data.csv
-%                         it is NOT the same series: see the comparison printed
+%  CONF_data              the column with that name in Data/data.xlsx. It is mis-   csv/data.csv
+%                         dated: MONTHLY values for October 1981 to June 1994, one
+%                         per quarterly row. Kept only to reproduce the slides.
 %  UMCSENT                Michigan consumer sentiment                               FRED-QD (UMCSENTx)
 %  YOY_PCE                year-on-year PCE inflation                                FRED-QD (PCECTPI)
+%  TB3MS, BAASPREAD       3-month Treasury bill rate; Baa yield less 10-year yield  FRED-QD (TB3MS, BAA10YM)
+%  UNRATE, DEBT           unemployment rate; federal debt, % of GDP                 FRED-QD (UNRATE, GFDEGDQ188S)
+%  HOURS, INV, TAX,       hours worked, investment, real federal receipts, real    FRED-QD (HOANBS, GPDIC1,
+%  RWAGE                  compensation per hour, 100 x log                          FGRECPTx, COMPRNFB)
+%  INFL                   quarterly PCE inflation, annualised                       FRED-QD (PCECTPI)
+%  SP500, OIL             S&P 500 and oil price over the PCE deflator, 100 x log    FRED-QD (S&P 500, OILPRICEx)
 %  F, N                   SPF mean forecast of federal spending growth over the     csv/spf_mean_rfedgov_growth.csv
 %                         next four quarters, and its revision
 %  FY, nY, FY_prev        the same for real GDP growth; FY_prev is FY of the        csv/spf_mean_rgdp_growth.csv
@@ -63,6 +70,12 @@ d.FED_FUNDS = get(qkey, fq('FEDFUNDS'));
 d.UMCSENT = get(qkey, fq('UMCSENTx'));
 lp = log(fq('PCECTPI')); yoy = nan(size(lp)); yoy(7:end) = 100 * (lp(7:end) - lp(3:end-4));
 d.YOY_PCE = get(qkey, yoy);
+d.TB3MS = get(qkey, fq('TB3MS')); d.BAASPREAD = get(qkey, fq('BAA10YM'));
+d.UNRATE = get(qkey, fq('UNRATE')); d.DEBT = get(qkey, fq('GFDEGDQ188S'));
+d.HOURS = get(qkey, 100 * log(fq('HOANBS'))); d.INV = get(qkey, 100 * log(fq('GPDIC1')));
+d.TAX = get(qkey, 100 * log(fq('FGRECPTx'))); d.RWAGE = get(qkey, 100 * log(fq('COMPRNFB')));
+qinf = nan(size(lp)); qinf(4:end) = 400 * (lp(4:end) - lp(3:end-1)); d.INFL = get(qkey, qinf);
+d.SP500 = get(qkey, 100 * log(fq('S&P 500') ./ fq('PCECTPI'))); d.OIL = get(qkey, 100 * log(fq('OILPRICEx') ./ fq('PCECTPI')));
 ngdp = fq('GDPC1') .* fq('GDPCTPI') / 100;                % nominal GDP, billions of dollars at annual rates
 
 % ---- BEA: federal spending (quantity index) and the federal balance

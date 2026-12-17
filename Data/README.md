@@ -34,10 +34,16 @@ CSV copies; if an original is updated, export it again.
 
 ## Things to know
 
-- **Consumer confidence.** The column named `CSCICP03USM665S` in `data.xlsx` is not the series
-  FRED now publishes under that name: the two correlate 0.41 in levels over 1981-2019. The
-  current series follows Michigan sentiment (correlation 0.998). `dataset.csv` carries the
-  current series, the one of `data.xlsx` as `CONF_data`, and Michigan sentiment as `UMCSENT`.
+- **Consumer confidence in `data.xlsx` is mis-dated.** The column `CSCICP03USM665S` holds
+  MONTHLY values of the indicator for October 1981 to June 1994, one per quarterly row, so
+  the row for 1981Q4 is October 1981, 1982Q1 is November 1981, and so on. Evidence: against
+  monthly Michigan sentiment taken month by month from October 1981 the correlation is 0.987,
+  against the quarterly series 0.41. The column `UNRATE` has the same problem (correlation
+  1.0000 with the monthly unemployment rate taken month by month from October 1981). The
+  interest rates, the price index and the national accounts are dated correctly.
+  `dataset.csv` carries the correctly dated OECD indicator (`CSCICP03USM665S`, ends 2023Q4),
+  Michigan sentiment (`UMCSENT`, which it follows with correlation 0.998), and the mis-dated
+  column as `CONF_data`, kept only to reproduce the slides.
 - **Government spending.** `FEDGOV` in `data.xlsx` is total government consumption and
   investment (`GCEC1`), not federal. `dataset.csv` has both, as `GOV_TOTAL` and `GOV_FEDERAL`.
 - **Federal balance.** `SUR` is net federal lending or borrowing (Table 3.2, line 49) as a

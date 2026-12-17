@@ -94,6 +94,13 @@ output and is not regenerated here.
   interest rates, confidence, the SPF and Greenbook forecasts, real rates, and both sets of
   inequality series. `build_dataset.m` writes it from the source files and prints a comparison
   with the earlier data file.
+- **Variables of the BVAR.** `slides_bvar.m` has two more lines at the top: `SPENDING`
+  (`'total'` government spending, as in the slides, or `'federal'`) and `EXTRAS`, the list of
+  variables between consumption and inequality. The comment beside it lists the available
+  ones. The real-rate sections replace the bond yield in that list with the real rate.
+- **The confidence variable of the slides is mis-dated** in `Data/data.xlsx` (monthly values
+  in quarterly rows; see `Data/README.md`). With `INEQUALITY = 'cex'`, `CONF` is Michigan
+  sentiment and `CCI` the OECD indicator, both correctly dated.
 - **`slides_bvar.m` and `slides_favar.m` read it** when `INEQUALITY = 'cex'`, on the sample set
   by the line `SAMPLE = [1981 4; 2025 2];` at the top of each script (first and last quarter).
   The confidence variable is then Michigan sentiment, and when the sample includes 2020 the
@@ -105,8 +112,6 @@ output and is not regenerated here.
   (`Data/data.xlsx` and the 2019 vintage of FRED-QD, 1981Q4-2019Q4) and ignore `SAMPLE`.
   The other VAR scripts (`checks_*.m`, `counterfactual_monetary.m`, `regime_zlb.m`) always
   use that data set, with the inequality series chosen by `INEQUALITY`.
-- **Not yet run.** The extended-sample code was written without running the estimation; only
-  the loading of the data was checked (in GNU Octave).
 
 ## What is not reproduced here
 
