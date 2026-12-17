@@ -15,6 +15,7 @@ switch name
     case 'GOV_FEDERAL', s = 'Federal Spending';
     case 'TB3MS', s = '3-Month T-Bill Rate';
     case 'BAASPREAD', s = 'Baa Spread';
+    case 'T5YFFM', s = '5-Year Yield minus Fed Funds';
     case 'UNRATE', s = 'Unemployment Rate';
     case 'DEBT', s = 'Federal Debt to GDP';
     case 'HOURS', s = 'Hours Worked';
