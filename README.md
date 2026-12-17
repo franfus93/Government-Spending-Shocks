@@ -87,18 +87,15 @@ output and is not regenerated here.
 
 ## Data
 
-The MATLAB scripts read CSV files: three are copies of spreadsheets, in `Data/csv/` (see the note there), and the rest are read from `Data/` directly.
+`Data/README.md` lists every file in the data folder, its content and its origin.
 
-| File | Source |
-|---|---|
-| `Data/data.xlsx` | Main data set: macro variables, SPF spending forecasts, CEX-based inequality measures |
-| `Data/FRED-QD.csv` | FRED-QD (consumption of nondurables and services, prices, factors) |
-| `Data/SPF_Mean_RGDP_Growth.xlsx` | Survey of Professional Forecasters, mean real GDP growth forecasts |
-| `Data/greenbook/GBweb_Row_Format.xlsx` | Philadelphia Fed Greenbook data set |
-| `Data/REAINTRATREARAT10Y_monthly.csv`, `Data/REAINTRATREARAT1YE_monthly.csv` | Cleveland Fed 10-year and 1-year real interest rates, monthly (FRED) |
-| `Data/realtime/` | Philadelphia Fed real-time data (industrial production, capacity utilisation) |
-| `Data/FRED-MD.csv`, `Data/FRED-MD_tcodes.csv` | FRED-MD and its transformation codes |
-| `Data/bos/bos_dif.csv` | Philadelphia Fed Business Outlook Survey |
+- **`Data/dataset.csv`** is one quarterly data set, 1980Q1 to 2026Q3, with all the series the
+  VAR needs: government spending (total and federal), GDP, consumption, the federal balance,
+  interest rates, confidence, the SPF and Greenbook forecasts, real rates, and both sets of
+  inequality series. `build_dataset.m` writes it from the source files and prints a comparison
+  with the earlier data file.
+- **The VAR scripts do not read it yet.** They still load `Data/data.xlsx` (through its CSV
+  copy) and the 2019 vintage of FRED-QD, on the sample 1981Q4 to 2019Q4.
 
 ## What is not reproduced here
 
