@@ -53,6 +53,7 @@ EXTRAS = {'SUR', 'x10YBOND', 'FED_FUNDS', 'CONF'};
                                   % the variables between consumption and inequality, in this order. Available:
                                   %   SUR federal surplus        x10YBOND 10-year yield     FED_FUNDS fed funds rate
                                   %   TB3MS 3-month bill rate    BAASPREAD Baa spread       INFL PCE inflation
+                                  %   T5YFFM 5-year yield minus fed funds rate
                                   %   CONF Michigan sentiment    CCI OECD consumer confidence (ends 2023Q4)
                                   %   UNRATE unemployment rate   HOURS hours worked         RWAGE real compensation
                                   %   INV investment             TAX federal receipts       DEBT federal debt to GDP

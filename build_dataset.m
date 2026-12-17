@@ -21,6 +21,7 @@
 %  UMCSENT                Michigan consumer sentiment                               FRED-QD (UMCSENTx)
 %  YOY_PCE                year-on-year PCE inflation                                FRED-QD (PCECTPI)
 %  TB3MS, BAASPREAD       3-month Treasury bill rate; Baa yield less 10-year yield  FRED-QD (TB3MS, BAA10YM)
+%  T5YFFM                 5-year Treasury yield less the federal funds rate         FRED-QD (T5YFFM)
 %  UNRATE, DEBT           unemployment rate; federal debt, % of GDP                 FRED-QD (UNRATE, GFDEGDQ188S)
 %  HOURS, INV, TAX,       hours worked, investment, real federal receipts, real    FRED-QD (HOANBS, GPDIC1,
 %  RWAGE                  compensation per hour, 100 x log                          FGRECPTx, COMPRNFB)
@@ -76,7 +77,7 @@ d.FED_FUNDS = get(qkey, fq('FEDFUNDS'));
 d.UMCSENT = get(qkey, fq('UMCSENTx'));
 lp = log(fq('PCECTPI')); yoy = nan(size(lp)); yoy(7:end) = 100 * (lp(7:end) - lp(3:end-4));
 d.YOY_PCE = get(qkey, yoy);
-d.TB3MS = get(qkey, fq('TB3MS')); d.BAASPREAD = get(qkey, fq('BAA10YM'));
+d.TB3MS = get(qkey, fq('TB3MS')); d.BAASPREAD = get(qkey, fq('BAA10YM')); d.T5YFFM = get(qkey, fq('T5YFFM'));
 d.UNRATE = get(qkey, fq('UNRATE')); d.DEBT = get(qkey, fq('GFDEGDQ188S'));
 d.HOURS = get(qkey, 100 * log(fq('HOANBS'))); d.INV = get(qkey, 100 * log(fq('GPDIC1')));
 d.TAX = get(qkey, 100 * log(fq('FGRECPTx'))); d.RWAGE = get(qkey, 100 * log(fq('COMPRNFB')));
