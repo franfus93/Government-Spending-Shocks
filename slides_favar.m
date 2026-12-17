@@ -40,9 +40,10 @@ MEASURE = 'sd';                   % the inequality measure in the model:
                                   %   '9010'  gap between the 90th and 10th percentiles of log consumption
                                   %   '9050'  gap between the 90th and 50th percentiles (upper half)
                                   %   '5010'  gap between the 50th and 10th percentiles (lower half)
-                                  %   'gini'  Gini. With SLIDES_INEQUALITY = false it is the Gini of consumption; with
-                                  %           true or 'replica' it is the Gini of LOG consumption, which is what the
-                                  %           series of Mangiante and Meichtry measures and moves like 'sd'
+                                  %   'gini'      Gini of consumption. The series of Mangiante and Meichtry have none:
+                                  %               with SLIDES_INEQUALITY = true or 'replica' it is that of the reproduction
+                                  %   'gini_log'  Gini of LOG consumption: the "Gini" of Mangiante and Meichtry. It moves
+                                  %               like 'sd'. Needs INEQUALITY = 'cex'.
                                   % Results for a measure other than 'sd' go to a subfolder named after it.
 SAMPLE = [1981 4; 2019 4];        % first and last quarter [year quarter]. Used with INEQUALITY = 'cex' only.
                                   %   [1981 4; 2019 4]  the sample of the slides
@@ -127,9 +128,9 @@ else
     if NF < 0 || NF > 6 || NF ~= round(NF), error('slides_favar:nf', 'NF must be a whole number between 0 and 6'); end
     NLOAD = NF;
 end
-MEAS = {'sd', 'C_SD_LNCONS_SA'; '9010', 'C_9010_LNCONS_SA'; '9050', 'C_9050_LNCONS_SA'; '5010', 'C_5010_LNCONS_SA'; 'gini', 'GINI'};
+MEAS = {'sd', 'C_SD_LNCONS_SA'; '9010', 'C_9010_LNCONS_SA'; '9050', 'C_9050_LNCONS_SA'; '5010', 'C_5010_LNCONS_SA'; 'gini', 'GINI'; 'gini_log', 'GINILN'};
 km = find(strcmp(MEAS(:, 1), MEASURE));
-if isempty(km), error('slides_favar:measure', 'MEASURE must be ''sd'', ''9010'', ''9050'', ''5010'' or ''gini'''); end
+if isempty(km), error('slides_favar:measure', 'MEASURE must be ''sd'', ''9010'', ''9050'', ''5010'', ''gini'' or ''gini_log'''); end
 SD = MEAS{km, 2};                                       % the inequality variable of the model (the code calls it SD)
 out = @(name) fullfile(cfg.out, name);
 
@@ -140,7 +141,10 @@ if SLIDES_INEQUALITY                                    % the inequality series 
     if ~isfield(d, 'SD_MM'), error('slides_favar:inequality', 'SLIDES_INEQUALITY = true needs INEQUALITY = ''cex'''); end
     tag = '_MM'; if REPLICA, tag = '_REP'; end
     d.C_SD_LNCONS_SA = d.(['SD' tag]); d.C_9010_LNCONS_SA = d.(['P9010' tag]); d.C_9050_LNCONS_SA = d.(['P9050' tag]);
-    d.C_5010_LNCONS_SA = 100 * d.(['P5010' tag]); d.GINI = d.(['GINI' tag]);   % their 50-10 gap is in units 100 times larger
+    d.C_5010_LNCONS_SA = 100 * d.(['P5010' tag]);       % their 50-10 gap is in units 100 times smaller
+    d.GINILN = d.(['GINILN' tag]);                      % their Gini is the Gini of log consumption
+    d.GINI = d.GINI_REP;                                % Gini of consumption: only the reproduction has it
+    if strcmp(MEASURE, 'gini') && ~REPLICA, fprintf('note: the series of the slides have no Gini of consumption; that of their reproduction is used\n'); end
     if REPLICA, fprintf('inequality: reproduction of the series of the slides from the household files\n');
     else
         fprintf('inequality: the series of the slides (Data/data.xlsx)');
@@ -152,13 +156,14 @@ elseif isfield(d, 'SD_S1')                              % the chosen version of 
     if ~SMALL_DURABLES, tag = [tag '_NODUR']; end
     if REDESIGN_FIX, tag = [tag '_RD']; end
     d.C_SD_LNCONS_SA = d.(['SD' tag]); d.C_9010_LNCONS_SA = d.(['P9010' tag]); d.C_9050_LNCONS_SA = d.(['P9050' tag]);
-    d.C_5010_LNCONS_SA = d.(['P5010' tag]); d.GINI = d.(['GINI' tag]);
+    d.C_5010_LNCONS_SA = d.(['P5010' tag]); d.GINI = d.(['GINI' tag]); d.GINILN = d.(['GINILN' tag]);
     if ~SERVICES_ONCE, fprintf('inequality: services counted twice (the measure of Coibion et al.)\n'); end
     if ~SMALL_DURABLES, fprintf('inequality: consumption without small durables\n'); end
     if REDESIGN_FIX, fprintf('inequality: survey-redesign quarters 1996Q1 and 2005Q1 interpolated\n'); end
 elseif ~SERVICES_ONCE || ~SMALL_DURABLES || REDESIGN_FIX
     fprintf('note: SERVICES_ONCE, SMALL_DURABLES and REDESIGN_FIX only apply with INEQUALITY = ''cex''\n');
 end
+if ~isfield(d, SD), error('slides_favar:measure', 'MEASURE = ''%s'' needs INEQUALITY = ''cex''', MEASURE); end
 GLAB = 'Government Spending';
 if strcmp(SPENDING, 'federal')
     if ~isfield(d, 'GOV_FEDERAL'), error('slides_favar:spending', 'SPENDING = ''federal'' needs INEQUALITY = ''cex'''); end

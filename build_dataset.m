@@ -49,7 +49,9 @@
 %                         (the suffixes combine, e.g. SD_s1_nodur_rd, SD_nodur_rd)
 %  SD_data, P9010_data,   the inequality series of Data/data.xlsx (to 2019Q4)       csv/data.csv
 %  P9050_data, P5010_data,
-%  GINI_data
+%  GINI_data              (GINI_data is the Gini of LOG consumption times 1000)
+%  GINILN_...             the Gini of LOG consumption times 1000, for every series above:      Tables/cex_inequality.csv,
+%                         GINILN_s1, GINILN_cex, ..., GINILN_data, GINILN_mm, GINILN_rep       csv/data.csv
 %  SD_rep, P9010_rep, ...  the series of Mangiante and Meichtry (those of data.xlsx)    Tables/cex_inequality.csv
 %                         reproduced from the household files, to 2025Q2             (columns _mm)
 %  SD_mm, P9010_mm, ...   the series of data.xlsx to 2019Q4, continued to 2025Q2 with   csv/data.csv,
@@ -157,13 +159,13 @@ d.CONF_data = get(ok, sl_col(O, 'CSCICP03USM665S'));
 
 % ---- the series of Mangiante and Meichtry (those of data.xlsx, to 2019Q4)
 %      _rep: this project's reproduction of them from the household files (cex_inequality.m,
-%            columns _mm), to 2025Q2. GINI_rep is the Gini of LOG consumption times 1000, which
-%            is what the Gini of data.xlsx measures (not the Gini of consumption).
+%            columns _mm), to 2025Q2.
 %      _mm:  the series of data.xlsx to 2019Q4, continued with the reproduction, shifted by the
 %            mean gap between the two over 2013Q2-2019Q4 so that there is no jump in 2020Q1.
 UNIT = [1 1 1 0.01 1];                          % units of the data.xlsx series relative to the rebuilt ones
 for j = 1:size(P, 1), d.([P{j, 1} '_rep']) = UNIT(j) * 100 * get(xk, sl_col(X, strrep(P{j, 2}, '_sa', '_mm_sa'))); end
-% the Gini of data.xlsx is the Gini of LOG consumption times 1000: reproduce that one
+% the Gini of data.xlsx is the Gini of LOG consumption times 1000. It is compared and continued
+% with the same measure of the reproduction; GINI_rep is set back to the Gini of consumption below
 d.GINI_rep = 1000 * get(xk, sl_col(X, 'gini_ln_mm_sa'));
 CHAIN = [4 * 2013 + 2, 4 * 2019 + 4];           % quarters over which the gap is measured
 fprintf('series of data.xlsx and their reproduction, 1981Q4-2019Q4; gap over 2013Q2-2019Q4 used to continue them\n');
@@ -176,6 +178,15 @@ for j = 1:size(P, 1)
     d.([P{j, 1} '_mm']) = mm;
     fprintf('  %-6s correlation %.3f, mean gap %+.3f | 2013Q2-2019Q4: gap %+.3f (standard deviation %.3f)\n', P{j, 1}, ca(1, 2), mean(old(both) - new(both)), gap, std(res));
 end
+
+% ---- the Gini of LOG consumption (times 1000) under its own name, GINILN, for every series:
+%      the eight rebuilt versions, the series of data.xlsx (its column GINI is this measure), the
+%      same continued after 2019Q4, and the reproduction. GINI_rep becomes the Gini of consumption
+%      of the reproduction (times 100), so that GINI_<version> is always the Gini of consumption,
+%      except GINI_data and GINI_mm, which keep the content of data.xlsx.
+for v = 1:size(VERS, 1), d.(['GINILN' VERS{v, 2}]) = 1000 * get(xk, sl_col(X, ['gini_ln' VERS{v, 1} '_sa'])); end
+d.GINILN_data = d.GINI_data; d.GINILN_mm = d.GINI_mm; d.GINILN_rep = d.GINI_rep;
+d.GINI_rep = 100 * get(xk, sl_col(X, 'gini_mm_sa'));
 
 % ---- write, and report the span of each series
 names = fieldnames(d); T = numel(key);

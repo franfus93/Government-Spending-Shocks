@@ -28,7 +28,7 @@ switch name
     case 'RR_yoy', s = 'Fed Funds minus Inflation';
     case 'RR10', s = '10-Year Real Rate';
     case 'RR1', s = '1-Year Real Rate';
-    case {'C_SD_LNCONS_SA', 'C_9010_LNCONS_SA', 'C_9050_LNCONS_SA', 'C_5010_LNCONS_SA', 'GINI'}, s = 'Consumption Inequality';
+    case {'C_SD_LNCONS_SA', 'C_9010_LNCONS_SA', 'C_9050_LNCONS_SA', 'C_5010_LNCONS_SA', 'GINI', 'GINILN'}, s = 'Consumption Inequality';
     otherwise, s = name;
 end
 end
