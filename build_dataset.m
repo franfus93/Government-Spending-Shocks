@@ -20,6 +20,8 @@
 %  T5YFFM                 5-year Treasury yield less the federal funds rate         FRED-QD (T5YFFM)
 %  UNRATE, DEBT           unemployment rate; federal debt, % of GDP                 FRED-QD (UNRATE, GFDEGDQ188S)
 %  GS1, VIX               1-year Treasury yield; VIX                                FRED-QD (GS1, VIXCLSx)
+%  RR10                   Cleveland Fed 10-year real interest rate, last month of   REAINTRATREARAT10Y_monthly.csv
+%                         the quarter (from 1982Q1)                                 (FRED: REAINTRATREARAT10Y)
 %  HOURS, INV, TAX,       hours worked, investment, real federal receipts, real    FRED-QD (HOANBS, GPDIC1,
 %  RWAGE                  compensation per hour, 100 x log                          FGRECPTx, COMPRNFB)
 %  INFL                   quarterly PCE inflation, annualised                       FRED-QD (PCECTPI)
@@ -75,6 +77,10 @@ lp = log(fq('PCECTPI'));
 d.TB3MS = get(qkey, fq('TB3MS')); d.BAASPREAD = get(qkey, fq('BAA10YM')); d.T5YFFM = get(qkey, fq('T5YFFM'));
 d.UNRATE = get(qkey, fq('UNRATE')); d.DEBT = get(qkey, fq('GFDEGDQ188S'));
 d.GS1 = get(qkey, fq('GS1')); d.VIX = get(qkey, fq('VIXCLSx'));
+% Cleveland Fed 10-year real rate: the value for the last month of each quarter. The SPF forecasts,
+% which date the news, are collected in the middle of the second month, so the third-month rate
+% is observed after the news is out. Starts in 1982Q1.
+d.RR10 = sl_real_rate(fullfile(dat, 'REAINTRATREARAT10Y_monthly.csv'), key);
 d.HOURS = get(qkey, 100 * log(fq('HOANBS'))); d.INV = get(qkey, 100 * log(fq('GPDIC1')));
 d.TAX = get(qkey, 100 * log(fq('FGRECPTx'))); d.RWAGE = get(qkey, 100 * log(fq('COMPRNFB')));
 qinf = nan(size(lp)); qinf(4:end) = 400 * (lp(4:end) - lp(3:end-1)); d.INFL = get(qkey, qinf);
