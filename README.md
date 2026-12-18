@@ -11,8 +11,8 @@ MATLAB, with no toolbox. The scripts also run in GNU Octave. Run them from the r
 
 | Script | Model | Output in `Figures/` |
 |---|---|---|
-| `slides_bvar.m` | Bayesian VAR: government spending, fiscal news, real GDP, consumption, 1-year Treasury rate, unemployment rate, VIX, consumption inequality | `bvar_news.png`, `bvar_surprise.png` |
-| `slides_favar.m` | The same without the three macro variables, plus FRED-QD factors: as many as it takes for the model to be informationally sufficient at the 10% level | `favar_news.png`, `favar_surprise.png` |
+| `slides_bvar.m` | Bayesian VAR: government spending, fiscal news, real GDP, consumption, 1-year Treasury rate, VIX, consumption inequality | `bvar_news.png`, `bvar_surprise.png` |
+| `slides_favar.m` | The same without the two financial variables, plus FRED-QD factors: as many as it takes for the model to be informationally sufficient at the 10% level | `favar_news.png`, `favar_surprise.png` |
 
 Both print the median responses with 68% bands, the probability that inequality falls after a
 surprise shock, and the informational sufficiency test (Forni and Gambetti, 2014). The random
@@ -42,7 +42,7 @@ settings other than the main ones go to a subfolder of `Figures/` named after th
 | `TRIMMING` | `'pooled'` | `'quarter'` trims at the percentiles of each quarter |
 | `SPENDING`, `NEWS` | `'total'`, `'federal'` | `'federal'`, `'total'` |
 | `NEWS_MEASURE` | `'cleaned'` | `'raw'`, `'gdp_forecast'`, `'previous'`, `'greenbook'`, `'revision'`, `'revision_cleaned'` |
-| `EXTRAS` | 1-year rate, unemployment, VIX (BVAR); none (FAVAR) | any column of the data set or FRED-QD series |
+| `EXTRAS` | 1-year rate, VIX (BVAR); none (FAVAR) | any column of the data set or FRED-QD series |
 | `PRIOR`, `TIGHTNESS`, `LAGS`, `TREND` | Minnesota, 0.5, 4, no trend | see the scripts; `TIGHTNESS = 'optimal'` maximises the marginal likelihood |
 | `NF` (FAVAR) | `'auto'` | a number of factors from 0 to 6 |
 
