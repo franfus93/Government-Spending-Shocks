@@ -8,16 +8,17 @@
 %
 %  The model of slides_bvar.m is estimated with the 10-year real interest rate of the Federal
 %  Reserve Bank of Cleveland in place of the 1-year Treasury yield. The series starts in 1982,
-%  so the sample starts in 1982Q1. The cumulated real rate is the sum of the responses of the
-%  real rate from the impact quarter, divided by four (percentage points over years).
+%  so the sample starts in 1982Q1. A 10-year real rate is the average of the short-term real
+%  rates expected over the next ten years (plus a term premium): its response is therefore
+%  already a measure of the cumulated expected real rate of the model.
 %
 %  With REAL_RATE = 'var' the real rate is instead built inside the VAR: PCE inflation is
 %  added to the baseline model, and the real rate is the 1-year Treasury yield less the
 %  inflation that the VAR itself expects over the following four quarters.
 %
 %  Output: Figures/realrate_data.png, with the responses to the news shock (left) and to the
-%  surprise shock (right) of the real rate, of its cumulated value and of consumption
-%  inequality. The main numbers are printed.
+%  surprise shock (right) of the real rate and of consumption inequality. The main numbers
+%  are printed (also the cumulated response of the real rate, which is not drawn).
 %
 %  Run from the repository root:  >> realrate
 %  Needs no toolbox. Also runs in GNU Octave.
@@ -95,7 +96,9 @@ for h = [2 4 8 12 16]
 end
 
 %% figure
-if strcmp(REAL_RATE, 'cleveland'), LAB = {'10-Year Real Rate', 'Cumulated Real Rate', 'Consumption Inequality'};
-else, LAB = {'Real 1-Year Rate', 'Cumulated Real Rate', 'Consumption Inequality'};
+%  The 10-year real rate is already an average of the real rates expected over ten years, so it
+%  is shown as it is. The 1-year rate built in the VAR is shown with its cumulated value too.
+if strcmp(REAL_RATE, 'cleveland'), LAB = {'10-Year Real Rate', 'Consumption Inequality'}; k = [1 3];
+else, LAB = {'Real 1-Year Rate', 'Cumulated Real Rate', 'Consumption Inequality'}; k = [1 2 3];
 end
-sl_figure_shocks(P(1, :), P(2, :), LAB, {'News shock', 'Surprise shock'}, fullfile(base.out, 'realrate_data.png'), true);
+sl_figure_shocks(P(1, k), P(2, k), LAB, {'News shock', 'Surprise shock'}, fullfile(base.out, 'realrate_data.png'), true);
