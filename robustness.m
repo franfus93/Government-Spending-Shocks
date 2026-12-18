@@ -13,12 +13,11 @@
 %    robustness_measures.png  inequality measured by the 90-10 difference, by its two parts (the
 %                             90-50 and the 50-10 difference) and by the Gini: response of
 %                             inequality in each of the four models
-%    robustness_cleaning_previous.png, robustness_cleaning_greenbook.png,
-%    robustness_cleaning_gdp_forecast.png
-%                             the news variable cleaned in three other ways
+%    robustness_cleaning_previous.png, robustness_cleaning_greenbook.png
+%                             the news variable cleaned in two other ways
 %
 %  Output in Figures/. The main numbers of each check are printed.
-%  Nine models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
+%  Eight models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
 %  a smaller number of draws for a quick run).
 %
 %  Run from the repository root:  >> robustness
@@ -78,7 +77,7 @@ end
 sl_figure_shocks(N, S, M(:, 2)', SHOCKS, out('robustness_measures.png'), SAME_SCALE);
 
 %% 5. Other ways of cleaning the news variable: one figure for each
-C = {'previous', 'previous survey'; 'greenbook', 'Greenbook'; 'gdp_forecast', 'GDP forecast only'};
+C = {'previous', 'previous survey'; 'greenbook', 'Greenbook'};
 for i = 1:size(C, 1)
     fprintf('\n5. News variable cleaned with: %s\n', C{i, 2});
     v = o; v.NEWS_MEASURE = C{i, 1};
