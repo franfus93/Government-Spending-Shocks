@@ -12,8 +12,9 @@
 %  ordered first), the news shock the second.
 %
 %  The episodes are listed in the settings: add, remove or rename them there. The script
-%  prints the size of the shock in each of them, and the largest shocks of the sample, so that
-%  the list can be checked against the data.
+%  prints the size of the shock in each of them and the largest shocks of the sample, so that
+%  the list can be checked against the data, and the standard deviation of each shock before
+%  and from 1990 (the news shock is more volatile in the 1980s).
 %
 %  Output: Figures/shocks.png (news shock above, in blue; surprise shock below, in red).
 %
@@ -41,17 +42,15 @@ o.LAGS = 4;
 o.TREND = false;
 
 %  The episodes: year, quarter, description. They are numbered in this order in the figure.
+%  Only the news shock has episodes: a surprise shock is the part of spending in the quarter
+%  that was not predicted, which mostly reflects the timing of outlays and not dated events.
+%  To mark episodes for the surprise shock too, list them in SURPRISE_EPISODES in the same way.
 NEWS_EPISODES = { ...
-    1983 1 'Defence build-up of the Reagan administration'; ...
     1986 1 'Emergency Deficit Control Act (Gramm-Rudman-Hollings)'; ...
     1989 4 'Fall of the Berlin Wall'; ...
     2001 4 'September 11 attacks and war in Afghanistan'; ...
-    2009 1 'American Recovery and Reinvestment Act'};
-SURPRISE_EPISODES = { ...
-    1983 4 'Cuts to non-defence spending under the Reagan administration'; ...
-    1994 3 'Increase in military procurement'; ...
-    2011 3 'Budget Control Act'; ...
-    2013 1 'Sequestration'};
+    2008 4 'Fiscal stimulus in response to the financial crisis'};
+SURPRISE_EPISODES = cell(0, 3);
 %% ---------------------------------------------------------------------------
 
 [d, cfg, extras] = sl_setup(root, o, 0);
@@ -79,6 +78,8 @@ for s = 1:2
     fprintf('%s shock: the eight largest of the sample\n ', S{s, 3});
     for i = ix(1:8)', fprintf(' %dQ%d %+.2f;', yr(i), q(i), x(i)); end
     fprintf('\n');
+    fprintf('%s shock: standard deviation %.2f before 1990 and %.2f from 1990; %d of the %d shocks above two standard deviations are before 1990\n', ...
+        S{s, 3}, std(x(yr < 1990)), std(x(yr >= 1990)), sum(abs(x) > 2 & yr < 1990), sum(abs(x) > 2));
 end
 
 %% figure
