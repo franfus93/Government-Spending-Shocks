@@ -4,16 +4,16 @@
 %  (Dhamija, Fusari and Tara)
 %
 %  One figure for the data section: the growth of federal spending that the Survey of
-%  Professional Forecasters expects over the next four quarters, F(1,4), before and after it is
-%  cleaned of the forecasters' outlook for GDP growth, with the NBER recessions and the main
-%  fiscal episodes of the sample.
+%  Professional Forecasters expects over the next four quarters, F(1,4), cleaned of the
+%  forecasters' outlook for GDP growth, with the NBER recessions. With RAW = true the series
+%  before the cleaning is added; with EVENTS = true the main fiscal episodes are marked.
 %
 %  The series are read from Data/dataset.csv (written by build_dataset.m) and cleaned as in
 %  slides_bvar.m (sl_load_data.m). Nothing else is estimated here.
 %
-%  Both series are divided by four, so that they read as the average annualised growth rate
-%  expected over the next four quarters, in per cent. The raw series is shown as a deviation
-%  from its sample mean, to be comparable with the cleaned one, which has mean zero.
+%  The series is divided by four, so that it reads as the average annualised growth rate
+%  expected over the next four quarters, in per cent. It has mean zero by construction; the raw
+%  series is shown as a deviation from its sample mean, to be comparable.
 %
 %  Output: Figures/news_series.png
 %
@@ -28,9 +28,9 @@ addpath(fullfile(root, 'Functions', 'slides'));
 SAMPLE = [1981 4; 2019 4];      % first and last quarter: [year quarter; year quarter]. The cleaning
                                 % regression is estimated on this sample, as in slides_bvar.m
 NEWS = 'federal';               % 'federal' or 'total': which SPF spending forecast
-RAW = true;                     % true: show also the series before the cleaning
+RAW = false;                    % true: show also the series before the cleaning (pale line)
 RECESSIONS = true;              % true: shade the NBER recessions
-EVENTS = true;                  % true: mark the main fiscal episodes
+EVENTS = false;                 % true: mark the main fiscal episodes along the top
 COLOUR = [0.11 0.31 0.55];      % colour of the cleaned series
 %% ---------------------------------------------------------------------------
 
@@ -42,9 +42,11 @@ fprintf('correlation between the raw and the cleaned series: %.2f\n', c(1, 2));
 
 %% figure
 f = sl_fig_open(9, 4.4, 'news_series');
-axes('Position', [0.10 0.11 0.87 0.76]); hold on;
+if RAW, h = 0.76; else, h = 0.85; end                % room for the legend only if it is drawn
+axes('Position', [0.10 0.11 0.87 h]); hold on;
 if RAW, lo = min([raw; cl]); hi = max([raw; cl]); else, lo = min(cl); hi = max(cl); end
-pad = 0.10 * (hi - lo); yl = [lo - pad, hi + 1.8 * pad];          % room for the labels at the top
+pad = 0.10 * (hi - lo); yl = [lo - pad, hi + pad];
+if EVENTS, yl(2) = hi + 1.8 * pad; end                % room for the labels at the top
 if RECESSIONS                                        % NBER peaks and troughs, as year + (quarter - 1) / 4
     R = [1980.00 1980.50; 1981.50 1982.75; 1990.50 1991.00; 2001.00 2001.75; 2007.75 2009.25; 2019.75 2020.25];
     for i = 1:size(R, 1)
@@ -58,7 +60,7 @@ if RAW, plot(tq, raw, '-', 'Color', pale, 'LineWidth', 1.4); end
 plot(tq, cl, '-', 'Color', COLOUR, 'LineWidth', 2.2);
 if EVENTS                                            % date (year + (quarter - 1) / 4) and label
     E = {1984.25, 'Reagan build-up'; 1992.50, 'End of Cold War'; 2002.25, 'War on Terror'; ...
-         2009.25, 'ARRA'; 2013.00, 'Sequester'; 2017.75, 'Budget Act'};
+         2008.50, 'ARRA'; 2012.90, 'Budget Control Act'; 2018.10, 'Budget Act'};
     for i = 1:size(E, 1)
         if E{i, 1} < tq(1) || E{i, 1} > tq(end), continue; end
         text(E{i, 1}, hi + 1.0 * pad, E{i, 2}, 'FontName', 'Times', 'FontSize', 11, ...

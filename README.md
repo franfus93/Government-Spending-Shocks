@@ -15,7 +15,7 @@ MATLAB, with no toolbox. The scripts also run in GNU Octave. Run them from the r
 | `slides_favar.m` | The same without the two financial variables, plus FRED-QD factors: as many as it takes for the model to be informationally sufficient at the 10% level | `favar_news.png`, `favar_surprise.png` |
 | `slides_regime.m` | The BVAR estimated separately for the monetary-led and the fiscal-led policy mix, 1981Q4-2025Q2. The regimes come from Markov-switching policy rules | `1981Q4-2025Q2/regime_probabilities.png`, `regime_news.png`, `regime_surprise.png` |
 | `figure_inequality.m` | No model: the inequality series of the paper, with its moving average and the NBER recessions | `inequality_series.png` |
-| `figure_news.m` | No model: the fiscal news series before and after the cleaning, with the NBER recessions and the main fiscal episodes | `news_series.png` |
+| `figure_news.m` | No model: the fiscal news series, with the NBER recessions | `news_series.png` |
 
 The first two print the median responses with 68% bands, the probability that inequality falls after a
 surprise shock, and the informational sufficiency test (Forni and Gambetti, 2014). The random
