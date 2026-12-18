@@ -1,0 +1,44 @@
+function [residual, T_order, T] = dynamic_resid(y, x, params, steady_state, T_order, T)
+if nargin < 6
+    T_order = -1;
+    T = NaN(4, 1);
+end
+[T_order, T] = TANKcodes_March2026.sparse.dynamic_resid_tt(y, x, params, steady_state, T_order, T);
+residual = NaN(36, 1);
+    residual(1) = (y(39)+y(53)+params(24)*y(49)) - (params(24)*(y(49)+y(50))+(1+y(19))/y(46)*y(17)+y(47)*y(42)-y(68));
+    residual(2) = (params(19)*(1+y(55))*T(1)*T(2)) - (1);
+    residual(3) = (y(49)) - (params(19)*T(1)*(y(85)+y(86)));
+    residual(4) = (y(39)*T(3)) - (y(47));
+residual(5) = y(44);
+    residual(6) = (T(4)*y(38)) - (y(47));
+    residual(7) = (y(56)) - (y(43));
+    residual(8) = (y(48)) - (y(47));
+    residual(9) = (y(46)*(y(46)-1)) - (params(19)*T(1)*y(82)*(y(82)-1)+y(43)*params(10)/params(42)*(y(48)-(params(10)-1)/params(10)));
+    residual(10) = (y(50)) - (y(56)-y(47)*y(43));
+    residual(11) = (y(54)) - ((1+y(19))/y(46)*y(18)+y(51)-y(52));
+    residual(12) = (y(64)) - ((y(52)-params(55))/params(55));
+    residual(13) = (y(64)) - (params(11)*y(24)+params(57)*y(59));
+    residual(14) = (y(40)) - (y(38)*params(13)+y(39)*(1-params(13)));
+    residual(15) = (y(43)) - (y(41)*params(13)+y(42)*(1-params(13)));
+    residual(16) = (y(52)) - (params(13)*y(67)+y(68)*(1-params(13)));
+    residual(17) = (y(67)) - (y(52));
+    residual(18) = (y(56)) - (y(51)+y(40));
+residual(19) = y(45);
+    residual(20) = (y(58)) - ((1+y(55))/y(82)-1);
+    residual(21) = (y(59)) - ((y(51)-params(45))/params(45));
+    residual(22) = (y(60)) - ((y(54)-params(44))/params(44));
+    residual(23) = (y(61)) - (y(38)/y(39));
+    residual(24) = (y(59)) - (params(36)*y(23)+x(1)+y(36));
+    residual(25) = (log((1+y(55))/(1+params(27)))) - (params(59)*log((1+y(19))/(1+params(27)))+(1-params(59))*(params(3)*log(y(46)/params(23))+params(58)*log(y(56)/params(41))));
+residual(26) = y(57);
+    residual(27) = (y(54)) - (y(53)*(1-params(13)));
+    residual(28) = (y(62)) - (y(41)/y(42));
+    residual(29) = (y(63)) - (y(39)/y(38));
+residual(30) = y(65);
+residual(31) = y(66);
+    residual(32) = (y(37)) - (log(y(54)));
+    residual(33) = (y(69)) - (x(2));
+    residual(34) = (y(70)) - (y(33));
+    residual(35) = (y(71)) - (y(34));
+    residual(36) = (y(72)) - (y(35));
+end
