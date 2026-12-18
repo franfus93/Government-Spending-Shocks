@@ -1,0 +1,5 @@
+# files written by Dynare when model_figures.m runs
+/tank/
+/+tank/
+*.log
+*.mat

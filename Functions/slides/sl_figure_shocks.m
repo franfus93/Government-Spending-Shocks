@@ -1,4 +1,4 @@
-function sl_figure_shocks(A, B, labels, names, file, same)
+function sl_figure_shocks(A, B, labels, names, file, same, vline)
 % SL_FIGURE_SHOCKS  Impulse responses to two shocks side by side: one row per variable, the
 %   first shock in the left column and the second in the right one. Median and 68% band.
 %   A, B    cell arrays of draws x horizons arrays, one per variable (first and second shock)
@@ -7,7 +7,10 @@ function sl_figure_shocks(A, B, labels, names, file, same)
 %   file    output PNG
 %   same    optional, true (default) to give the two panels of a row the same vertical axis,
 %           so that the sizes of the two responses can be compared
+%   vline   optional, [left right]: horizon at which a dotted vertical line is drawn in each
+%           column (NaN for none). With one draw per variable only the line is drawn (no band).
 if nargin < 6 || isempty(same), same = true; end
+if nargin < 7 || isempty(vline), vline = [NaN NaN]; end
 nr = numel(labels); w = 9; hgt = 2.05 * nr + 0.5;
 [~, nm] = fileparts(file); fig = sl_fig_open(w, hgt, nm);
 ml = 1.00 / w; mr = 0.15 / w; mt = 0.50 / hgt; mb = 0.40 / hgt; gx = 0.60 / w; gy = 0.38 / hgt;
@@ -27,6 +30,7 @@ for i = 1:nr
         h = 0:size(q{c}, 2) - 1;
         fill([h, fliplr(h)], [q{c}(3, :), fliplr(q{c}(1, :))], PALE, 'EdgeColor', 'none'); hold on;
         plot([h(1) h(end)], [0 0], '-', 'Color', [0.45 0.45 0.45], 'LineWidth', 0.6);
+        if ~isnan(vline(c)), plot([vline(c) vline(c)], lim(c, :), ':', 'Color', [0.35 0.35 0.35], 'LineWidth', 1.0); end
         plot(h, q{c}(2, :), '-', 'Color', DARK, 'LineWidth', 2.0); hold off;
         xlim([h(1) h(end)]); if lim(c, 2) > lim(c, 1), ylim(lim(c, :)); end
         set(gca, 'XTick', 0:4:h(end), 'FontName', 'Times', 'FontSize', 13, 'Box', 'off', 'TickDir', 'out', 'Layer', 'top');
