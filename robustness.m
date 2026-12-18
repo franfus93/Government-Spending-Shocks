@@ -10,7 +10,7 @@
 %    robustness_favar.png     the 1-year rate and the VIX replaced by FRED-QD factors, added one at
 %                             a time until the model is informationally sufficient (slides_favar.m)
 %    robustness_prior.png     flat prior instead of the Minnesota prior
-%    robustness_measures.png  inequality measured by the 90-10 difference, by its two parts (the
+%    robustness_inequality.png  inequality measured by the 90-10 difference, by its two parts (the
 %                             90-50 and the 50-10 difference) and by the Gini: response of
 %                             inequality in each of the four models
 %    robustness_cleaning_previous.png, robustness_cleaning_greenbook.png
@@ -74,7 +74,7 @@ for i = 1:4
     R = sl_run_var(root, v);
     N{i} = R.news{pick(R, {'INEQ'})}; S{i} = R.sur{pick(R, {'INEQ'})};
 end
-sl_figure_shocks(N, S, M(:, 2)', SHOCKS, out('robustness_measures.png'), SAME_SCALE);
+sl_figure_shocks(N, S, M(:, 2)', SHOCKS, out('robustness_inequality.png'), SAME_SCALE);
 
 %% 5. Other ways of cleaning the news variable: one figure for each
 C = {'previous', 'previous survey'; 'greenbook', 'Greenbook'};
