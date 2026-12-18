@@ -10,15 +10,14 @@
 %    robustness_favar.png     the 1-year rate and the VIX replaced by FRED-QD factors, added one at
 %                             a time until the model is informationally sufficient (slides_favar.m)
 %    robustness_prior.png     flat prior instead of the Minnesota prior
-%    robustness_measures.png  inequality measured by the 90-10 difference and by the Gini:
-%                             response of inequality in each of the two models
-%    robustness_split.png     the 90-50 and the 50-10 difference: response of inequality
-%    robustness_cleaning_previous.png, robustness_cleaning_greenbook.png,
-%    robustness_cleaning_gdp_forecast.png
-%                             the news variable cleaned in three other ways
+%    robustness_inequality.png  inequality measured by the 90-10 difference, by its two parts (the
+%                             90-50 and the 50-10 difference) and by the Gini: response of
+%                             inequality in each of the four models
+%    robustness_cleaning_previous.png, robustness_cleaning_greenbook.png
+%                             the news variable cleaned in two other ways
 %
 %  Output in Figures/. The main numbers of each check are printed.
-%  Nine models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
+%  Eight models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
 %  a smaller number of draws for a quick run).
 %
 %  Run from the repository root:  >> robustness
@@ -66,8 +65,8 @@ R = sl_run_var(root, v);
 k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
 sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out('robustness_prior.png'), SAME_SCALE);
 
-%% 3. Other measures of inequality, and 4. the two halves of the distribution
-M = {'9010', '90-10 Difference'; 'gini', 'Gini Coefficient'; '9050', '90-50 Difference'; '5010', '50-10 Difference'};
+%% 3-4. Other measures of inequality, and the two halves of the distribution
+M = {'9010', '90-10 Difference'; '9050', '90-50 Difference'; '5010', '50-10 Difference'; 'gini', 'Gini Coefficient'};
 N = cell(1, 4); S = cell(1, 4);
 for i = 1:4
     fprintf('\n3-4. Inequality measured by: %s\n', lower(M{i, 2}));
@@ -75,11 +74,10 @@ for i = 1:4
     R = sl_run_var(root, v);
     N{i} = R.news{pick(R, {'INEQ'})}; S{i} = R.sur{pick(R, {'INEQ'})};
 end
-sl_figure_shocks(N(1:2), S(1:2), M(1:2, 2)', SHOCKS, out('robustness_measures.png'), SAME_SCALE);
-sl_figure_shocks(N(3:4), S(3:4), M(3:4, 2)', SHOCKS, out('robustness_split.png'), SAME_SCALE);
+sl_figure_shocks(N, S, M(:, 2)', SHOCKS, out('robustness_inequality.png'), SAME_SCALE);
 
 %% 5. Other ways of cleaning the news variable: one figure for each
-C = {'previous', 'previous survey'; 'greenbook', 'Greenbook'; 'gdp_forecast', 'GDP forecast only'};
+C = {'previous', 'previous survey'; 'greenbook', 'Greenbook'};
 for i = 1:size(C, 1)
     fprintf('\n5. News variable cleaned with: %s\n', C{i, 2});
     v = o; v.NEWS_MEASURE = C{i, 1};
