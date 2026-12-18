@@ -26,6 +26,7 @@ switch name
     case 'SP500', s = 'S&P 500 (real)';
     case 'OIL', s = 'Oil Price (real)';
     case 'GS1', s = '1-Year Treasury Rate';
+    case 'RR10', s = '10-Year Real Rate';
     case 'VIX', s = 'VIX';
     case {'INEQ'}, s = 'Consumption Inequality';
     otherwise, s = name;
