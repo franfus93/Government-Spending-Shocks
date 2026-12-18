@@ -5,8 +5,7 @@
 %
 %  Each check changes one thing in the model of slides_bvar.m and draws the responses to the
 %  news shock (left column) and to the surprise shock (right column), in the style of the
-%  main figure of the paper. One figure per section of the appendix (the last one shows the
-%  news shock only, which is the one that the cleaning changes):
+%  main figure of the paper:
 %
 %    robustness_favar.png     the 1-year rate and the VIX replaced by FRED-QD factors, added one at
 %                             a time until the model is informationally sufficient (slides_favar.m)
@@ -14,8 +13,9 @@
 %    robustness_measures.png  inequality measured by the 90-10 difference and by the Gini:
 %                             response of inequality in each of the two models
 %    robustness_split.png     the 90-50 and the 50-10 difference: response of inequality
-%    robustness_cleaning.png  the news variable cleaned in three other ways: responses of
-%                             consumption (left) and of inequality (right) to the news shock
+%    robustness_cleaning_previous.png, robustness_cleaning_greenbook.png,
+%    robustness_cleaning_gdp_forecast.png
+%                             the news variable cleaned in three other ways
 %
 %  Output in Figures/. The main numbers of each check are printed.
 %  Nine models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
@@ -78,13 +78,12 @@ end
 sl_figure_shocks(N(1:2), S(1:2), M(1:2, 2)', SHOCKS, out('robustness_measures.png'), SAME_SCALE);
 sl_figure_shocks(N(3:4), S(3:4), M(3:4, 2)', SHOCKS, out('robustness_split.png'), SAME_SCALE);
 
-%% 5. Other ways of cleaning the news variable: responses to the news shock
-C = {'previous', 'Previous Survey'; 'greenbook', 'Greenbook'; 'gdp_forecast', 'GDP Forecast Only'};
-NC = cell(1, 3); NI = cell(1, 3);
+%% 5. Other ways of cleaning the news variable: one figure for each
+C = {'previous', 'previous survey'; 'greenbook', 'Greenbook'; 'gdp_forecast', 'GDP forecast only'};
 for i = 1:size(C, 1)
-    fprintf('\n5. News variable cleaned with: %s\n', lower(C{i, 2}));
+    fprintf('\n5. News variable cleaned with: %s\n', C{i, 2});
     v = o; v.NEWS_MEASURE = C{i, 1};
     R = sl_run_var(root, v);
-    NC{i} = R.news{pick(R, {'C_ndsv'})}; NI{i} = R.news{pick(R, {'INEQ'})};
+    k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
+    sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out(['robustness_cleaning_' C{i, 1} '.png']), SAME_SCALE);
 end
-sl_figure_shocks(NC, NI, C(:, 2)', {'Consumption', 'Consumption inequality'}, out('robustness_cleaning.png'), false);
