@@ -11,7 +11,7 @@ MATLAB, with no toolbox. The scripts also run in GNU Octave. Run them from the r
 
 | Script | Model | Output in `Figures/` |
 |---|---|---|
-| `slides_bvar.m` | Bayesian VAR: government spending, fiscal news, real GDP, consumption, 1-year Treasury rate, VIX, consumption inequality | `bvar_news.png`, `bvar_surprise.png` |
+| `slides_bvar.m` | Bayesian VAR: government spending, fiscal news, real GDP, consumption, 1-year Treasury rate, VIX, consumption inequality | `bvar_news.png`, `bvar_surprise.png`, `bvar_main.png` (the two shocks side by side, main variables) |
 | `slides_favar.m` | The same without the two financial variables, plus FRED-QD factors: as many as it takes for the model to be informationally sufficient at the 10% level | `favar_news.png`, `favar_surprise.png` |
 | `slides_regime.m` | The BVAR estimated separately for the monetary-led and the fiscal-led policy mix, 1981Q4-2025Q2. The regimes come from Markov-switching policy rules | `1981Q4-2025Q2/regime_probabilities.png`, `regime_news.png`, `regime_surprise.png` |
 | `figure_inequality.m` | No model: the inequality series of the paper, with its moving average and the NBER recessions | `inequality_series.png` |
