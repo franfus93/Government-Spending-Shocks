@@ -2,7 +2,7 @@
 %
 %  "Fiscal anticipation and consumption inequality" (Dhamija, Fusari and Tara)
 %
-%  Writes Data/dataset.csv, 1980Q1 to the latest quarter in the sources. Every VAR script reads
+%  Writes Data/dataset.csv, 1980Q1 to the latest quarter in the sources. slides_bvar.m and slides_favar.m read
 %  this file (Functions/slides/sl_load_data.m). Rerun it after updating a source file.
 %
 %  Column                 Content                                                    Source file in Data/
@@ -15,14 +15,11 @@
 %                                                                                   nominal GDP from FRED-QD
 %  x10YBOND, FED_FUNDS    10-year Treasury yield, federal funds rate                FRED-QD (GS10, FEDFUNDS)
 %  CSCICP03USM665S        OECD consumer confidence (ends 2023Q4, discontinued)      CSCICP03USM665S.csv
-%  CONF_data              the column with that name in Data/data.xlsx. It is mis-   csv/data.csv
-%                         dated: MONTHLY values for October 1981 to June 1994, one
-%                         per quarterly row. Kept only to reproduce the slides.
 %  UMCSENT                Michigan consumer sentiment                               FRED-QD (UMCSENTx)
-%  YOY_PCE                year-on-year PCE inflation                                FRED-QD (PCECTPI)
 %  TB3MS, BAASPREAD       3-month Treasury bill rate; Baa yield less 10-year yield  FRED-QD (TB3MS, BAA10YM)
 %  T5YFFM                 5-year Treasury yield less the federal funds rate         FRED-QD (T5YFFM)
 %  UNRATE, DEBT           unemployment rate; federal debt, % of GDP                 FRED-QD (UNRATE, GFDEGDQ188S)
+%  GS1, VIX               1-year Treasury yield; VIX                                FRED-QD (GS1, VIXCLSx)
 %  HOURS, INV, TAX,       hours worked, investment, real federal receipts, real    FRED-QD (HOANBS, GPDIC1,
 %  RWAGE                  compensation per hour, 100 x log                          FGRECPTx, COMPRNFB)
 %  INFL                   quarterly PCE inflation, annualised                       FRED-QD (PCECTPI)
@@ -35,32 +32,16 @@
 %  FY, nY, FY_prev        the same for real GDP growth; FY_prev is FY of the        csv/spf_mean_rgdp_growth.csv
 %                         previous survey round
 %  FY_gb                  Greenbook forecast of GDP growth, same horizon (to 2019)  csv/greenbook_grgdp.csv
-%  RR10, RR1              Cleveland Fed 10-year and 1-year real rates, last month   REAINTRATREARAT*_monthly.csv
-%                         of the quarter
-%  SD_s1, P9010_s1,       consumption inequality rebuilt by cex_inequality.m, times   Tables/cex_inequality.csv
-%  P9050_s1, P5010_s1,    100 (to 2025Q2), with services counted once: the series
-%  GINI_s1                the VAR scripts use
-%  ..._cex                the same with the authors' consumption measure, in which
-%                         services count twice
-%  ..._nodur              without small durables (furniture and household equipment,
-%                         entertainment equipment, jewellery)
-%  ..._rd                 with the survey-redesign quarters 1996Q1 and 2005Q1 also
-%                         replaced by the mean of their neighbours
-%                         (the suffixes combine, e.g. SD_s1_nodur_rd, SD_nodur_rd)
-%  ..._np                 all households with three months in the quarter, also those not
-%                         observed in the previous quarter (in place of _rd)
-%  ..._tq                 trimmed to the 1st and 99th percentiles of each quarter
-%                         (e.g. SD_s1_np, SD_s1_rd_tq, SD_s1_np_tq)
-%  SD_data, P9010_data,   the inequality series of Data/data.xlsx (to 2019Q4)       csv/data.csv
-%  P9050_data, P5010_data,
-%  GINI_data              (GINI_data is the Gini of LOG consumption times 1000)
-%  GINILN_...             the Gini of LOG consumption times 1000, for every series above:      Tables/cex_inequality.csv,
-%                         GINILN_s1, GINILN_cex, ..., GINILN_data, GINILN_mm, GINILN_rep       csv/data.csv
-%  SD_rep, P9010_rep, ...  the series of Mangiante and Meichtry (those of data.xlsx)    Tables/cex_inequality.csv
-%                         reproduced from the household files, to 2025Q2             (columns _mm)
-%  SD_mm, P9010_mm, ...   the series of data.xlsx to 2019Q4, continued to 2025Q2 with   csv/data.csv,
-%                         the reproduction shifted by the mean gap between the two      Tables/cex_inequality.csv
-%                         over 2013Q2-2019Q4
+%  SD, P9010, P9050,      consumption inequality built by cex_inequality.m, times 100      Tables/cex_inequality.csv
+%  P5010, GINI            (to 2025Q2): standard deviation of log consumption, 90-10, 90-50
+%                         and 50-10 gaps of log consumption, Gini of consumption.
+%  GINILN                 Gini of log consumption, times 1000
+%  ..._nodur              the same without small durables (furniture and household
+%                         equipment, entertainment equipment, jewellery)
+%  ..._np                 with all the households that have three months in the quarter,
+%                         also those not observed in the previous quarter
+%  ..._tq                 with consumption trimmed to the 1st and 99th percentiles of each
+%                         quarter (the suffixes combine: SD_nodur_np_tq)
 %
 %  Run from the repository root:  >> build_dataset
 %  Needs no toolbox. Also runs in GNU Octave.
@@ -90,10 +71,10 @@ d.C_ndsv = get(qkey, 100 * log(fq('PCNDx') + fq('PCESVx')));
 d.x10YBOND = get(qkey, fq('GS10'));
 d.FED_FUNDS = get(qkey, fq('FEDFUNDS'));
 d.UMCSENT = get(qkey, fq('UMCSENTx'));
-lp = log(fq('PCECTPI')); yoy = nan(size(lp)); yoy(7:end) = 100 * (lp(7:end) - lp(3:end-4));
-d.YOY_PCE = get(qkey, yoy);
+lp = log(fq('PCECTPI'));
 d.TB3MS = get(qkey, fq('TB3MS')); d.BAASPREAD = get(qkey, fq('BAA10YM')); d.T5YFFM = get(qkey, fq('T5YFFM'));
 d.UNRATE = get(qkey, fq('UNRATE')); d.DEBT = get(qkey, fq('GFDEGDQ188S'));
+d.GS1 = get(qkey, fq('GS1')); d.VIX = get(qkey, fq('VIXCLSx'));
 d.HOURS = get(qkey, 100 * log(fq('HOANBS'))); d.INV = get(qkey, 100 * log(fq('GPDIC1')));
 d.TAX = get(qkey, 100 * log(fq('FGRECPTx'))); d.RWAGE = get(qkey, 100 * log(fq('COMPRNFB')));
 qinf = nan(size(lp)); qinf(4:end) = 400 * (lp(4:end) - lp(3:end-1)); d.INFL = get(qkey, qinf);
@@ -139,63 +120,14 @@ d.F_TOTAL = get(lk, ft); d.N_TOTAL = get(lk, nt);
 [gk, gb] = sl_greenbook_gdp(fullfile(dat, 'csv', 'greenbook_grgdp.csv'));
 d.FY_gb = get(gk, gb);
 
-% ---- Cleveland Fed real rates: the value for the LAST month of each quarter. SPF forecasts, which
-%      date the news, are collected in the middle of the quarter's second month, so the third-month
-%      rate is observed after the news is out.
-d.RR10 = sl_real_rate(fullfile(dat, 'REAINTRATREARAT10Y_monthly.csv'), key);
-d.RR1  = sl_real_rate(fullfile(dat, 'REAINTRATREARAT1YE_monthly.csv'), key);
-
-% ---- consumption inequality: rebuilt series (x 100) and the series of data.xlsx
+% ---- consumption inequality (cex_inequality.m): every version, under the suffix of the table
 X = sl_read_csv(fullfile(root, 'Tables', 'cex_inequality.csv'));
 xk = 4 * sl_col(X, 'year') + sl_col(X, 'quarter');
-O = sl_read_csv(fullfile(dat, 'csv', 'data.csv'));
-ok = 4 * sl_col(O, 'YEAR') + sl_col(O, 'QUARTER');
-P = {'SD', 'sd_ln_sa', 'C_SD_LNCONS_SA'; 'P9010', 'p9010_ln_sa', 'C_9010_LNCONS_SA'; 'P9050', 'p9050_ln_sa', 'C_9050_LNCONS_SA'; ...
-     'P5010', 'p5010_ln_sa', 'C_5010_LNCONS_SA'; 'GINI', 'gini_sa', 'GINI'};
-% the eight versions of the rebuilt series: column suffix in the table, suffix in the data set
-VERS = {'', '_cex'; '_rd', '_cex_rd'; '_nodur', '_nodur'; '_nodur_rd', '_nodur_rd'; ...
-        '_s1', '_s1'; '_s1_rd', '_s1_rd'; '_s1_nodur', '_s1_nodur'; '_s1_nodur_rd', '_s1_nodur_rd'};
-% all households instead of those also observed in the previous quarter (_np, in place of _rd),
-% and trimming within each quarter (_tq)
-NP = VERS(1:2:end, :); for v = 1:size(NP, 1), NP{v, 1} = [NP{v, 1} '_np']; NP{v, 2} = [NP{v, 2} '_np']; end
-VERS = [VERS; NP]; TQ = VERS; for v = 1:size(TQ, 1), TQ{v, 1} = [TQ{v, 1} '_tq']; TQ{v, 2} = [TQ{v, 2} '_tq']; end
-VERS = [VERS; TQ];
-for v = 1:size(VERS, 1)
-    for j = 1:size(P, 1), d.([P{j, 1} VERS{v, 2}]) = 100 * get(xk, sl_col(X, strrep(P{j, 2}, '_sa', [VERS{v, 1} '_sa']))); end
+P = {'SD', 'sd_ln', 100; 'P9010', 'p9010_ln', 100; 'P9050', 'p9050_ln', 100; 'P5010', 'p5010_ln', 100; 'GINI', 'gini', 100; 'GINILN', 'gini_ln', 1000};
+VERS = {''; '_nodur'; '_np'; '_nodur_np'; '_tq'; '_nodur_tq'; '_np_tq'; '_nodur_np_tq'};
+for v = 1:numel(VERS)
+    for j = 1:size(P, 1), d.([P{j, 1} VERS{v}]) = P{j, 3} * get(xk, sl_col(X, [P{j, 2} VERS{v} '_sa'])); end
 end
-for j = 1:size(P, 1), d.([P{j, 1} '_data']) = get(ok, sl_col(O, P{j, 3})); end
-d.CONF_data = get(ok, sl_col(O, 'CSCICP03USM665S'));
-
-% ---- the series of Mangiante and Meichtry (those of data.xlsx, to 2019Q4)
-%      _rep: this project's reproduction of them from the household files (cex_inequality.m,
-%            columns _mm), to 2025Q2.
-%      _mm:  the series of data.xlsx to 2019Q4, continued with the reproduction, shifted by the
-%            mean gap between the two over 2013Q2-2019Q4 so that there is no jump in 2020Q1.
-UNIT = [1 1 1 0.01 1];                          % units of the data.xlsx series relative to the rebuilt ones
-for j = 1:size(P, 1), d.([P{j, 1} '_rep']) = UNIT(j) * 100 * get(xk, sl_col(X, strrep(P{j, 2}, '_sa', '_mm_sa'))); end
-% the Gini of data.xlsx is the Gini of LOG consumption times 1000. It is compared and continued
-% with the same measure of the reproduction; GINI_rep is set back to the Gini of consumption below
-d.GINI_rep = 1000 * get(xk, sl_col(X, 'gini_ln_mm_sa'));
-CHAIN = [4 * 2013 + 2, 4 * 2019 + 4];           % quarters over which the gap is measured
-fprintf('series of data.xlsx and their reproduction, 1981Q4-2019Q4; gap over 2013Q2-2019Q4 used to continue them\n');
-for j = 1:size(P, 1)
-    old = d.([P{j, 1} '_data']); new = d.([P{j, 1} '_rep']);
-    both = ~isnan(old) & ~isnan(new); ca = corrcoef(old(both), new(both));
-    w = key >= CHAIN(1) & key <= CHAIN(2);
-    gap = mean(old(w) - new(w)); res = old(w) - new(w) - gap;
-    mm = old; ext = key > CHAIN(2) & ~isnan(new); mm(ext) = new(ext) + gap;
-    d.([P{j, 1} '_mm']) = mm;
-    fprintf('  %-6s correlation %.3f, mean gap %+.3f | 2013Q2-2019Q4: gap %+.3f (standard deviation %.3f)\n', P{j, 1}, ca(1, 2), mean(old(both) - new(both)), gap, std(res));
-end
-
-% ---- the Gini of LOG consumption (times 1000) under its own name, GINILN, for every series:
-%      the eight rebuilt versions, the series of data.xlsx (its column GINI is this measure), the
-%      same continued after 2019Q4, and the reproduction. GINI_rep becomes the Gini of consumption
-%      of the reproduction (times 100), so that GINI_<version> is always the Gini of consumption,
-%      except GINI_data and GINI_mm, which keep the content of data.xlsx.
-for v = 1:size(VERS, 1), d.(['GINILN' VERS{v, 2}]) = 1000 * get(xk, sl_col(X, ['gini_ln' VERS{v, 1} '_sa'])); end
-d.GINILN_data = d.GINI_data; d.GINILN_mm = d.GINI_mm; d.GINILN_rep = d.GINI_rep;
-d.GINI_rep = 100 * get(xk, sl_col(X, 'gini_mm_sa'));
 
 % ---- write, and report the span of each series
 names = fieldnames(d); T = numel(key);
@@ -214,14 +146,4 @@ fprintf('written: %s (%d quarters)\n', out, T);
 for j = 3:numel(names)
     k = find(~isnan(d.(names{j})));
     fprintf('  %-18s %dQ%d to %dQ%d\n', names{j}, d.YEAR(k(1)), d.QUARTER(k(1)), d.YEAR(k(end)), d.QUARTER(k(end)));
-end
-
-% ---- compare with the earlier data file on its sample (1981Q4-2019Q4)
-fprintf('\ncompared with Data/csv/data.csv, 1981Q4-2019Q4 (correlation, largest gap after removing the mean gap)\n');
-CMP = {'GOV_TOTAL', 'FEDGOV'; 'GDP', 'GDP'; 'CONS', 'CONS'; 'SUR', 'SUR'; 'x10YBOND', 'x10YBOND'; 'FED_FUNDS', 'FED_FUNDS'; ...
-       'CSCICP03USM665S', 'CSCICP03USM665S'; 'F', 'F'; 'N', 'N'};
-for j = 1:size(CMP, 1)
-    a = d.(CMP{j, 1}); b = get(ok, sl_col(O, CMP{j, 2})); k = ~isnan(a) & ~isnan(b);
-    cc = corrcoef(a(k), b(k)); g = a(k) - b(k);
-    fprintf('  %-18s %.6f   %.4f   (mean gap %+.4f)\n', CMP{j, 1}, cc(1, 2), max(abs(g - mean(g))), mean(g));
 end
