@@ -23,14 +23,17 @@
 %
 %  Output in Figures/. The main numbers are printed.
 %
-%  Needs Dynare on the path (written with Dynare 6). Run from the repository root:
+%  Needs Dynare (written with Dynare 6). The script looks for it in the usual installation
+%  folders; if it is somewhere else, add its "matlab" folder to the path first, for example
+%    >> addpath('C:\dynare\6.2\matlab')
+%  Then run from the repository root:
 %    >> model_figures
 %  Also runs in GNU Octave.
 
 clear; close all;
 MF.root = fileparts(mfilename('fullpath'));
 addpath(fullfile(MF.root, 'Functions', 'slides'));
-if ~exist('dynare', 'file'), error('model_figures:dynare', 'Dynare is not on the path: addpath the "matlab" folder of your Dynare installation first'); end
+sl_find_dynare();                % puts Dynare on the path, if it is installed in one of the usual places
 
 %% ------------------------------------------------------------------ settings
 MF.HORIZON = 16;                % quarters shown (0 to HORIZON); at most 36
