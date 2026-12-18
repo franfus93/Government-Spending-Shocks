@@ -2,7 +2,7 @@ function sl_figure_model(A, B, labels, names, file, same, window)
 % SL_FIGURE_MODEL  Model responses in two columns, one row per variable (no bands: the model
 %   has a single response). Same layout as sl_figure_shocks.m, drawn for a deterministic path:
 %   a single line with a dot on the impact response, and the quarters between the announcement
-%   and the implementation of a news shock shaded in grey.
+%   and the implementation of a news shock shaded in light blue.
 %   A, B    cell arrays of row vectors, one per variable (left and right column)
 %   labels  cell array with the names of the variables (one per row)
 %   names   {title of the left column, title of the right column}
@@ -16,7 +16,7 @@ nr = numel(labels); w = 9; hgt = 2.05 * nr + 0.5;
 [~, nm] = fileparts(file); fig = sl_fig_open(w, hgt, nm);
 ml = 1.00 / w; mr = 0.15 / w; mt = 0.50 / hgt; mb = 0.40 / hgt; gx = 0.60 / w; gy = 0.38 / hgt;
 aw = (1 - ml - mr - gx) / 2; ah = (1 - mt - mb - (nr - 1) * gy) / nr;
-DARK = [0.11 0.31 0.55]; GREY = [0.92 0.92 0.92];
+DARK = [0.11 0.31 0.55]; GREY = DARK + 0.86 * (1 - DARK);          % the anticipation period: the same blue, very light
 P = {A, B};
 for i = 1:nr
     lim = zeros(2, 2);
