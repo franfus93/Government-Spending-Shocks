@@ -7,18 +7,24 @@ Code and data for the empirical results in "Fiscal anticipation and consumption 
 
 MATLAB, with no toolbox. The scripts also run in GNU Octave. Run them from the repository root.
 
-## The two scripts
+## The scripts
 
 | Script | Model | Output in `Figures/` |
 |---|---|---|
 | `slides_bvar.m` | Bayesian VAR: government spending, fiscal news, real GDP, consumption, 1-year Treasury rate, VIX, consumption inequality | `bvar_news.png`, `bvar_surprise.png` |
 | `slides_favar.m` | The same without the two financial variables, plus FRED-QD factors: as many as it takes for the model to be informationally sufficient at the 10% level | `favar_news.png`, `favar_surprise.png` |
+| `slides_regime.m` | Local projections on the shocks of the BVAR, 1981Q4-2025Q2: do the responses change after 2020Q2? | `1981Q4-2025Q2/regime_news.png`, `1981Q4-2025Q2/regime_surprise.png` |
 
-Both print the median responses with 68% bands, the probability that inequality falls after a
+The first two print the median responses with 68% bands, the probability that inequality falls after a
 surprise shock, and the informational sufficiency test (Forni and Gambetti, 2014). The random
 numbers are seeded.
 
-Common features:
+`slides_regime.m` compares the responses before and since 2020Q2, the only period in the sample in
+which monetary policy did not lean against fiscal expansions. The second period has 21 quarters, so
+its results are descriptive. Its responses are rescaled to the same increase in government spending
+as in the first period (`NORMALISE`).
+
+Common features of the two VAR scripts:
 
 - **Sample:** 1981Q4-2019Q4. The data go to 2025Q2; with a sample that includes 2020 the
   volatility of the Covid quarters is scaled as in Lenza and Primiceri (2022).
