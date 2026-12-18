@@ -9,6 +9,8 @@
 %  GOV_TOTAL              real government consumption and investment, 100 x log     FRED-QD_2026-11.csv (GCEC1)
 %  GOV_FEDERAL            real federal consumption and investment, 100 x log of     bea_table_1_1_3_... (line 23)
 %                         the quantity index
+%  GOV_DEFENCE,           the same for federal defence, federal non-defence and     bea_table_1_1_3_... (lines 24,
+%  GOV_NONDEFENCE, GOV_SL state and local consumption and investment                25 and 26)
 %  GDP, CONS, C_ndsv      real GDP, consumption, consumption of nondurables and     FRED-QD (GDPC1, PCECC96,
 %                         services, 100 x log                                       PCNDx + PCESVx)
 %  SUR                    federal net lending (+) or borrowing (-), % of GDP        bea_table_3_2_... (line 49),
@@ -90,6 +92,9 @@ ngdp = fq('GDPC1') .* fq('GDPCTPI') / 100;                % nominal GDP, billion
 % ---- BEA: federal spending (quantity index) and the federal balance
 [bk, bl, bv] = sl_bea_table(fullfile(dat, 'bea_table_1_1_3_real_gdp_quantity_indexes.csv'));
 d.GOV_FEDERAL = get(bk(:), 100 * log(bv(bl == 23, :))');
+d.GOV_DEFENCE = get(bk(:), 100 * log(bv(bl == 24, :))');
+d.GOV_NONDEFENCE = get(bk(:), 100 * log(bv(bl == 25, :))');
+d.GOV_SL = get(bk(:), 100 * log(bv(bl == 26, :))');
 [bk, bl, bv] = sl_bea_table(fullfile(dat, 'bea_table_3_2_federal_government_accounts.csv'));
 d.SUR = 100 * get(bk(:), bv(bl == 49, :)') ./ get(qkey, ngdp);
 

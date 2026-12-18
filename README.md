@@ -18,6 +18,7 @@ MATLAB, with no toolbox. The scripts also run in GNU Octave. Run them from the r
 | `model_figures.m` | The theoretical model (`Functions/model/tank.mod`, a copy of the model file in `TANK Model/`), solved with Dynare in the monetary-led and in the fiscally-led regime. Needs Dynare on the path | `model_monetary.png`, `model_fiscal.png`, `model_realrate.png`, `model_monetary_full.png`, `model_fiscal_full.png` (other variables, for the appendix) |
 | `realrate.m` | The prediction of the model in the data: the BVAR with the Cleveland Fed 10-year real rate in place of the 1-year yield (1982Q1-2019Q4), and the responses of the real rate, of its cumulated value and of inequality to the two shocks | `realrate_data.png` |
 | `shocks.m` | No new estimation: the news and the surprise shock of the BVAR over time, with the main fiscal episodes behind the news shock marked (the list of episodes is in the settings) | `shocks.png` |
+| `spending_components.m` | Which part of government spending drives the surprise result: the BVAR with total, federal, defence, non-defence or state-and-local spending ordered first, and a BVAR with federal and state-and-local spending as separate variables (three shocks) | `components_inequality.png`, `components_surprise.png`, `components_news.png` |
 | `figure_inequality.m` | No model: the inequality series of the paper, with its moving average and the NBER recessions | `inequality_series.png` |
 | `figure_news.m` | No model: the fiscal news series, with the NBER recessions | `news_series.png` |
 
