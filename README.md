@@ -7,18 +7,34 @@ Code and data for the empirical results in "Fiscal anticipation and consumption 
 
 MATLAB, with no toolbox. The scripts also run in GNU Octave. Run them from the repository root.
 
-## The two scripts
+## The scripts
 
 | Script | Model | Output in `Figures/` |
 |---|---|---|
-| `slides_bvar.m` | Bayesian VAR: government spending, fiscal news, real GDP, consumption, 1-year Treasury rate, unemployment rate, VIX, consumption inequality | `bvar_news.png`, `bvar_surprise.png` |
-| `slides_favar.m` | The same without the three macro variables, plus FRED-QD factors: as many as it takes for the model to be informationally sufficient at the 10% level | `favar_news.png`, `favar_surprise.png` |
+| `slides_bvar.m` | Bayesian VAR: government spending, fiscal news, real GDP, consumption, 1-year Treasury rate, VIX, consumption inequality | `bvar_news.png`, `bvar_surprise.png` |
+| `slides_favar.m` | The same without the two financial variables, plus FRED-QD factors: as many as it takes for the model to be informationally sufficient at the 10% level | `favar_news.png`, `favar_surprise.png` |
+| `slides_regime.m` | The BVAR estimated separately for the monetary-led and the fiscal-led policy mix, 1981Q4-2025Q2. The regimes come from Markov-switching policy rules | `1981Q4-2025Q2/regime_probabilities.png`, `regime_news.png`, `regime_surprise.png` |
+| `figure_inequality.m` | No model: the inequality series of the paper, with its moving average and the NBER recessions | `inequality_series.png` |
+| `figure_news.m` | No model: the fiscal news series before and after the cleaning, with the NBER recessions and the main fiscal episodes | `news_series.png` |
 
-Both print the median responses with 68% bands, the probability that inequality falls after a
+The first two print the median responses with 68% bands, the probability that inequality falls after a
 surprise shock, and the informational sufficiency test (Forni and Gambetti, 2014). The random
 numbers are seeded.
 
-Common features:
+`slides_regime.m` asks whether the responses depend on the monetary-fiscal policy mix:
+
+- **Regimes.** With `REGIMES = 'rules'` they come from Markov-switching policy rules, as in Davig
+  and Leeper (2006, 2011): a rule for the federal funds rate (active when it responds strongly to
+  inflation) and a rule for the federal surplus (passive when it rises with debt). The
+  monetary-led mix is active monetary with passive fiscal policy; the fiscal-led mix the opposite.
+  With `REGIMES = 'dates'` the two regimes are the quarters before and since `REGIME_START`.
+- **Estimation.** The VAR is estimated once per regime on the whole sample, each quarter weighted
+  by the probability of the regime (floor `FLOOR`, which shrinks a short regime towards the whole
+  sample). `METHOD = 'lp'`, with `REGIMES = 'dates'`, uses local projections instead.
+- The fiscal-led regime is short and overlaps with the financial crisis and the pandemic, so the
+  results are descriptive.
+
+Common features of the two VAR scripts:
 
 - **Sample:** 1981Q4-2019Q4. The data go to 2025Q2; with a sample that includes 2020 the
   volatility of the Covid quarters is scaled as in Lenza and Primiceri (2022).
@@ -42,7 +58,7 @@ settings other than the main ones go to a subfolder of `Figures/` named after th
 | `TRIMMING` | `'pooled'` | `'quarter'` trims at the percentiles of each quarter |
 | `SPENDING`, `NEWS` | `'total'`, `'federal'` | `'federal'`, `'total'` |
 | `NEWS_MEASURE` | `'cleaned'` | `'raw'`, `'gdp_forecast'`, `'previous'`, `'greenbook'`, `'revision'`, `'revision_cleaned'` |
-| `EXTRAS` | 1-year rate, unemployment, VIX (BVAR); none (FAVAR) | any column of the data set or FRED-QD series |
+| `EXTRAS` | 1-year rate, VIX (BVAR); none (FAVAR) | any column of the data set or FRED-QD series |
 | `PRIOR`, `TIGHTNESS`, `LAGS`, `TREND` | Minnesota, 0.5, 4, no trend | see the scripts; `TIGHTNESS = 'optimal'` maximises the marginal likelihood |
 | `NF` (FAVAR) | `'auto'` | a number of factors from 0 to 6 |
 

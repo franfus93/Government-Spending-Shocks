@@ -3,7 +3,7 @@
 %  "Fiscal anticipation and consumption inequality" (Dhamija, Fusari and Tara)
 %
 %  Model, in this order: government spending, fiscal news, real GDP, consumption (nondurables
-%  and services), the variables listed in EXTRAS (1-year Treasury rate, unemployment rate, VIX),
+%  and services), the variables listed in EXTRAS (1-year Treasury rate, VIX),
 %  consumption inequality.
 %  Fiscal news: F(1,4), the SPF mean forecast of federal spending growth over the next four
 %  quarters, cleaned of the SPF mean forecast of GDP growth over the same quarters and of its
@@ -57,7 +57,7 @@ o.NEWS_MEASURE = 'cleaned';         % the news variable:
                                     %   'greenbook'         F(1,4) cleaned of the Greenbook GDP growth forecast (to 2019Q4)
                                     %   'revision'          the forecast revision n as it is
                                     %   'revision_cleaned'  n cleaned of the SPF GDP growth forecast and its revision
-o.EXTRAS = {'GS1', 'UNRATE', 'VIX'}; % the variables between consumption and inequality, in this order.
+o.EXTRAS = {'GS1', 'VIX'};           % the variables between consumption and inequality, in this order.
                                     % Available in the data set:
                                     %   GS1 1-year Treasury rate   FED_FUNDS fed funds rate   TB3MS 3-month bill rate
                                     %   x10YBOND 10-year yield     T5YFFM 5-year yield minus fed funds rate

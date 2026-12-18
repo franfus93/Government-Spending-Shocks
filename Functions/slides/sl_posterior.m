@@ -1,4 +1,4 @@
-function [B, S, df, Lx, X, Y, logml] = sl_posterior(y, p, lam, w, trend, prior)
+function [B, S, df, Lx, X, Y, logml] = sl_posterior(y, p, lam, w, trend, prior, cal, nobs)
 % SL_POSTERIOR  Normal-inverse-Wishart posterior of a VAR(p) under a Minnesota prior
 %   implemented with dummy observations (Banbura, Giannone and Reichlin, 2010).
 %   Prior mean: random walk for persistent series (AR(1) coefficient >= 0.9), white noise
@@ -12,6 +12,11 @@ function [B, S, df, Lx, X, Y, logml] = sl_posterior(y, p, lam, w, trend, prior)
 %       With w given, X and Y are the scaled data.
 %   trend  optional, true to add a linear time trend to every equation (diffuse prior, as
 %       for the intercept). Default false.
+%   cal    optional T x 1 logical: the periods used to calibrate the prior (default: those with
+%       scale 1). Needed when w also carries weights, so that no period has scale exactly 1.
+%   nobs   optional effective number of observations. When an observation is given weight
+%       omega < 1 through w = 1/sqrt(omega), it counts as omega of an observation; nobs is the sum
+%       of the weights. Default: every observation counts as one (w is then a volatility scale).
 %   prior  optional, the name of the prior (default 'minnesota'):
 %       'minnesota'          the prior described above
 %       'minnesota_soc'      adds the sum-of-coefficients prior (Doan, Litterman and Sims, 1984):
@@ -28,13 +33,16 @@ if nargin < 4 || isempty(w), w = ones(T, 1); end
 w = w(:); wr = w(p+1:end);
 if nargin < 5 || isempty(trend), trend = false; end
 if nargin < 6 || isempty(prior), prior = 'minnesota'; end
+if nargin < 7 || isempty(cal), cal = w == 1; end       % periods on which the prior is calibrated
+if nargin < 8, nobs = []; end                           % effective number of observations, if not T - p
+cal = cal(:);
 delta = zeros(1, n); sig = zeros(1, n);
 for i = 1:n
     x = y(:, i) - mean(y(:, i));
     delta(i) = double((x(2:end)' * x(1:end-1)) / (x(1:end-1)' * x(1:end-1)) >= 0.9);
     Xi = ones(T - p, 1);
     for l = 1:p, Xi = [Xi, y(p-l+1:T-l, i)]; end %#ok<AGROW>
-    reg = wr == 1;                                    % calibrate on the periods with normal volatility
+    reg = cal(p+1:end);                               % calibrate on the periods with normal volatility
     e = y(p+1:end, i) - Xi * (Xi(reg, :) \ y([false(p, 1); reg], i));
     e = e(reg) - mean(e(reg));
     sig(i) = sqrt(sum(e.^2) / (numel(e) - (p + 1)));
@@ -64,6 +72,7 @@ switch prior
 end
 Ys = [Y; Yd]; Xs = [X; Xd];
 df = size(Ys, 1) - k + 2;
+if ~isempty(nobs), df = round(nobs) + size(Yd, 1) - k + 2; end      % observations weighted below one count for less
 XtXi = inv(Xs' * Xs);
 B = XtXi * (Xs' * Ys);
 U = Ys - Xs * B;
