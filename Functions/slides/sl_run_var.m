@@ -9,10 +9,11 @@ function R = sl_run_var(root, o, favar, level)
 %   R.p_fall        P(inequality falls after a surprise shock, cumulated over two years)
 if nargin < 3 || isempty(favar), favar = false; end
 if nargin < 4 || isempty(level), level = 0.10; end
-base = sl_config(root, o.SAMPLE);
 if favar, nload = 6; else, nload = 0; end
 [d, cfg, extras, lab] = sl_setup(root, o, nload);
-if ~strcmp(cfg.out, base.out) && exist(cfg.out, 'dir') && numel(dir(cfg.out)) == 2, rmdir(cfg.out); end   % folder made by sl_setup, not used here
+top = getenv('SLIDES_FIGURE_DIR'); if isempty(top), top = fullfile(root, 'Figures'); end
+f = cfg.out;                                           % folders made by sl_setup and not used here
+while ~strcmp(f, top) && exist(f, 'dir') && numel(dir(f)) == 2, rmdir(f); f = fileparts(f); end
 nf = 0;
 if favar
     nf = 6;

@@ -16,8 +16,14 @@
 %    robustness_cleaning_previous.png, robustness_cleaning_greenbook.png
 %                             the news variable cleaned in two other ways
 %
+%    robustness_durables.png  consumption inequality measured on consumption that includes small durables
+%    robustness_sample_2008.png, robustness_sample_long.png
+%                             the sample ends in 2008Q4, before the financial crisis and the zero
+%                             lower bound; the longest sample (to 2025Q2), with the volatility of
+%                             the Covid quarters scaled as in Lenza and Primiceri (2022)
+%
 %  Output in Figures/. The main numbers of each check are printed.
-%  Eight models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
+%  Eleven models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
 %  a smaller number of draws for a quick run).
 %
 %  Run from the repository root:  >> robustness
@@ -43,6 +49,7 @@ o.TIGHTNESS = 0.5;
 o.LAGS = 4;
 o.TREND = false;
 SAME_SCALE = true;              % true: the two panels of a row have the same vertical axis
+LAST_QUARTER = [2025 2];        % the end of the longest sample (the inequality series end in 2025Q2)
 %% ---------------------------------------------------------------------------
 
 sl_set_seed(2029);
@@ -84,4 +91,23 @@ for i = 1:size(C, 1)
     R = sl_run_var(root, v);
     k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
     sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out(['robustness_cleaning_' C{i, 1} '.png']), SAME_SCALE);
+end
+
+%% 6. Consumption with small durables
+fprintf('\n6. Inequality of consumption including small durables\n');
+v = o; v.SMALL_DURABLES = true;
+R = sl_run_var(root, v);
+k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
+sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out('robustness_durables.png'), SAME_SCALE);
+
+%% 7. Other samples: before the financial crisis, and the longest one
+%  When the sample includes 2020, the volatility of the Covid quarters is scaled as in Lenza and
+%  Primiceri (2022) (sl_covid_scale.m).
+SAMPLES = {[o.SAMPLE(1, :); 2008 4], 'robustness_sample_2008.png'; [o.SAMPLE(1, :); LAST_QUARTER], 'robustness_sample_long.png'};
+for i = 1:size(SAMPLES, 1)
+    fprintf('\n7. Sample %dQ%d to %dQ%d\n', SAMPLES{i, 1}');
+    v = o; v.SAMPLE = SAMPLES{i, 1};
+    R = sl_run_var(root, v);
+    k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
+    sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out(SAMPLES{i, 2}), SAME_SCALE);
 end
