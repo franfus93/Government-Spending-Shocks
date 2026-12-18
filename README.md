@@ -15,6 +15,7 @@ MATLAB, with no toolbox. The scripts also run in GNU Octave. Run them from the r
 | `slides_favar.m` | The same without the two financial variables, plus FRED-QD factors: as many as it takes for the model to be informationally sufficient at the 10% level | `favar_news.png`, `favar_surprise.png` |
 | `slides_regime.m` | The BVAR estimated separately for the monetary-led and the fiscal-led policy mix, 1981Q4-2025Q2. The regimes come from Markov-switching policy rules | `1981Q4-2025Q2/regime_probabilities.png`, `regime_news.png`, `regime_surprise.png` |
 | `robustness.m` | The robustness checks of the appendix: FAVAR, flat prior, other inequality measures, the two halves of the distribution, other cleanings of the news variable | `robustness_favar.png`, `robustness_prior.png`, `robustness_inequality.png`, `robustness_cleaning_previous.png`, `robustness_cleaning_greenbook.png` |
+| `model_figures.m` | The theoretical model (`Functions/model/tank.mod`, a copy of the model file in `TANK Model/`), solved with Dynare in the monetary-led and in the fiscally-led regime. Needs Dynare on the path | `model_monetary.png`, `model_fiscal.png`, `model_realrate.png` |
 | `figure_inequality.m` | No model: the inequality series of the paper, with its moving average and the NBER recessions | `inequality_series.png` |
 | `figure_news.m` | No model: the fiscal news series, with the NBER recessions | `news_series.png` |
 
