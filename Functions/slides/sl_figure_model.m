@@ -1,8 +1,8 @@
 function sl_figure_model(A, B, labels, names, file, same, window)
 % SL_FIGURE_MODEL  Model responses in two columns, one row per variable (no bands: the model
 %   has a single response). Same layout as sl_figure_shocks.m, drawn for a deterministic path:
-%   the area between the response and zero is filled, and the quarters between the announcement
-%   and the implementation of a news shock are shaded.
+%   a single line with a dot on the impact response, and the quarters between the announcement
+%   and the implementation of a news shock shaded in grey.
 %   A, B    cell arrays of row vectors, one per variable (left and right column)
 %   labels  cell array with the names of the variables (one per row)
 %   names   {title of the left column, title of the right column}
@@ -16,7 +16,7 @@ nr = numel(labels); w = 9; hgt = 2.05 * nr + 0.5;
 [~, nm] = fileparts(file); fig = sl_fig_open(w, hgt, nm);
 ml = 1.00 / w; mr = 0.15 / w; mt = 0.50 / hgt; mb = 0.40 / hgt; gx = 0.60 / w; gy = 0.38 / hgt;
 aw = (1 - ml - mr - gx) / 2; ah = (1 - mt - mb - (nr - 1) * gy) / nr;
-DARK = [0.11 0.31 0.55]; PALE = DARK + 0.78 * (1 - DARK); GREY = [0.93 0.93 0.93];
+DARK = [0.11 0.31 0.55]; GREY = [0.92 0.92 0.92];
 P = {A, B};
 for i = 1:nr
     lim = zeros(2, 2);
@@ -32,9 +32,8 @@ for i = 1:nr
         if ~isnan(window(c))                                       % the anticipation period
             fill([0 window(c) window(c) 0], [lim(c, 1) lim(c, 1) lim(c, 2) lim(c, 2)], GREY, 'EdgeColor', 'none');
         end
-        fill([h, fliplr(h)], [x, zeros(size(x))], PALE, 'EdgeColor', 'none');
         plot([h(1) h(end)], [0 0], '-', 'Color', [0.35 0.35 0.35], 'LineWidth', 0.7);
-        plot(h, x, '-', 'Color', DARK, 'LineWidth', 2.4);
+        plot(h, x, '-', 'Color', DARK, 'LineWidth', 2.6);
         plot(h(1), x(1), 'o', 'Color', DARK, 'MarkerFaceColor', DARK, 'MarkerSize', 5);   % the impact response
         hold off;
         xlim([h(1) h(end)]); ylim(lim(c, :));
