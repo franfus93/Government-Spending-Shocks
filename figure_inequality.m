@@ -3,15 +3,11 @@
 %  "Fiscal foresight and the distributional effects of government spending"
 %  (Dhamija, Fusari and Tara)
 %
-%  One figure for the data section: the inequality measure used in the VAR, with the published
-%  series of Coibion, Gorodnichenko, Kueng and Silvia (2017) for the years it covers.
+%  One figure for the data section: the inequality measure used in the VAR, by quarter, with
+%  its one-year centred moving average and the NBER recessions.
 %
-%  The series are read from Tables/cex_inequality.csv (written by cex_inequality.m) and from
-%  Data/csv/cgks_inequality_published.csv. Nothing is estimated here.
-%
-%  The published series includes small durables and counts the services items twice, and ends
-%  in 2008Q4, so its level differs from ours. It is published for the standard deviation, the
-%  90-10 gap and the Gini only.
+%  The series is read from Tables/cex_inequality.csv (written by cex_inequality.m). Nothing is
+%  estimated here.
 %
 %  Output: Figures/inequality_series.png
 %
@@ -31,13 +27,13 @@ MEASURE = 'sd';                 % 'sd'    standard deviation of log consumption
 SMALL_DURABLES = false;         % false: consumption without small durables (the paper's measure)
                                 % true:  with furniture and household equipment, entertainment
                                 %        equipment and jewellery
-PUBLISHED = true;               % true: add the published series of Coibion et al. (2017)
 RECESSIONS = true;              % true: shade the NBER recessions
+SMOOTH = true;                  % true: add the centred moving average over five quarters
+COLOUR = [0.11 0.31 0.55];      % colour of the series
 %% ---------------------------------------------------------------------------
 
 names = {'sd', '9010', '9050', '5010', 'gini'};
 cols = {'sd_ln', 'p9010_ln', 'p9050_ln', 'p5010_ln', 'gini'};
-pubs = {'C_SD_LNCONS_SA', 'C_P9010_LNCONS_SA', '', '', 'C_GINI_CONS_SA'};
 ylab = {'Standard deviation of log consumption', '90-10 gap of log consumption', ...
         '90-50 gap of log consumption', '50-10 gap of log consumption', 'Gini of consumption'};
 m = find(strcmp(names, MEASURE));
@@ -56,42 +52,33 @@ key = key(keep);
 tq = key / 4;                                        % year + (quarter - 1) / 4
 x = sl_col(S, [cols{m} suffix '_sa']); x = x(keep);
 
-%% published series of Coibion et al. (2017)
-p = nan(size(x));
-if PUBLISHED && ~isempty(pubs{m})
-    P = sl_read_csv(fullfile(root, 'Data', 'csv', 'cgks_inequality_published.csv'));
-    pkey = 4 * sl_col(P, 'year') + sl_col(P, 'quarter'); pv = sl_col(P, pubs{m});
-    [found, loc] = ismember(key, pkey);
-    p(found) = pv(loc(found));
-elseif PUBLISHED
-    fprintf('Coibion et al. (2017) do not publish this measure: only our series is shown\n');
-end
-both = ~isnan(x) & ~isnan(p);
-if any(both)
-    c = corrcoef(x(both), p(both));
-    fprintf('our series and the published one: %d quarters in common, correlation %.2f, mean gap %+.3f\n', ...
-        sum(both), c(1, 2), mean(x(both) - p(both)));
-end
+%% centred moving average over five quarters (shorter at the two ends of the sample)
+T = numel(x); ma = nan(T, 1);
+for t = 1:T, w = max(1, t - 2):min(T, t + 2); ma(t) = mean(x(w)); end
 
 %% figure
 f = sl_fig_open(9, 4.2, 'inequality_series');
-axes('Position', [0.09 0.12 0.88 0.72]); hold on;
-lo = min([x; p]); hi = max([x; p]); pad = 0.08 * (hi - lo); yl = [lo - pad, hi + pad];
+axes('Position', [0.10 0.11 0.87 0.84]); hold on;
+lo = min(x); hi = max(x); pad = 0.10 * (hi - lo); yl = [lo - pad, hi + pad];
 if RECESSIONS                                        % NBER peaks and troughs, as year + (quarter - 1) / 4
     R = [1980.00 1980.50; 1981.50 1982.75; 1990.50 1991.00; 2001.00 2001.75; 2007.75 2009.25; 2019.75 2020.25];
     for i = 1:size(R, 1)
         a = max(R(i, 1), tq(1)); b = min(R(i, 2), tq(end));
-        if a < b, fill([a b b a], [yl(1) yl(1) yl(2) yl(2)], [0.92 0.92 0.92], 'EdgeColor', 'none'); end
+        if a < b, fill([a b b a], [yl(1) yl(1) yl(2) yl(2)], [0.90 0.90 0.90], 'EdgeColor', 'none'); end
     end
 end
-if any(~isnan(p)), plot(tq, p, '-', 'Color', [0.6 0.6 0.6], 'LineWidth', 3.0); end
-plot(tq, x, 'k-', 'LineWidth', 1.4);
+pale = COLOUR + 0.62 * (1 - COLOUR);                 % the same colour, lighter
+if SMOOTH
+    plot(tq, x, '-', 'Color', pale, 'LineWidth', 1.2);
+    plot(tq, ma, '-', 'Color', COLOUR, 'LineWidth', 2.6);
+else
+    plot(tq, x, '-', 'Color', COLOUR, 'LineWidth', 1.8);
+end
 hold off;
 xlim([tq(1), tq(end)]); ylim(yl);
-set(gca, 'FontName', 'Times', 'FontSize', 14, 'Box', 'on', 'Layer', 'top');
+set(gca, 'FontName', 'Times', 'FontSize', 14, 'Box', 'off', 'TickDir', 'out', 'Layer', 'top', ...
+    'YGrid', 'on', 'GridLineStyle', ':', 'XTick', 1985:5:2025);
+yt = get(gca, 'YTick'); set(gca, 'YTick', yt, 'YTickLabel', arrayfun(@(v) sprintf('%.2f', v), yt, 'UniformOutput', false));
 ylabel(ylab{m}, 'FontName', 'Times', 'FontSize', 14);
-if any(~isnan(p))
-    sl_legend([0.09 0.87 0.88 0.11], {'Coibion et al. (2017)', [0.6 0.6 0.6], '-', 3.0; 'This paper', [0 0 0], '-', 1.4});
-end
 out = getenv('SLIDES_FIGURE_DIR'); if isempty(out), out = fullfile(root, 'Figures'); end
 sl_fig_save(f, fullfile(out, 'inequality_series.png'));
