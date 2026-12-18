@@ -3,12 +3,14 @@ function irf = sl_minnesota_irf(y, opt)
 %   irf(draw, horizon, variable, shock). Explosive draws are discarded.
 %   opt.p lags, opt.lam tightness, opt.draws, opt.hor; opt.w optional volatility scales;
 %   opt.trend optional, true for a linear trend in the VAR; opt.prior optional, the prior
-%   (see sl_posterior.m)
+%   (see sl_posterior.m); opt.cal and opt.nobs optional, for weighted observations (sl_posterior.m)
 n = size(y, 2); p = opt.p;
 if isfield(opt, 'w'), w = opt.w; else, w = []; end      % optional volatility scales (sl_covid_scale.m)
 trend = isfield(opt, 'trend') && opt.trend;             % optional linear trend
 prior = 'minnesota'; if isfield(opt, 'prior'), prior = opt.prior; end
-[B, S, df, Lx] = sl_posterior(y, p, opt.lam, w, trend, prior);
+cal = []; if isfield(opt, 'cal'), cal = opt.cal; end      % optional: see sl_posterior.m
+nobs = []; if isfield(opt, 'nobs'), nobs = opt.nobs; end
+[B, S, df, Lx] = sl_posterior(y, p, opt.lam, w, trend, prior, cal, nobs);
 k = size(B, 1);
 C = chol(inv((S + S') / 2));           % C'*C = inv(S)
 irf = zeros(opt.draws, opt.hor, n, n);

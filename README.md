@@ -13,16 +13,24 @@ MATLAB, with no toolbox. The scripts also run in GNU Octave. Run them from the r
 |---|---|---|
 | `slides_bvar.m` | Bayesian VAR: government spending, fiscal news, real GDP, consumption, 1-year Treasury rate, VIX, consumption inequality | `bvar_news.png`, `bvar_surprise.png` |
 | `slides_favar.m` | The same without the two financial variables, plus FRED-QD factors: as many as it takes for the model to be informationally sufficient at the 10% level | `favar_news.png`, `favar_surprise.png` |
-| `slides_regime.m` | Local projections on the shocks of the BVAR, 1981Q4-2025Q2: do the responses change after 2020Q2? | `1981Q4-2025Q2/regime_news.png`, `1981Q4-2025Q2/regime_surprise.png` |
+| `slides_regime.m` | The BVAR estimated separately for the monetary-led and the fiscal-led policy mix, 1981Q4-2025Q2. The regimes come from Markov-switching policy rules | `1981Q4-2025Q2/regime_probabilities.png`, `regime_news.png`, `regime_surprise.png` |
 
 The first two print the median responses with 68% bands, the probability that inequality falls after a
 surprise shock, and the informational sufficiency test (Forni and Gambetti, 2014). The random
 numbers are seeded.
 
-`slides_regime.m` compares the responses before and since 2020Q2, the only period in the sample in
-which monetary policy did not lean against fiscal expansions. The second period has 21 quarters, so
-its results are descriptive. Its responses are rescaled to the same increase in government spending
-as in the first period (`NORMALISE`).
+`slides_regime.m` asks whether the responses depend on the monetary-fiscal policy mix:
+
+- **Regimes.** With `REGIMES = 'rules'` they come from Markov-switching policy rules, as in Davig
+  and Leeper (2006, 2011): a rule for the federal funds rate (active when it responds strongly to
+  inflation) and a rule for the federal surplus (passive when it rises with debt). The
+  monetary-led mix is active monetary with passive fiscal policy; the fiscal-led mix the opposite.
+  With `REGIMES = 'dates'` the two regimes are the quarters before and since `REGIME_START`.
+- **Estimation.** The VAR is estimated once per regime on the whole sample, each quarter weighted
+  by the probability of the regime (floor `FLOOR`, which shrinks a short regime towards the whole
+  sample). `METHOD = 'lp'`, with `REGIMES = 'dates'`, uses local projections instead.
+- The fiscal-led regime is short and overlaps with the financial crisis and the pandemic, so the
+  results are descriptive.
 
 Common features of the two VAR scripts:
 
