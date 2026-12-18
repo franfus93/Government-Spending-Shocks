@@ -37,7 +37,7 @@ for i = 1:nr
         plot(h(1), x(1), 'o', 'Color', DARK, 'MarkerFaceColor', DARK, 'MarkerSize', 5);   % the impact response
         hold off;
         xlim([h(1) h(end)]); ylim(lim(c, :));
-        set(gca, 'XTick', 0:4:h(end), 'FontName', 'Times', 'FontSize', 13, 'Box', 'off', 'TickDir', 'out', 'Layer', 'top', ...
+        set(gca, 'XTick', 0:(4 + 4 * (h(end) > 20)):h(end), 'FontName', 'Times', 'FontSize', 13, 'Box', 'off', 'TickDir', 'out', 'Layer', 'top', ...
             'YGrid', 'on', 'GridLineStyle', ':');
         if i < nr, set(gca, 'XTickLabel', {}); end
         if c == 1, ylabel(labels{i}, 'FontName', 'Times', 'FontSize', 14); end

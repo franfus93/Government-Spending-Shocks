@@ -39,6 +39,7 @@ sl_find_dynare();                % puts Dynare on the path, if it is installed i
 
 %% ------------------------------------------------------------------ settings
 MF.HORIZON = 16;                % quarters shown (0 to HORIZON); at most 36
+MF.HORIZON_RATE = 32;           % quarters shown in the figure of the real rate; at most 36
 MF.LAG = 4;                     % quarters between the announcement and the spending (as in tank.mod)
 MF.SAME_SCALE = true;           % true: the two panels of a row have the same vertical axis
 MF.RATE = 'policy';             % the interest rate shown: 'policy' (the nominal policy rate) or '1year' (the
@@ -64,7 +65,7 @@ end
 cd(MF.here);
 
 %% responses in the units of the figures
-H = MF.HORIZON + 1; ss = MF.ss; R = cell(2, 2);
+H = max(MF.HORIZON, MF.HORIZON_RATE) + 1; ss = MF.ss; R = cell(2, 2);
 for i = 1:2
     for s = 1:2
         x = MF.irf{i, s};
@@ -86,7 +87,7 @@ for i = 1:2
     for s = 1:2
         z = R{i, s};
         fprintf('  %-8s on impact: output %+.2f, consumption %+.2f, 1-year rate %+.2f, inequality %+.2f', SH{s}, z.Y(1), z.C(1), z.y1(1), z.ineq(1));
-        if s == 1, fprintf(';  real rate cumulated over 40 quarters %+.2f', z.cumall); end
+        if s == 1, fprintf(';  real rate cumulated over 40 quarters %+.2f, which times 2.5 is %.0f%% of the response of inequality', z.cumall, 100 * 2.5 * z.cumall / z.ineq(1)); end
         fprintf('\n');
     end
 end
@@ -99,12 +100,12 @@ elseif ~strcmp(MF.RATE, 'policy'), error('model_figures:rate', 'RATE must be ''p
 end
 for i = 1:2
     A = cell(1, 5); B = A;
-    for j = 1:5, A{j} = R{i, 1}.(FLD{j}); B{j} = R{i, 2}.(FLD{j}); end
+    for j = 1:5, A{j} = R{i, 1}.(FLD{j})(1:MF.HORIZON+1); B{j} = R{i, 2}.(FLD{j})(1:MF.HORIZON+1); end
     sl_figure_model(A, B, LAB, {'News shock', 'Surprise shock'}, fullfile(MF.out, ['model_' MF.name{i} '.png']), MF.SAME_SCALE, [MF.LAG NaN]);
 end
 
 %% figure: the interest rates after a news shock, in the two regimes
 LAB = {'Policy Rate', 'Real Rate', 'Cumulated Real Rate'}; FLD = {'r', 'rr', 'cum'};
 A = cell(1, 3); B = A;
-for j = 1:3, A{j} = R{1, 1}.(FLD{j}); B{j} = R{2, 1}.(FLD{j}); end
+for j = 1:3, A{j} = R{1, 1}.(FLD{j})(1:MF.HORIZON_RATE+1); B{j} = R{2, 1}.(FLD{j})(1:MF.HORIZON_RATE+1); end
 sl_figure_model(A, B, LAB, NAMES, fullfile(MF.out, 'model_realrate.png'), false, [MF.LAG MF.LAG]);
