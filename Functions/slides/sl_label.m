@@ -25,10 +25,9 @@ switch name
     case 'INFL', s = 'PCE Inflation';
     case 'SP500', s = 'S&P 500 (real)';
     case 'OIL', s = 'Oil Price (real)';
-    case 'RR_yoy', s = 'Fed Funds minus Inflation';
-    case 'RR10', s = '10-Year Real Rate';
-    case 'RR1', s = '1-Year Real Rate';
-    case {'C_SD_LNCONS_SA', 'C_9010_LNCONS_SA', 'C_9050_LNCONS_SA', 'C_5010_LNCONS_SA', 'GINI', 'GINILN'}, s = 'Consumption Inequality';
+    case 'GS1', s = '1-Year Treasury Rate';
+    case 'VIX', s = 'VIX';
+    case {'INEQ'}, s = 'Consumption Inequality';
     otherwise, s = name;
 end
 end
