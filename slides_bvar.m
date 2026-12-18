@@ -20,6 +20,7 @@
 %    bvar_news.png       responses to the news shock
 %    bvar_surprise.png   responses to the surprise shock
 %    bvar_main.png       the figure of the paper: the two shocks side by side, main variables
+%    bvar_full.png       the same with all the variables of the model (appendix)
 %  and, printed, the main numbers and the informational sufficiency test.
 %
 %  Run from the repository root:  >> slides_bvar
@@ -118,6 +119,9 @@ MAIN = [{'FEDGOV'}, extras(1), {'C_ndsv', 'GDP', 'INEQ'}];     % spending, the f
 SAME_SCALE = true;                                            % consumption, GDP, inequality. true: same axis in a row
 [found, im] = ismember(MAIN, cols); im = im(found);
 sl_figure_shocks(pn(im), ps(im), lb(im), {'News shock', 'Surprise shock'}, out('bvar_main.png'), SAME_SCALE);
+% the same figure with all the variables of the model, for the appendix
+lf = lb; lf{2} = 'Fiscal News';
+sl_figure_shocks(pn, ps, lf, {'News shock', 'Surprise shock'}, out('bvar_full.png'), SAME_SCALE);
 
 %% 3. Informational sufficiency (Forni and Gambetti, 2014): the shocks on lags of FRED-QD factors
 fprintf('informational sufficiency: rejections at 10%% out of 28 (7 factors, 1 to 4 lags)\n');
