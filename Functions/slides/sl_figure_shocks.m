@@ -1,4 +1,4 @@
-function sl_figure_shocks(A, B, labels, names, file, same, vline)
+function sl_figure_shocks(A, B, labels, names, file, same, vline, colour)
 % SL_FIGURE_SHOCKS  Impulse responses to two shocks side by side: one row per variable, the
 %   first shock in the left column and the second in the right one. Median and 68% band.
 %   A, B    cell arrays of draws x horizons arrays, one per variable (first and second shock)
@@ -7,15 +7,17 @@ function sl_figure_shocks(A, B, labels, names, file, same, vline)
 %   file    output PNG
 %   same    optional, true (default) to give the two panels of a row the same vertical axis,
 %           so that the sizes of the two responses can be compared
+%   colour  optional, 2 x 3: the colour of the left and of the right column (default: blue for
+%           the news shock on the left, red for the surprise shock on the right; sl_shock_colours.m)
 %   vline   optional, [left right]: horizon at which a dotted vertical line is drawn in each
 %           column (NaN for none). With one draw per variable only the line is drawn (no band).
 if nargin < 6 || isempty(same), same = true; end
 if nargin < 7 || isempty(vline), vline = [NaN NaN]; end
+if nargin < 8 || isempty(colour), colour = sl_shock_colours(); end
 nr = numel(labels); w = 9; hgt = 2.05 * nr + 0.5;
 [~, nm] = fileparts(file); fig = sl_fig_open(w, hgt, nm);
 ml = 1.00 / w; mr = 0.15 / w; mt = 0.50 / hgt; mb = 0.40 / hgt; gx = 0.60 / w; gy = 0.38 / hgt;
 aw = (1 - ml - mr - gx) / 2; ah = (1 - mt - mb - (nr - 1) * gy) / nr;
-DARK = [0.11 0.31 0.55]; PALE = DARK + 0.72 * (1 - DARK);
 P = {A, B};
 for i = 1:nr
     q = cell(1, 2); lim = zeros(2, 2);
@@ -27,7 +29,7 @@ for i = 1:nr
     if same, lim = repmat([min(lim(:, 1)), max(lim(:, 2))], 2, 1); end
     for c = 1:2
         axes('Position', [ml + (c - 1) * (aw + gx), 1 - mt - i * ah - (i - 1) * gy, aw, ah]); %#ok<LAXES>
-        h = 0:size(q{c}, 2) - 1;
+        h = 0:size(q{c}, 2) - 1; DARK = colour(c, :); PALE = DARK + 0.72 * (1 - DARK);
         fill([h, fliplr(h)], [q{c}(3, :), fliplr(q{c}(1, :))], PALE, 'EdgeColor', 'none'); hold on;
         plot([h(1) h(end)], [0 0], '-', 'Color', [0.45 0.45 0.45], 'LineWidth', 0.6);
         if ~isnan(vline(c)), plot([vline(c) vline(c)], lim(c, :), ':', 'Color', [0.35 0.35 0.35], 'LineWidth', 1.0); end

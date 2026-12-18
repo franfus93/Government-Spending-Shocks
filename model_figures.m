@@ -12,6 +12,12 @@
 %    model_fiscal.png     fiscally-led regime
 %    model_realrate.png   news shock: nominal rate, real rate and cumulated real rate in the
 %                         two regimes (left: monetary-led, right: fiscally-led)
+%    model_monetary_full.png, model_fiscal_full.png
+%                         the other variables (appendix): inflation (annualised percentage points),
+%                         real wage, hours, taxes, government debt and the consumption of the two
+%                         groups of households (% of their steady-state values)
+%
+%  The news shock is drawn in blue and the surprise shock in red, as in the figures of the data.
 %
 %  Units. Both shocks raise government spending by 1% of steady-state output when the spending
 %  takes place (in quarter 0 for the surprise shock, in quarter 4 for the news shock, which is
@@ -50,7 +56,7 @@ MF.RATE = 'policy';             % the interest rate shown: 'policy' (the nominal
 %  script needs is kept in the structure MF, so that nothing is overwritten.
 MF.out = getenv('SLIDES_FIGURE_DIR'); if isempty(MF.out), MF.out = fullfile(MF.root, 'Figures'); end
 MF.here = pwd; MF.name = {'monetary', 'fiscal'}; MF.flag = [1 0];
-MF.vars = {'G', 'r', 'rr', 'C', 'Cs', 'Cb', 'Y', 'Pai'}; MF.shock = {'eg_news', 'eg'};
+MF.vars = {'G', 'r', 'rr', 'C', 'Cs', 'Cb', 'Y', 'Pai', 'w', 'N', 'tau', 'b'}; MF.shock = {'eg_news', 'eg'};
 cd(fullfile(MF.root, 'Functions', 'model'));
 for mf_i = 1:2
     dynare('tank.mod', sprintf('-Dmodel_regime=%d', MF.flag(mf_i)), 'noclearall', 'nolog', 'nograph');
@@ -76,7 +82,9 @@ for i = 1:2
         cum = cumsum(400 * x.rr) / 4;                      % cumulated real rate, percentage points
         R{i, s} = struct('G', 100 * x.G(1:H) / ss.Y, 'Y', 100 * x.Y(1:H) / ss.Y, 'C', 100 * x.C(1:H) / ss.C, ...
             'y1', y1, 'r', 400 * x.r(1:H), 'rr', 400 * x.rr(1:H), 'cum', cum(1:H), 'cumall', cum(end), ...
-            'ineq', 100 * (x.Cs(1:H) / ss.Cs - x.Cb(1:H) / ss.Cb));
+            'ineq', 100 * (x.Cs(1:H) / ss.Cs - x.Cb(1:H) / ss.Cb), ...
+            'pi', 400 * x.Pai(1:H), 'w', 100 * x.w(1:H) / ss.w, 'N', 100 * x.N(1:H) / ss.N, 'tau', 100 * x.tau(1:H) / ss.tau, ...
+            'b', 100 * x.b(1:H) / ss.b, 'Cs', 100 * x.Cs(1:H) / ss.Cs, 'Cb', 100 * x.Cb(1:H) / ss.Cb);
     end
 end
 
@@ -104,8 +112,17 @@ for i = 1:2
     sl_figure_model(A, B, LAB, {'News shock', 'Surprise shock'}, fullfile(MF.out, ['model_' MF.name{i} '.png']), MF.SAME_SCALE, [MF.LAG NaN]);
 end
 
+%% figures for the appendix: the other variables of the model, one figure per regime
+LAB = {'Inflation', 'Real Wage', 'Hours', 'Taxes', 'Government Debt', 'Consumption (S)', 'Consumption (H)'};
+FLD = {'pi', 'w', 'N', 'tau', 'b', 'Cs', 'Cb'};
+for i = 1:2
+    A = cell(1, numel(FLD)); B = A;
+    for j = 1:numel(FLD), A{j} = R{i, 1}.(FLD{j})(1:MF.HORIZON+1); B{j} = R{i, 2}.(FLD{j})(1:MF.HORIZON+1); end
+    sl_figure_model(A, B, LAB, {'News shock', 'Surprise shock'}, fullfile(MF.out, ['model_' MF.name{i} '_full.png']), MF.SAME_SCALE, [MF.LAG NaN]);
+end
+
 %% figure: the interest rates after a news shock, in the two regimes
 LAB = {'Policy Rate', 'Real Rate', 'Cumulated Real Rate'}; FLD = {'r', 'rr', 'cum'};
 A = cell(1, 3); B = A;
 for j = 1:3, A{j} = R{1, 1}.(FLD{j})(1:MF.HORIZON_RATE+1); B{j} = R{2, 1}.(FLD{j})(1:MF.HORIZON_RATE+1); end
-sl_figure_model(A, B, LAB, NAMES, fullfile(MF.out, 'model_realrate.png'), false, [MF.LAG MF.LAG]);
+sl_figure_model(A, B, LAB, NAMES, fullfile(MF.out, 'model_realrate.png'), false, [MF.LAG MF.LAG], sl_shock_colours('news'));

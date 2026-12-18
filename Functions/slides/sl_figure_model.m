@@ -1,4 +1,4 @@
-function sl_figure_model(A, B, labels, names, file, same, window)
+function sl_figure_model(A, B, labels, names, file, same, window, colour)
 % SL_FIGURE_MODEL  Model responses in two columns, one row per variable (no bands: the model
 %   has a single response). Same layout as sl_figure_shocks.m, drawn for a deterministic path:
 %   a single line with a dot on the impact response, and the quarters between the announcement
@@ -8,15 +8,17 @@ function sl_figure_model(A, B, labels, names, file, same, window)
 %   names   {title of the left column, title of the right column}
 %   file    output PNG
 %   same    optional, true (default) to give the two panels of a row the same vertical axis
+%   colour  optional, 2 x 3: the colour of the left and of the right column (default: blue for
+%           the news shock on the left, red for the surprise shock on the right; sl_shock_colours.m)
 %   window  optional, [left right]: last quarter of the anticipation period in each column,
 %           shaded from quarter 0 (NaN for none)
 if nargin < 6 || isempty(same), same = true; end
 if nargin < 7 || isempty(window), window = [NaN NaN]; end
+if nargin < 8 || isempty(colour), colour = sl_shock_colours(); end
 nr = numel(labels); w = 9; hgt = 2.05 * nr + 0.5;
 [~, nm] = fileparts(file); fig = sl_fig_open(w, hgt, nm);
 ml = 1.00 / w; mr = 0.15 / w; mt = 0.50 / hgt; mb = 0.40 / hgt; gx = 0.60 / w; gy = 0.38 / hgt;
 aw = (1 - ml - mr - gx) / 2; ah = (1 - mt - mb - (nr - 1) * gy) / nr;
-DARK = [0.11 0.31 0.55]; GREY = DARK + 0.86 * (1 - DARK);          % the anticipation period: the same blue, very light
 P = {A, B};
 for i = 1:nr
     lim = zeros(2, 2);
@@ -29,6 +31,7 @@ for i = 1:nr
     for c = 1:2
         axes('Position', [ml + (c - 1) * (aw + gx), 1 - mt - i * ah - (i - 1) * gy, aw, ah]); %#ok<LAXES>
         x = P{c}{i}(:)'; h = 0:numel(x) - 1; hold on;
+        DARK = colour(c, :); GREY = DARK + 0.86 * (1 - DARK);      % the anticipation period: the same colour, very light
         if ~isnan(window(c))                                       % the anticipation period
             fill([0 window(c) window(c) 0], [lim(c, 1) lim(c, 1) lim(c, 2) lim(c, 2)], GREY, 'EdgeColor', 'none');
         end
