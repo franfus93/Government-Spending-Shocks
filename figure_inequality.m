@@ -49,7 +49,7 @@ k1 = 4 * SAMPLE(1, 1) + SAMPLE(1, 2); k2 = 4 * SAMPLE(2, 1) + SAMPLE(2, 2);
 keep = key >= k1 & key <= k2;
 if ~any(keep), error('figure_inequality:sample', 'No observations in the SAMPLE chosen'); end
 key = key(keep);
-tq = key / 4;                                        % year + (quarter - 1) / 4
+tq = (key - 1) / 4;                                      % year + (quarter - 1) / 4
 x = sl_col(S, [cols{m} suffix '_sa']); x = x(keep);
 
 %% centred moving average over five quarters (shorter at the two ends of the sample)
