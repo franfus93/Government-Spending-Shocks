@@ -18,8 +18,10 @@
 %  announced in quarter 0). Government spending is in % of steady-state output; output and
 %  consumption in % of their steady-state values; interest rates in percentage points at annual
 %  rates; consumption inequality is 100 x the log of the ratio of savers' to hand-to-mouth
-%  households' consumption. The 1-year rate is the average of the policy rate expected over the
-%  current and the next three quarters, to be compared with the 1-year yield of the VAR.
+%  households' consumption. The interest rate is the nominal policy rate; with RATE = '1year' it
+%  is the average of the policy rate expected over the current and the next three quarters, to
+%  be compared with the 1-year yield of the VAR. The shaded area marks the quarters between the
+%  announcement of the news shock and its implementation.
 %
 %  Output in Figures/. The main numbers are printed.
 %
@@ -39,6 +41,8 @@ sl_find_dynare();                % puts Dynare on the path, if it is installed i
 MF.HORIZON = 16;                % quarters shown (0 to HORIZON); at most 36
 MF.LAG = 4;                     % quarters between the announcement and the spending (as in tank.mod)
 MF.SAME_SCALE = true;           % true: the two panels of a row have the same vertical axis
+MF.RATE = 'policy';             % the interest rate shown: 'policy' (the nominal policy rate) or '1year' (the
+                                % average of the policy rate expected over four quarters, as the 1-year yield of the VAR)
 %% ---------------------------------------------------------------------------
 
 %  Dynare writes the parameters of the model as variables of the workspace: everything this
@@ -88,16 +92,19 @@ for i = 1:2
 end
 
 %% figures: one per regime, the two shocks side by side
-LAB = {'Government Spending', '1-Year Rate', 'Consumption', 'Output', 'Consumption Inequality'};
-FLD = {'G', 'y1', 'C', 'Y', 'ineq'};
+LAB = {'Government Spending', 'Nominal Interest Rate', 'Consumption', 'Output', 'Consumption Inequality'};
+FLD = {'G', 'r', 'C', 'Y', 'ineq'};
+if strcmp(MF.RATE, '1year'), LAB{2} = '1-Year Rate'; FLD{2} = 'y1';
+elseif ~strcmp(MF.RATE, 'policy'), error('model_figures:rate', 'RATE must be ''policy'' or ''1year''');
+end
 for i = 1:2
     A = cell(1, 5); B = A;
     for j = 1:5, A{j} = R{i, 1}.(FLD{j}); B{j} = R{i, 2}.(FLD{j}); end
-    sl_figure_shocks(A, B, LAB, {'News shock', 'Surprise shock'}, fullfile(MF.out, ['model_' MF.name{i} '.png']), MF.SAME_SCALE, [MF.LAG NaN]);
+    sl_figure_model(A, B, LAB, {'News shock', 'Surprise shock'}, fullfile(MF.out, ['model_' MF.name{i} '.png']), MF.SAME_SCALE, [MF.LAG NaN]);
 end
 
 %% figure: the interest rates after a news shock, in the two regimes
 LAB = {'Policy Rate', 'Real Rate', 'Cumulated Real Rate'}; FLD = {'r', 'rr', 'cum'};
 A = cell(1, 3); B = A;
 for j = 1:3, A{j} = R{1, 1}.(FLD{j}); B{j} = R{2, 1}.(FLD{j}); end
-sl_figure_shocks(A, B, LAB, NAMES, fullfile(MF.out, 'model_realrate.png'), false, [MF.LAG MF.LAG]);
+sl_figure_model(A, B, LAB, NAMES, fullfile(MF.out, 'model_realrate.png'), false, [MF.LAG MF.LAG]);
