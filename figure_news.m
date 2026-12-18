@@ -5,8 +5,8 @@
 %
 %  One figure for the data section: the growth of federal spending that the Survey of
 %  Professional Forecasters expects over the next four quarters, F(1,4), cleaned of the
-%  forecasters' outlook for GDP growth, with the NBER recessions and the main fiscal episodes
-%  of the sample. With RAW = true the series before the cleaning is added.
+%  forecasters' outlook for GDP growth, with the NBER recessions. With RAW = true the series
+%  before the cleaning is added; with EVENTS = true the main fiscal episodes are marked.
 %
 %  The series are read from Data/dataset.csv (written by build_dataset.m) and cleaned as in
 %  slides_bvar.m (sl_load_data.m). Nothing else is estimated here.
@@ -30,7 +30,7 @@ SAMPLE = [1981 4; 2019 4];      % first and last quarter: [year quarter; year qu
 NEWS = 'federal';               % 'federal' or 'total': which SPF spending forecast
 RAW = false;                    % true: show also the series before the cleaning (pale line)
 RECESSIONS = true;              % true: shade the NBER recessions
-EVENTS = true;                  % true: mark the main fiscal episodes
+EVENTS = false;                 % true: mark the main fiscal episodes along the top
 COLOUR = [0.11 0.31 0.55];      % colour of the cleaned series
 %% ---------------------------------------------------------------------------
 
@@ -45,7 +45,8 @@ f = sl_fig_open(9, 4.4, 'news_series');
 if RAW, h = 0.76; else, h = 0.85; end                % room for the legend only if it is drawn
 axes('Position', [0.10 0.11 0.87 h]); hold on;
 if RAW, lo = min([raw; cl]); hi = max([raw; cl]); else, lo = min(cl); hi = max(cl); end
-pad = 0.10 * (hi - lo); yl = [lo - pad, hi + 1.8 * pad];          % room for the labels at the top
+pad = 0.10 * (hi - lo); yl = [lo - pad, hi + pad];
+if EVENTS, yl(2) = hi + 1.8 * pad; end                % room for the labels at the top
 if RECESSIONS                                        % NBER peaks and troughs, as year + (quarter - 1) / 4
     R = [1980.00 1980.50; 1981.50 1982.75; 1990.50 1991.00; 2001.00 2001.75; 2007.75 2009.25; 2019.75 2020.25];
     for i = 1:size(R, 1)
