@@ -69,7 +69,7 @@ varphi=1;       %Curvature of labor disutility when Taylor rule
 epsilon=6;      %Elasticity of substitution
 lambda=0.3;    %Borrower share % tested lambda values 0.25, 019 for simple TANK and result holds. 
 alpha=0.75;     %Calvo coefficient 
-rhog=0.5;       %Fiscal stimulus persistence
+rhog=0.9;       %Fiscal stimulus persistence
 
   
 @#if model_version == 1
@@ -115,7 +115,7 @@ rhor=0.8;
 paiss=1;
 Omegass=1/(1-lambda);
 Omega=Omegass;
-mcss=1;   % employment subsidy: no markup distortion in steady state, so the real wage is 1 and profits are zero
+mcss=(epsilon-1)/epsilon;
 iss=(paiss/betas)-1;
 rrss=((1+iss)/paiss)-1;
 wss=mcss;
@@ -149,14 +149,14 @@ tauss=x(2);
 Nss=x(3);
 */
 
-Nss=sqrt(1/(psis*(1-gamma)));   % symmetric steady state with w=1 and varphi=1: psis*N*C=1 and C=(1-gamma)*N
+Nss=1.0246;
 Yss=Nss;
 theta=(((epsilon-1)*alpha)/((1-alpha)*(1-(alpha*betas))))*Yss;
 bss=by*Yss;
 bhss=(bss/(1-lambda));
 Gss=gamma*Yss;
 tauss=-(by*Nss)+(((1+iss)/paiss)*(by*Nss))+(gamma*Nss);
-Csss=(1-gamma)*Nss;   % symmetric steady state: both groups consume C
+Csss=-((by*Nss)/(1-lambda))-Asss-((chi*Csss*(1+(1/iss))))-(Omegass*((betas/(1-betas))*(Nss-(wss*Nss))))+(((1+iss)/paiss)*((by*Nss)/(1-lambda)))+(((1+iss)/paiss)*Asss)+(((chi*Csss*(1+(1/iss))))/paiss)+(wss*((wss/(psis*Csss))^(1/varphi)))+(Omegass*(((betas/(1-betas))*(Nss-(wss*Nss)))-(Nss-(wss*Nss))))-tauss;
 Pss=Yss-(wss*Nss);
 Vss=(betas/(1-betas))*Pss;
 Css=(Yss-Gss);
@@ -173,8 +173,8 @@ phiss=0;
 
 Nsss=((wss/(psis*Csss))^(1/varphi));
 Nbss=((wss/(psib*Cbss))^(1/varphi));
-taubss=Gss;
-tausss=(tauss-lambda*Gss)/(1-lambda);
+taubss=tauss;
+tausss=tauss;
 %tauss=(lambda*taubss)+((1-lambda)*tausss);
 c_ratioss=Cbss/Csss;
 l_ratioss=Nbss/Nsss;
@@ -217,7 +217,7 @@ Y=N;
 mc=w;
 
 //E.10.Phillips curve 
-Pai*(Pai-1)=betas*((Cs/Cs(+1))*Pai(+1)*(Pai(+1)-1))+((((epsilon-1)*N)/theta)*(mc-1));
+Pai*(Pai-1)=betas*((Cs/Cs(+1))*Pai(+1)*(Pai(+1)-1))+(((epsilon*N)/theta)*(mc-((epsilon-1)/epsilon)));
 
 //E.11.Aggregated real profits
 P=Y-(w*N); %-((theta/2)*((Pai-1)^2));
@@ -241,9 +241,8 @@ N=(lambda*Nb)+((1-lambda)*Ns);
 //E.17.Aggregate tax
 tau=(lambda*taub)+((1-lambda)*taus);
 
-//E.18.Tax paid by each hand-to-mouth household: the share alpha/lambda = G/T of the tax per person, so that
-//     the two groups have the same consumption in steady state (savers pay the rest, which covers debt service)
-taub=(Gss/tauss)*tau;
+//E.18.Aggregate tax
+taub=tau;
 
 //E.19.Resource constraint
 Y=C+G; %+((theta/2)*((Pai-1)^2));
