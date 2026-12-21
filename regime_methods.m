@@ -82,7 +82,7 @@ lml = nan(size(GRID_WEIGHT));
 for g = 1:numel(GRID_WEIGHT)
     om1 = max(GRID_WEIGHT(g) * (1 - Z), tiny) + Z;       % first period weighted, recent period in full
     om0 = max(GRID_WEIGHT(g) * (1 - Z), tiny) + tiny * Z;   % first period weighted, recent period left out
-    lml(g) = sl_sl_power_c(y, p, cfg, vol, om1) - sl_sl_power_c(y, p, cfg, vol, om0);
+    lml(g) = sl_power_c(y, p, cfg, vol, om1) - sl_power_c(y, p, cfg, vol, om0);
     fprintf('  weight %.2f: log marginal likelihood of the recent period %.1f\n', GRID_WEIGHT(g), lml(g));
 end
 [~, g] = max(lml); a = GRID_WEIGHT(g);
