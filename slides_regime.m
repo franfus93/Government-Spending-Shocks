@@ -1,6 +1,7 @@
 %% slides_regime.m  -  Do the responses to fiscal shocks depend on the monetary-fiscal policy mix?
 %
-%  "Fiscal anticipation and consumption inequality" (Dhamija, Fusari and Tara)
+%  "Fiscal foresight and the distributional effects of government spending"
+%  (Dhamija, Fusari and Tara)
 %
 %  The model predicts that the effect of fiscal shocks on consumption inequality depends on the
 %  response of monetary policy. This script estimates the model of slides_bvar.m separately for
@@ -30,6 +31,9 @@
 %    regime_probabilities.png   probabilities of the regimes (REGIMES = 'rules')
 %    regime_news.png            responses to the news shock in the two regimes
 %    regime_surprise.png        responses to the surprise shock
+%    regime_news_paper.png, regime_surprise_paper.png
+%                               the same for the main variables, one column per regime, in the
+%                               style of the figures of the paper (METHOD = 'var')
 %  and, printed, the estimated rules, the regime dates and the responses.
 %
 %  Run from the repository root:  >> slides_regime
@@ -85,7 +89,8 @@ o.TIGHTNESS = 0.5;                  % overall tightness of the Minnesota prior: 
 o.LAGS = 4;                         % number of lags
 o.TREND = false;                    % true: a linear time trend in every equation of the VAR
 
-REGIMES = 'rules';                  % 'rules': regimes from Markov-switching policy rules. 'dates': before and since REGIME_START
+REGIMES = 'dates';                  % 'dates': before and since REGIME_START (the exercise of the paper). 'rules': regimes from
+                                    % Markov-switching policy rules
 REGIME_START = [2020 2];            % with REGIMES = 'dates': first quarter of the second period [year quarter]
 METHOD = 'var';                     % 'var': the VAR estimated by regime. 'lp': local projections (REGIMES = 'dates' only)
 FLOOR = 0.05;                       % with METHOD = 'var': smallest weight of a quarter in the VAR of a regime
@@ -165,6 +170,11 @@ if strcmp(METHOD, 'var')
         for i = 1:numel(shown), fprintf(' %s q2 %.2f q4 %.2f;', lower(label{shown(i)}), mean(df(:, 3, shown(i)) > 0), mean(df(:, 5, shown(i)) > 0)); end
         fprintf('\n');
         sl_figure_two(Q{1}, Q{2}, label(shown), NAMES, out(['regime_' SNAME{s} '.png']));
+        % the same in the style of the paper: one column per regime, median and 68% band
+        MAIN = [{'FEDGOV'}, extras(1), {'C_ndsv', 'GDP', 'INEQ'}]; [~, im] = ismember(MAIN, cols);
+        A = cell(1, numel(im)); B = A;
+        for i = 1:numel(im), A{i} = IR{1}(:, 1:H + 1, im(i), SHOCK(s)); B{i} = IR{2}(:, 1:H + 1, im(i), SHOCK(s)); end
+        sl_figure_shocks(A, B, label(im), NAMES, out(['regime_' SNAME{s} '_paper.png']), true, [], sl_shock_colours(SNAME{s}));
     end
 else
     % local projections on the shocks of the VAR of the whole sample
