@@ -10,7 +10,7 @@
 %
 %    model_monetary.png   monetary-led regime
 %    model_fiscal.png     fiscally-led regime
-%    model_realrate.png   news shock: nominal rate, real rate and cumulated real rate in the
+%    model_realrate.png   news shock: nominal rate, real rate and 10-year real rate in the
 %                         two regimes (left: monetary-led, right: fiscally-led)
 %    model_monetary_full.png, model_fiscal_full.png
 %                         the other variables (appendix): inflation (annualised percentage points),
@@ -80,8 +80,11 @@ for i = 1:2
         f = fieldnames(x); for j = 1:numel(f), x.(f{j}) = k * x.(f{j}); end
         y1 = zeros(1, H); for t = 1:H, y1(t) = 400 * mean(x.r(t:t+3)); end
         cum = cumsum(400 * x.rr) / 4;                      % cumulated real rate, percentage points
+        % 10-year real rate: the average of the real rates expected over the following 40 quarters.
+        % On impact it is the cumulated real rate of Corollary 1, divided by ten.
+        rr10 = zeros(1, H); for t = 1:H, rr10(t) = 400 * mean(x.rr(t:t+39)); end
         R{i, s} = struct('G', 100 * x.G(1:H) / ss.Y, 'Y', 100 * x.Y(1:H) / ss.Y, 'C', 100 * x.C(1:H) / ss.C, ...
-            'y1', y1, 'r', 400 * x.r(1:H), 'rr', 400 * x.rr(1:H), 'cum', cum(1:H), 'cumall', cum(end), ...
+            'y1', y1, 'r', 400 * x.r(1:H), 'rr', 400 * x.rr(1:H), 'cum', cum(1:H), 'cumall', cum(end), 'rr10', rr10, ...
             'ineq', 100 * (x.Cs(1:H) / ss.Cs - x.Cb(1:H) / ss.Cb), ...
             'pi', 400 * x.Pai(1:H), 'w', 100 * x.w(1:H) / ss.w, 'N', 100 * x.N(1:H) / ss.N, 'tau', 100 * x.tau(1:H) / ss.tau, ...
             'b', 100 * x.b(1:H) / ss.b, 'Cs', 100 * x.Cs(1:H) / ss.Cs, 'Cb', 100 * x.Cb(1:H) / ss.Cb);
@@ -95,7 +98,7 @@ for i = 1:2
     for s = 1:2
         z = R{i, s};
         fprintf('  %-8s on impact: output %+.2f, consumption %+.2f, 1-year rate %+.2f, inequality %+.2f', SH{s}, z.Y(1), z.C(1), z.y1(1), z.ineq(1));
-        if s == 1, fprintf(';  real rate cumulated over 40 quarters %+.2f, which times 2.5 is %.0f%% of the response of inequality', z.cumall, 100 * 2.5 * z.cumall / z.ineq(1)); end
+        if s == 1, fprintf(';  real rate cumulated over all quarters %+.2f, which times 2.5 is %.0f%% of the response of inequality', z.cumall, 100 * 2.5 * z.cumall / z.ineq(1)); end
         fprintf('\n');
     end
 end
@@ -122,7 +125,7 @@ for i = 1:2
 end
 
 %% figure: the interest rates after a news shock, in the two regimes
-LAB = {'Policy Rate', 'Real Rate', 'Cumulated Real Rate'}; FLD = {'r', 'rr', 'cum'};
+LAB = {'Policy Rate', 'Real Rate', '10-Year Real Rate'}; FLD = {'r', 'rr', 'rr10'};
 A = cell(1, 3); B = A;
 for j = 1:3, A{j} = R{1, 1}.(FLD{j})(1:MF.HORIZON_RATE+1); B{j} = R{2, 1}.(FLD{j})(1:MF.HORIZON_RATE+1); end
 sl_figure_model(A, B, LAB, NAMES, fullfile(MF.out, 'model_realrate.png'), false, [MF.LAG MF.LAG], sl_shock_colours('news'));
