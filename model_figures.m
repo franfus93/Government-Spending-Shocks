@@ -10,7 +10,7 @@
 %
 %    model_monetary.png   monetary-led regime
 %    model_fiscal.png     fiscally-led regime
-%    model_realrate.png   news shock: nominal rate, real rate and 10-year real rate in the
+%    model_realrate.png   news shock: real rate, cumulative expected real rate and inequality in the
 %                         two regimes (left: monetary-led, right: fiscally-led)
 %    model_monetary_full.png, model_fiscal_full.png
 %                         the other variables (appendix): inflation (annualised percentage points),
@@ -45,7 +45,7 @@ sl_find_dynare();                % puts Dynare on the path, if it is installed i
 
 %% ------------------------------------------------------------------ settings
 MF.HORIZON = 16;                % quarters shown (0 to HORIZON); at most 36
-MF.HORIZON_RATE = 32;           % quarters shown in the figure of the real rate; at most 36
+MF.HORIZON_RATE = 16;           % quarters shown in the figure of the real rate; at most 36
 MF.LAG = 4;                     % quarters between the announcement and the spending (as in tank.mod)
 MF.SAME_SCALE = true;           % true: the two panels of a row have the same vertical axis
 MF.RATE = 'policy';             % the interest rate shown: 'policy' (the nominal policy rate) or '1year' (the
@@ -80,11 +80,11 @@ for i = 1:2
         f = fieldnames(x); for j = 1:numel(f), x.(f{j}) = k * x.(f{j}); end
         y1 = zeros(1, H); for t = 1:H, y1(t) = 400 * mean(x.r(t:t+3)); end
         cum = cumsum(400 * x.rr) / 4;                      % cumulated real rate, percentage points
-        % 10-year real rate: the average of the real rates expected over the following 40 quarters.
-        % On impact it is the cumulated real rate of Corollary 1, divided by ten.
-        rr10 = zeros(1, H); for t = 1:H, rr10(t) = 400 * mean(x.rr(t:t+39)); end
+        % cumulative expected real rate: the sum of the real rates expected from each quarter onwards,
+        % in percentage points. In quarter 0 it is the object of Corollary 1.
+        fwd = zeros(1, H); for t = 1:H, fwd(t) = sum(400 * x.rr(t:end)) / 4; end
         R{i, s} = struct('G', 100 * x.G(1:H) / ss.Y, 'Y', 100 * x.Y(1:H) / ss.Y, 'C', 100 * x.C(1:H) / ss.C, ...
-            'y1', y1, 'r', 400 * x.r(1:H), 'rr', 400 * x.rr(1:H), 'cum', cum(1:H), 'cumall', cum(end), 'rr10', rr10, ...
+            'y1', y1, 'r', 400 * x.r(1:H), 'rr', 400 * x.rr(1:H), 'cum', cum(1:H), 'cumall', cum(end), 'fwd', fwd, ...
             'ineq', 100 * (x.Cs(1:H) / ss.Cs - x.Cb(1:H) / ss.Cb), ...
             'pi', 400 * x.Pai(1:H), 'w', 100 * x.w(1:H) / ss.w, 'N', 100 * x.N(1:H) / ss.N, 'tau', 100 * x.tau(1:H) / ss.tau, ...
             'b', 100 * x.b(1:H) / ss.b, 'Cs', 100 * x.Cs(1:H) / ss.Cs, 'Cb', 100 * x.Cb(1:H) / ss.Cb);
@@ -125,7 +125,7 @@ for i = 1:2
 end
 
 %% figure: the interest rates after a news shock, in the two regimes
-LAB = {'Policy Rate', 'Real Rate', '10-Year Real Rate'}; FLD = {'r', 'rr', 'rr10'};
+LAB = {'Real Rate', 'Cumulative Real Rate', 'Consumption Inequality'}; FLD = {'rr', 'fwd', 'ineq'};
 A = cell(1, 3); B = A;
 for j = 1:3, A{j} = R{1, 1}.(FLD{j})(1:MF.HORIZON_RATE+1); B{j} = R{2, 1}.(FLD{j})(1:MF.HORIZON_RATE+1); end
 sl_figure_model(A, B, LAB, NAMES, fullfile(MF.out, 'model_realrate.png'), false, [MF.LAG MF.LAG], sl_shock_colours('news'));
