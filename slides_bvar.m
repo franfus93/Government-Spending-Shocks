@@ -11,7 +11,7 @@
 %  Recursive identification: surprise = innovation to government spending, ordered first;
 %  news = innovation to cleaned F(1,4), ordered second.
 %  Bayesian VAR, 4 lags, Minnesota prior with dummy observations (overall tightness 0.5), 5,000
-%  posterior draws. Figures show the median and the 68% band.
+%  posterior draws. Figures show the median, the 68% band and, lighter, the 90% band.
 %  Consumption inequality is built by cex_inequality.m from the Consumer Expenditure Survey, as in
 %  Coibion et al. (2017) with services counted once and the survey-redesign quarters interpolated.
 %  The main measure is the standard deviation of log consumption of nondurables and services.

@@ -153,8 +153,10 @@ tq = TVP_DATES(:, 1) + (TVP_DATES(:, 2) - 1) / 4;
 f = sl_fig_open(9, 6.6, 'regime_tvp_path');
 for r = 1:3
     q = zeros(3, nt);
-    for i = 1:nt, q(:, i) = sl_pctile(TV{i}{SHOWN{r, 1}}(:, SHOWN{r, 2}), [16 50 84]); end
+    q = zeros(5, nt);
+    for i = 1:nt, q(:, i) = sl_pctile(TV{i}{SHOWN{r, 1}}(:, SHOWN{r, 2}), [16 50 84 5 95]); end
     axes('Position', [0.14, 0.70 - (r - 1) * 0.31, 0.83, 0.24]); hold on; %#ok<LAXES>
+    fill([tq; flipud(tq)]', [q(5, :), fliplr(q(4, :))], BLUE(1, :) + 0.86 * (1 - BLUE(1, :)), 'EdgeColor', 'none');
     fill([tq; flipud(tq)]', [q(3, :), fliplr(q(1, :))], BLUE(1, :) + 0.72 * (1 - BLUE(1, :)), 'EdgeColor', 'none');
     plot([tq(1) tq(end)], [0 0], '-', 'Color', [0.45 0.45 0.45], 'LineWidth', 0.6);
     plot(tq, q(2, :), '-o', 'Color', BLUE(1, :), 'MarkerFaceColor', BLUE(1, :), 'LineWidth', 2.0, 'MarkerSize', 4); hold off;

@@ -1,6 +1,7 @@
 function sl_figure_shocks(A, B, labels, names, file, same, vline, colour)
 % SL_FIGURE_SHOCKS  Impulse responses to two shocks side by side: one row per variable, the
-%   first shock in the left column and the second in the right one. Median and 68% band.
+%   first shock in the left column and the second in the right one. Median, 68% band and,
+%   lighter, 90% band.
 %   A, B    cell arrays of draws x horizons arrays, one per variable (first and second shock)
 %   labels  cell array with the names of the variables (one per row)
 %   names   {title of the left column, title of the right column}
@@ -22,14 +23,15 @@ P = {A, B};
 for i = 1:nr
     q = cell(1, 2); lim = zeros(2, 2);
     for c = 1:2
-        q{c} = sl_pctile(P{c}{i}, [16 50 84]);
-        lo = min(min(q{c}(1, :)), 0); hi = max(max(q{c}(3, :)), 0); pad = 0.06 * (hi - lo);
+        q{c} = sl_pctile(P{c}{i}, [16 50 84 5 95]);     % rows: 68% band and median, then 90% band
+        lo = min(min(q{c}(4, :)), 0); hi = max(max(q{c}(5, :)), 0); pad = 0.06 * (hi - lo);
         lim(c, :) = [lo - pad, hi + pad];
     end
     if same, lim = repmat([min(lim(:, 1)), max(lim(:, 2))], 2, 1); end
     for c = 1:2
         axes('Position', [ml + (c - 1) * (aw + gx), 1 - mt - i * ah - (i - 1) * gy, aw, ah]); %#ok<LAXES>
-        h = 0:size(q{c}, 2) - 1; DARK = colour(c, :); PALE = DARK + 0.72 * (1 - DARK);
+        h = 0:size(q{c}, 2) - 1; DARK = colour(c, :); PALE = DARK + 0.66 * (1 - DARK); PALER = DARK + 0.86 * (1 - DARK);
+        if size(P{c}{i}, 1) > 1, fill([h, fliplr(h)], [q{c}(5, :), fliplr(q{c}(4, :))], PALER, 'EdgeColor', 'none'); hold on; end
         fill([h, fliplr(h)], [q{c}(3, :), fliplr(q{c}(1, :))], PALE, 'EdgeColor', 'none'); hold on;
         plot([h(1) h(end)], [0 0], '-', 'Color', [0.45 0.45 0.45], 'LineWidth', 0.6);
         if ~isnan(vline(c)), plot([vline(c) vline(c)], lim(c, :), ':', 'Color', [0.35 0.35 0.35], 'LineWidth', 1.0); end
