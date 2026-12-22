@@ -21,9 +21,11 @@
 %                             the sample ends in 2008Q4, before the financial crisis and the zero
 %                             lower bound; the longest sample (to 2025Q2), with the volatility of
 %                             the Covid quarters scaled as in Lenza and Primiceri (2022)
+%    robustness_revision.png  the news variable is the revision of the forecasts, n, of Forni and
+%                             Gambetti (2016), instead of the cleaned sum of the forecasts
 %
 %  Output in Figures/. The main numbers of each check are printed.
-%  Eleven models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
+%  Twelve models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
 %  a smaller number of draws for a quick run).
 %
 %  Run from the repository root:  >> robustness
@@ -111,3 +113,14 @@ for i = 1:size(SAMPLES, 1)
     k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
     sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out(SAMPLES{i, 2}), SAME_SCALE);
 end
+
+%% 8. The forecast revision of Forni and Gambetti (2016) as the news variable
+%  n is the change, between two consecutive surveys, in the sum of the forecasts for the same
+%  quarters. It is not cleaned: the forecast of GDP growth and its revision explain none of it.
+fprintf('\n8. News variable: the forecast revision n\n');
+v = o; v.NEWS_MEASURE = 'revision';
+R = sl_run_var(root, v);
+k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
+sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out('robustness_revision.png'), SAME_SCALE);
+zn = R.news{k(5)}; zc = R.news{k(3)};
+fprintf('  news: P(inequality rises on impact) %.2f;  P(consumption lower after four quarters) %.2f\n', mean(zn(:, 1) > 0), mean(zc(:, 5) < 0));
