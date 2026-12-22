@@ -127,3 +127,10 @@ sl_figure_shocks(pn, ps, lf, {'News shock', 'Surprise shock'}, out('bvar_full.pn
 fprintf('informational sufficiency: rejections at 10%% out of 28 (7 factors, 1 to 4 lags)\n');
 t = sl_sufficiency(d, cols, 'F_cl', d.FACTORS, 0, cfg.p, sl_covid_w(d, sl_matrix(d, cols), cfg), cfg.trend);
 fprintf('  surprise %d, news %d   (smallest p-value %.3f)\n', sum(t.surprise < 0.10), sum(t.news < 0.10), min([t.surprise, t.news]));
+% the table of the appendix: one row for each factor and one for the seven factors together
+for s = {'news', 'surprise'}
+    fprintf('  %s shock, p-values with 1, 2, 3 and 4 lags\n', s{1});
+    pv = reshape(t.(s{1}), 4, [])';
+    for k = 1:size(pv, 1), fprintf('    factor %d      %.2f  %.2f  %.2f  %.2f\n', k, pv(k, :)); end
+    fprintf('    all jointly   %.2f  %.2f  %.2f  %.2f\n', t.([s{1} '_joint']));
+end

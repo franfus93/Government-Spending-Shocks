@@ -24,9 +24,10 @@
 %    robustness_revision.png  the news variable is the revision of the forecasts, n, of Forni and
 %                             Gambetti (2016), instead of the cleaned sum of the forecasts; three
 %                             further checks on why it differs are printed (no figure)
+%    robustness_inflation.png PCE inflation added to the model
 %
 %  Output in Figures/. The main numbers of each check are printed.
-%  Twenty-five models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
+%  Twenty-six models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
 %  a smaller number of draws for a quick run).
 %
 %  Run from the repository root:  >> robustness
@@ -158,3 +159,16 @@ for i = 1:2
     fprintf('  >> shock from %-14s = %.2f (t %.1f) x kept + %.2f (t %.1f) x removed;  R2 %.2f;  correlation with the baseline shock %.2f\n', ...
         DEP{i, 1}, b(2), b(2) / se(2), b(3), b(3) / se(3), 1 - var(res) / var(DEP{i, 2}), corr(DEP{i, 2}, Rk.shock));
 end
+
+%% 9. Inflation added to the model
+fprintf('\n9. Model with PCE inflation\n');
+v = o; v.EXTRAS = [o.EXTRAS, {'INFL'}];
+R = sl_run_var(root, v);
+k = pick(R, {'FEDGOV', 'GS1', 'INFL', 'C_ndsv', 'GDP', 'INEQ'});
+lab9 = R.label(k); lab9{3} = 'Inflation';
+sl_figure_shocks(R.news(k), R.sur(k), lab9, SHOCKS, out('robustness_inflation.png'), SAME_SCALE);
+report(R);
+zp = R.news{k(3)}; zq = R.sur{k(3)}; qp = sl_pctile(zp, [16 50 84]); qq = sl_pctile(zq, [16 50 84]);
+fprintf('  inflation after news:     impact %+.2f [%+.2f, %+.2f], P(falls) %.2f;  two quarters %+.2f [%+.2f, %+.2f];  two years %+.2f [%+.2f, %+.2f]\n', ...
+    qp(2, 1), qp(1, 1), qp(3, 1), mean(zp(:, 1) < 0), qp(2, 3), qp(1, 3), qp(3, 3), qp(2, 9), qp(1, 9), qp(3, 9));
+fprintf('  inflation after surprise: impact %+.2f [%+.2f, %+.2f];  two years %+.2f [%+.2f, %+.2f]\n', qq(2, 1), qq(1, 1), qq(3, 1), qq(2, 9), qq(1, 9), qq(3, 9));
