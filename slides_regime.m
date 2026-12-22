@@ -19,7 +19,7 @@
 %     probability of the regime, with a floor of FLOOR so that the estimates of a short regime
 %     are shrunk towards those of the whole sample. Prior, lags and identification as in
 %     slides_bvar.m; the volatility of the Covid quarters is scaled as in Lenza and Primiceri
-%     (2022). Figures show the median and the 68% band in each regime.
+%     (2022). Figures show the median, the 68% band and, lighter, the 90% band in each regime.
 %     METHOD = 'lp', with REGIMES = 'dates' only: local projections on the shocks of the VAR of
 %     the whole sample, with a response that differs in the second period (Newey-West standard
 %     errors; with NORMALISE the second-period responses are rescaled to the same increase in
@@ -155,8 +155,9 @@ if strcmp(METHOD, 'var')
         for r = 1:2
             Q{r} = struct('mid', zeros(H + 1, numel(shown)), 'lo', zeros(H + 1, numel(shown)), 'hi', zeros(H + 1, numel(shown)));
             for i = 1:numel(shown)
-                q = sl_pctile(IR{r}(:, 1:H + 1, shown(i), SHOCK(s)), [16 50 84]);
+                q = sl_pctile(IR{r}(:, 1:H + 1, shown(i), SHOCK(s)), [16 50 84 5 95]);
                 Q{r}.lo(:, i) = q(1, :)'; Q{r}.mid(:, i) = q(2, :)'; Q{r}.hi(:, i) = q(3, :)';
+                Q{r}.lo90(:, i) = q(4, :)'; Q{r}.hi90(:, i) = q(5, :)';
             end
         end
         fprintf('%s shock: median [68%% band] in the %s | in the %s\n', SNAME{s}, lower(NAMES{1}), lower(NAMES{2}));
@@ -170,7 +171,7 @@ if strcmp(METHOD, 'var')
         for i = 1:numel(shown), fprintf(' %s q2 %.2f q4 %.2f;', lower(label{shown(i)}), mean(df(:, 3, shown(i)) > 0), mean(df(:, 5, shown(i)) > 0)); end
         fprintf('\n');
         sl_figure_two(Q{1}, Q{2}, label(shown), NAMES, out(['regime_' SNAME{s} '.png']));
-        % the same in the style of the paper: one column per regime, median and 68% band
+        % the same in the style of the paper: one column per regime, median, 68% and 90% bands
         MAIN = [{'FEDGOV'}, extras(1), {'C_ndsv', 'GDP', 'INEQ'}]; [~, im] = ismember(MAIN, cols);
         A = cell(1, numel(im)); B = A;
         for i = 1:numel(im), A{i} = IR{1}(:, 1:H + 1, im(i), SHOCK(s)); B{i} = IR{2}(:, 1:H + 1, im(i), SHOCK(s)); end
@@ -210,8 +211,10 @@ else
             for h = 0:2:HORIZON, fprintf(' q%d %+.2f | %+.2f (%.2f)', h, R(h + 1, v, 1), R(h + 1, v, 3), R(h + 1, v, 4)); end
             fprintf('\n');
         end
-        A1 = struct('mid', R(:, shown, 1), 'lo', R(:, shown, 1) - R(:, shown, 2), 'hi', R(:, shown, 1) + R(:, shown, 2));
-        A2 = struct('mid', R(:, shown, 3), 'lo', R(:, shown, 3) - R(:, shown, 4), 'hi', R(:, shown, 3) + R(:, shown, 4));
+        A1 = struct('mid', R(:, shown, 1), 'lo', R(:, shown, 1) - R(:, shown, 2), 'hi', R(:, shown, 1) + R(:, shown, 2), ...
+            'lo90', R(:, shown, 1) - 1.645 * R(:, shown, 2), 'hi90', R(:, shown, 1) + 1.645 * R(:, shown, 2));
+        A2 = struct('mid', R(:, shown, 3), 'lo', R(:, shown, 3) - R(:, shown, 4), 'hi', R(:, shown, 3) + R(:, shown, 4), ...
+            'lo90', R(:, shown, 3) - 1.645 * R(:, shown, 4), 'hi90', R(:, shown, 3) + 1.645 * R(:, shown, 4));
         sl_figure_two(A1, A2, label(shown), {NAMES{1}, nm2}, out(['regime_' SNAME{s} '.png']));
     end
 end
