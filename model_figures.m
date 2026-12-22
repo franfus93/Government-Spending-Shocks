@@ -78,6 +78,7 @@ for i = 1:2
         if s == 1, t0 = MF.LAG + 1; else, t0 = 1; end
         k = 0.01 * ss.Y / x.G(t0);                         % the shock that raises spending by 1% of output
         f = fieldnames(x); for j = 1:numel(f), x.(f{j}) = k * x.(f{j}); end
+        for j = 1:numel(f), x.(f{j})(abs(x.(f{j})) < 1e-10) = 0; end     % numerical noise, e.g. taxes in the fiscally-led regime
         y1 = zeros(1, H); for t = 1:H, y1(t) = 400 * mean(x.r(t:t+3)); end
         cum = cumsum(400 * x.rr) / 4;                      % cumulated real rate, percentage points
         % cumulative expected real rate: the sum of the real rates expected from each quarter onwards,
