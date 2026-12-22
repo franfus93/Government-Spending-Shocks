@@ -78,7 +78,7 @@ psis=1;         %Saver preference for leisure
 chi=0; %0.018;  %weight of money in utility function
 betas=0.99;     %Saver Discount factor
 
-by=0.57;        %Steady state debt ratio (quarterly)
+by=2.28;        %Steady state debt over quarterly output: 57% of annual output (4 x 0.57)
 gamma=0.2;      %Government spending share
 S=0;            %SS inverse velocity
 chibar=0;

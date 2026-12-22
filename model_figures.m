@@ -98,8 +98,13 @@ for i = 1:2
     for s = 1:2
         z = R{i, s};
         fprintf('  %-8s on impact: output %+.2f, consumption %+.2f, 1-year rate %+.2f, inequality %+.2f', SH{s}, z.Y(1), z.C(1), z.y1(1), z.ineq(1));
-        if s == 1, fprintf(';  real rate cumulated over all quarters %+.2f, which times 2.5 is %.0f%% of the response of inequality', z.cumall, 100 * 2.5 * z.cumall / z.ineq(1)); end
+        fprintf(';  real rate cumulated over all quarters %+.2f', z.cumall);
+        if s == 1, fprintf(', which times 2.5 is %+.2f, %.0f%% of the response of inequality', 2.5 * z.cumall, 100 * 2.5 * z.cumall / z.ineq(1)); end
         fprintf('\n');
+        fprintf('           quarters 0 to 4: policy rate %s, 1-year rate %s, real rate %s, inflation %s\n', mat2str(round(100 * z.r(1:5)) / 100), ...
+            mat2str(round(100 * z.y1(1:5)) / 100), mat2str(round(100 * z.rr(1:5)) / 100), mat2str(round(100 * z.pi(1:5)) / 100));
+        fprintf('           consumption %s, inequality %s, cumulative real rate %s\n', mat2str(round(100 * z.C(1:5)) / 100), ...
+            mat2str(round(100 * z.ineq(1:5)) / 100), mat2str(round(100 * z.fwd(1:5)) / 100));
     end
 end
 
