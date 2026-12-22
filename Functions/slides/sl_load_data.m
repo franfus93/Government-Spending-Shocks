@@ -8,6 +8,8 @@ function d = sl_load_data(root, nfactors, sample, news)
 %     CONF      Michigan consumer sentiment (UMCSENT);  CCI  OECD consumer confidence
 %     F, N      the SPF spending forecast and its revision: of federal spending with
 %               news = 'federal' (default), of total government spending with news = 'total'
+%     F3, FY3   the same forecasts summed over the next three quarters only, F(1,3) (federal
+%               spending and GDP; NaN with news = 'total'), read from Data/csv
 %     F_cl      fiscal news: F(1,4) cleaned of FY and nY (the baseline)
 %     F_gb      F(1,4) cleaned of the Greenbook GDP growth forecast (NaN if the sample goes
 %               beyond the Greenbook data, which end in 2019Q4)
@@ -42,12 +44,23 @@ if strcmp(news, 'total')
     fprintf('news variable: SPF forecast of total government spending (federal plus state and local)\n');
 elseif ~strcmp(news, 'federal'), error('sl_load_data:news', 'NEWS must be ''federal'' or ''total''');
 end
+% the forecasts for the next three quarters: the quarters that the revision N covers
+kk = 4 * d.YEAR + d.QUARTER;
+d.F3 = three_quarters(fullfile(root, 'Data', 'csv', 'spf_mean_rfedgov_growth.csv'), 'DRFEDGOV', kk);
+d.FY3 = three_quarters(fullfile(root, 'Data', 'csv', 'spf_mean_rgdp_growth.csv'), 'DRGDP', kk);
+if strcmp(news, 'total'), d.F3 = nan(size(d.F3)); end
 d = clean_news(d);
 if nfactors > 0
     fac = sl_factors(fullfile(root, 'Data', 'FRED-QD_2026-11.csv'), 9, sample);
     d.FACTORS = fac;
     for j = 1:nfactors, d.(sprintf('PC%d', j)) = fac(:, j); end
 end
+end
+
+function f = three_quarters(file, stem, key)
+% sum of the SPF mean growth forecasts for quarters t+1 to t+3
+G = sl_read_csv(file);
+f = sl_lookup(key, 4 * sl_col(G, 'YEAR') + sl_col(G, 'QUARTER'), sl_col(G, [stem '3']) + sl_col(G, [stem '4']) + sl_col(G, [stem '5']));
 end
 
 function d = clean_news(d)

@@ -7,6 +7,7 @@ function R = sl_run_var(root, o, favar, level)
 %   R.news, R.sur   cell arrays, one draws x horizons array per variable (factors left out)
 %   R.cols, R.label names and labels of those variables;  R.nf  number of factors
 %   R.p_fall        P(inequality falls after a surprise shock, cumulated over two years)
+%   R.shock         the news shock at the posterior mean, one value per quarter from lag + 1
 if nargin < 3 || isempty(favar), favar = false; end
 if nargin < 4 || isempty(level), level = 0.10; end
 if favar, nload = 6; else, nload = 0; end
@@ -37,6 +38,10 @@ for j = 1:numel(keep)
 end
 R.label{strcmp(R.cols, 'FEDGOV')} = lab.spending;
 R.label{strcmp(R.cols, 'F_cl')} = 'Fiscal News';
+yy = sl_matrix(d, cols);
+[B, ~, ~, ~, X, Y] = sl_posterior(yy, cfg.p, cfg.lam, sl_covid_w(d, yy, cfg), cfg.trend, cfg.prior);
+U = Y - X * B; E = (chol(U' * U / size(U, 1), 'lower') \ U')';
+R.shock = E(1:size(yy, 1) - cfg.p, strcmp(cols, 'F_cl'));
 zs = R.sur{strcmp(R.cols, 'INEQ')};
 R.p_fall = mean(sum(zs(:, 1:9), 2) < 0);
 zn = R.news{strcmp(R.cols, 'INEQ')}; q = sl_pctile(zn, [16 50 84]);

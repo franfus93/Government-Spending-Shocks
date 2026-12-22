@@ -21,9 +21,12 @@
 %                             the sample ends in 2008Q4, before the financial crisis and the zero
 %                             lower bound; the longest sample (to 2025Q2), with the volatility of
 %                             the Covid quarters scaled as in Lenza and Primiceri (2022)
+%    robustness_revision.png  the news variable is the revision of the forecasts, n, of Forni and
+%                             Gambetti (2016), instead of the cleaned sum of the forecasts; three
+%                             further checks on why it differs are printed (no figure)
 %
 %  Output in Figures/. The main numbers of each check are printed.
-%  Eleven models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
+%  Twenty-five models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
 %  a smaller number of draws for a quick run).
 %
 %  Run from the repository root:  >> robustness
@@ -110,4 +113,48 @@ for i = 1:size(SAMPLES, 1)
     R = sl_run_var(root, v);
     k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
     sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out(SAMPLES{i, 2}), SAME_SCALE);
+end
+
+%% 8. The forecast revision of Forni and Gambetti (2016) as the news variable
+%  n is the change, between two consecutive surveys, in the sum of the forecasts for the same
+%  three quarters. It is not cleaned: the forecast of GDP growth and its revision explain none of it.
+fprintf('\n8. News variable: the forecast revision n\n');
+MAINV = {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'};
+v = o; v.NEWS_MEASURE = 'revision';
+Rn = sl_run_var(root, v);
+k = pick(Rn, MAINV);
+sl_figure_shocks(Rn.news(k), Rn.sur(k), Rn.label(k), SHOCKS, out('robustness_revision.png'), SAME_SCALE);
+report = @(R) fprintf('  news: P(inequality rises on impact) %.2f;  consumption after four quarters %+.2f, P(lower) %.2f;  spending after two years %+.2f\n', ...
+    mean(R.news{strcmp(R.cols, 'INEQ')}(:, 1) > 0), median(R.news{strcmp(R.cols, 'C_ndsv')}(:, 5)), mean(R.news{strcmp(R.cols, 'C_ndsv')}(:, 5) < 0), median(R.news{strcmp(R.cols, 'FEDGOV')}(:, 9)));
+report(Rn);
+
+%  Why the revision differs from the baseline (numbers only, no figure)
+%  (a) the horizon: the forecasts for the same three quarters, in levels and cleaned as in the baseline
+fprintf('\n8a. News variable: F(1,3), cleaned\n');
+v = o; v.NEWS_MEASURE = 'three_quarters';
+report(sl_run_var(root, v));
+%  (b) the response of three forward-looking variables, added to the model one at a time
+fprintf('\n8b. Response to the news shock of a variable added to the model: median [68%% band], P(positive)\n');
+ADDED = {'FY', 'GDP growth forecast, impact', 1; 'CONF', 'consumer confidence, one quarter', 2; 'SP500', 'real stock prices, impact', 1};
+KIND = {'cleaned', 'baseline'; 'raw', 'F not cleaned'; 'revision', 'revision n'};
+for a = 1:size(ADDED, 1)
+    for i = 1:size(KIND, 1)
+        v = o; v.NEWS_MEASURE = KIND{i, 1}; v.EXTRAS = [o.EXTRAS, ADDED(a, 1)];
+        R = sl_run_var(root, v);
+        z = R.news{strcmp(R.cols, ADDED{a, 1})}(:, ADDED{a, 3}); q = sl_pctile(z, [16 50 84]);
+        fprintf('  >> %-34s %-14s %+.2f [%+.2f, %+.2f]  P %.2f\n', ADDED{a, 2}, KIND{i, 2}, q(2), q(1), q(3), mean(z > 0));
+    end
+end
+%  (c) the shock from n regressed on the shocks from the two parts of F(1,4): the part that the
+%      cleaning keeps (the baseline news variable) and the part that it removes
+fprintf('\n8c. The news shock regressed on the shocks from the kept and the removed part of F(1,4)\n');
+v = o; Rk = sl_run_var(root, v);
+v = o; v.NEWS_MEASURE = 'removed'; Rr = sl_run_var(root, v);
+v = o; v.NEWS_MEASURE = 'raw'; Rw = sl_run_var(root, v);
+DEP = {'F not cleaned', Rw.shock; 'revision n', Rn.shock};
+for i = 1:2
+    Xr = [ones(numel(Rk.shock), 1), Rk.shock, Rr.shock]; b = Xr \ DEP{i, 2}; res = DEP{i, 2} - Xr * b;
+    se = sqrt(diag(inv(Xr' * Xr)) * (res' * res) / (numel(res) - 3));
+    fprintf('  >> shock from %-14s = %.2f (t %.1f) x kept + %.2f (t %.1f) x removed;  R2 %.2f;  correlation with the baseline shock %.2f\n', ...
+        DEP{i, 1}, b(2), b(2) / se(2), b(3), b(3) / se(3), 1 - var(res) / var(DEP{i, 2}), corr(DEP{i, 2}, Rk.shock));
 end

@@ -8,6 +8,9 @@ function [d, label] = sl_news_measure(d, choice)
 %           'greenbook'         F(1,4) cleaned of the Greenbook GDP growth forecast (data to 2019Q4)
 %           'revision'          the forecast revision n as it is
 %           'revision_cleaned'  n cleaned of the SPF GDP growth forecast and its revision
+%           'three_quarters'    F(1,3), the forecasts for the three quarters that n covers, cleaned of
+%                               the SPF GDP growth forecast for the same quarters and its revision
+%           'removed'           the part of F(1,4) that the main cleaning takes out
 %   label   label of the news variable for the figures
 %   F and N are the federal or the total spending forecasts, as set by NEWS in the calling script.
 switch choice
@@ -27,17 +30,24 @@ switch choice
     case 'revision_cleaned'
         [d.F_cl, b, ~, r2] = sl_clean(d.N, [d.FY, d.nY]); label = 'n_t, cleaned';
         fprintf('news variable: n cleaned of the GDP growth forecast and its revision (coefficients %.2f, %.2f, R2 = %.2f)\n', b(2), b(3), r2);
+    case 'three_quarters'
+        need(d, 'F3', choice);
+        [d.F_cl, b, ~, r2] = sl_clean(d.F3, [d.FY3, d.nY]); label = 'F_t(1,3), cleaned';
+        fprintf('news variable: F(1,3) cleaned of the GDP growth forecast for the same quarters and its revision (coefficients %.2f, %.2f, R2 = %.2f)\n', b(2), b(3), r2);
+    case 'removed'
+        d.F_cl = d.F - d.F_cl; label = 'F_t(1,4), removed part';
+        fprintf('news variable: the part of F(1,4) explained by the GDP growth forecast and its revision\n');
     otherwise
-        error('sl_news_measure:choice', ['NEWS_MEASURE must be ''cleaned'', ''raw'', ''gdp_forecast'', ''previous'', ' ...
-            '''greenbook'', ''revision'' or ''revision_cleaned'', not ''%s'''], choice);
+        error('sl_news_measure:choice', ['NEWS_MEASURE must be ''cleaned'', ''raw'', ''gdp_forecast'', ''previous'', ''greenbook'', ' ...
+            '''revision'', ''revision_cleaned'', ''three_quarters'' or ''removed'', not ''%s'''], choice);
 end
 if any(isnan(d.F_cl)), error('sl_news_measure:missing', 'The news variable ''%s'' is not available for the whole sample', choice); end
-if ~any(strcmp(choice, {'gdp_forecast', 'revision_cleaned'})), fprintf('news variable: %s\n', describe(choice)); end
+if ~any(strcmp(choice, {'gdp_forecast', 'revision_cleaned', 'three_quarters', 'removed'})), fprintf('news variable: %s\n', describe(choice)); end
 end
 
 function need(d, field, choice)
 if ~isfield(d, field) || any(isnan(d.(field)))
-    error('sl_news_measure:missing', 'The news variable ''%s'' is not available for the whole sample (the Greenbook data end in 2019Q4)', choice);
+    error('sl_news_measure:missing', 'The news variable ''%s'' is not available for the whole sample (the Greenbook data end in 2019Q4; F(1,3) is built for federal spending only)', choice);
 end
 end
 
