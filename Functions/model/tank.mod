@@ -357,5 +357,5 @@ var eg=1/Gss;
 var eg_news=1/Gss; 
 end;
                            
-stoch_simul(irf=40,order=1,nograph,noprint); %ghat ineq r rr Cb Cs C; % Nb Ns N ms md phi Pai w mc V P G taub taus tau bh b r Y gm rr ghat taubhat taushat bhhat c_ratio l_ratio;  
+stoch_simul(irf=400,order=1,nograph,noprint); %ghat ineq r rr Cb Cs C; % Nb Ns N ms md phi Pai w mc V P G taub taus tau bh b r Y gm rr ghat taubhat taushat bhhat c_ratio l_ratio;  
   

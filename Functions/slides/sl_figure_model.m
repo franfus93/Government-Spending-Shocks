@@ -41,7 +41,7 @@ for i = 1:nr
         hold off;
         xlim([h(1) h(end)]); ylim(lim(c, :));
         set(gca, 'XTick', 0:(4 + 4 * (h(end) > 20)):h(end), 'FontName', 'Times', 'FontSize', 13, 'Box', 'off', 'TickDir', 'out', 'Layer', 'top', ...
-            'YGrid', 'on', 'GridLineStyle', ':');
+            'YGrid', 'off');
         if i < nr, set(gca, 'XTickLabel', {}); end
         if c == 1, ylabel(labels{i}, 'FontName', 'Times', 'FontSize', 14); end
         if i == 1, title(names{c}, 'FontName', 'Times', 'FontSize', 16, 'FontWeight', 'normal'); end
