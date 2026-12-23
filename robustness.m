@@ -26,6 +26,7 @@
 %                             further checks on why it differs are printed (no figure)
 %    robustness_inflation.png PCE inflation added to the model
 %    robustness_greenbook_news.png  news variable built from the Greenbook (Fed staff) forecasts
+%  It also prints the informational sufficiency test without the VIX.
 %
 %  Output in Figures/. The main numbers of each check are printed.
 %  Twenty-seven models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
@@ -188,3 +189,15 @@ report(R);
 zi = R.news{k(5)}; zc = R.news{k(3)}; zr = R.news{k(2)}; q = sl_pctile(zi(:, 1), [5 16 50 84 95]);
 fprintf('  inequality on impact %+.2f, 68%% [%+.2f, %+.2f], 90%% [%+.2f, %+.2f];  after one quarter %+.2f;  1-year rate after two quarters %+.2f\n', ...
     q(3), q(2), q(4), q(1), q(5), median(zi(:, 2)), median(zr(:, 3)));
+
+%% 11. Informational sufficiency without the VIX (no figure)
+%  The test of the appendix (sl_sufficiency.m) for the baseline and for the VAR without the VIX.
+fprintf('\n11. Informational sufficiency test, with and without the VIX: number of the 28 tests with a p-value below 0.10 and 0.05\n');
+SUFF = {o.EXTRAS, 'baseline'; o.EXTRAS(~strcmp(o.EXTRAS, 'VIX')), 'without the VIX'};
+for i = 1:size(SUFF, 1)
+    v = o; v.EXTRAS = SUFF{i, 1};
+    [ds, cs, es] = sl_setup(root, v, 7);
+    t = sl_sufficiency(ds, sl_cols(es, 'INEQ', 'F_cl', {}, 0), 'F_cl', ds.FACTORS, 0, cs.p);
+    fprintf('  %-16s news: %d and %d, all factors jointly %.2f %.2f %.2f %.2f;  surprise: %d and %d, jointly %.2f %.2f %.2f %.2f\n', SUFF{i, 2}, ...
+        sum(t.news(:) < 0.10), sum(t.news(:) < 0.05), t.news_joint, sum(t.surprise(:) < 0.10), sum(t.surprise(:) < 0.05), t.surprise_joint);
+end
