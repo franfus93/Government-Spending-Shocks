@@ -18,24 +18,25 @@
 %  quarter with weight FLOOR, as in slides_regime.m. Prior, lags and identification as in
 %  slides_bvar.m; the volatility of the Covid quarters is scaled as in Lenza and Primiceri (2022).
 %
-%  Output in Figures/<sample>/: for each definition,
+%  Output, for each definition, in Figures/ (sample of the paper) and in Figures/1981Q4-2025Q2/:
 %    regime_<definition>_news.png, regime_<definition>_surprise.png
 %                    responses in the other quarters (left) and in the group (right): median,
 %                    68% band and, lighter, 90% band
 %  and, printed, the responses and the posterior probability that each is larger in the other
 %  quarters than in the group.
 %
-%  With SAMPLE ending in 2019Q4 the quarters of 2020-21 drop out of both definitions.
+%  The script runs on the sample of the paper, 1981Q4-2019Q4, where the quarters of 2020-21 drop out
+%  of both definitions, and on 1981Q4-2025Q2.
 %
 %  Run from the repository root:  >> regime_chronology
-%  Needs no toolbox. Also runs in GNU Octave. Four models are estimated: allow a few minutes.
+%  Needs no toolbox. Also runs in GNU Octave. Eight models are estimated: allow several minutes.
 
 clear; close all;
 root = fileparts(mfilename('fullpath'));
 addpath(fullfile(root, 'Functions', 'slides'));
 
 %% ------------------------------------------------------------------ settings
-o.SAMPLE = [1981 4; 2025 2];        % [1981 4; 2019 4] for the sample of the paper
+SAMPLES = {[1981 4; 2019 4], [1981 4; 2025 2]};   % the sample of the paper, and the sample that includes 2020-21
 o.MEASURE = 'sd';
 o.SMALL_DURABLES = false;
 o.PREVIOUS_QUARTER = true;
@@ -55,7 +56,10 @@ DEF = {'dl',  [1992 2 1994 4; 2002 2 2008 4; 2020 1 2021 4], 'Fiscally-led quart
        'zlb', [2008 4 2015 4; 2020 1 2021 4],                'Policy rate at the lower bound'};
 %% ---------------------------------------------------------------------------
 
+for sm = 1:numel(SAMPLES)
+o.SAMPLE = SAMPLES{sm};
 [d, cfg, extras, lab] = sl_setup(root, o, 0);
+if ~exist(cfg.out, 'dir'), mkdir(cfg.out); end
 out = @(name) fullfile(cfg.out, name);
 cols = sl_cols(extras, 'INEQ'); p = cfg.p;
 y = sl_matrix(d, cols); T = size(y, 1);
@@ -94,4 +98,5 @@ for k = 1:size(DEF, 1)
         for i = 1:numel(im), A{i} = IR{1}(:, 1:H + 1, im(i), SHOCK(s)); B{i} = IR{2}(:, 1:H + 1, im(i), SHOCK(s)); end
         sl_figure_shocks(A, B, label, {'Other quarters', DEF{k, 3}}, out(['regime_' DEF{k, 1} '_' SNAME{s} '.png']), true, [], sl_shock_colours(SNAME{s}));
     end
+end
 end
