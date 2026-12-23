@@ -1,0 +1,97 @@
+%% regime_chronology.m  -  Responses to fiscal shocks by policy regime, with regimes dated from outside the model
+%
+%  "Good News for Whom? Fiscal Foresight and Consumption Inequality" (Dhamija, Fusari and Tara)
+%
+%  The model predicts that the effect of fiscal news on consumption inequality depends on the
+%  monetary-fiscal policy mix. This script estimates the baseline VAR (slides_bvar.m) separately
+%  for two groups of quarters, under two definitions of the group in which monetary policy does
+%  not lean against fiscal news:
+%
+%    'dl'   the quarters that Davig and Leeper (2011, Figure 1) classify as passive monetary and
+%           active fiscal policy, 1992Q2-1994Q4 and 2002Q2-2008Q4, plus 2020Q1-2021Q4. Their
+%           estimates end in 2008Q4: the dates are read off their figure, to about a quarter.
+%    'zlb'  the quarters in which the policy rate was at its lower bound: 2008Q4-2015Q4 and
+%           2020Q1-2021Q4.
+%
+%  In both cases the other group is every other quarter of the sample. The VAR is estimated once
+%  per group on the whole sample, each quarter of the group with weight one and each other
+%  quarter with weight FLOOR, as in slides_regime.m. Prior, lags and identification as in
+%  slides_bvar.m; the volatility of the Covid quarters is scaled as in Lenza and Primiceri (2022).
+%
+%  Output in Figures/<sample>/: for each definition,
+%    regime_<definition>_news.png, regime_<definition>_surprise.png
+%                    responses in the other quarters (left) and in the group (right): median,
+%                    68% band and, lighter, 90% band
+%  and, printed, the responses and the posterior probability that each is larger in the other
+%  quarters than in the group.
+%
+%  With SAMPLE ending in 2019Q4 the quarters of 2020-21 drop out of both definitions.
+%
+%  Run from the repository root:  >> regime_chronology
+%  Needs no toolbox. Also runs in GNU Octave. Four models are estimated: allow a few minutes.
+
+clear; close all;
+root = fileparts(mfilename('fullpath'));
+addpath(fullfile(root, 'Functions', 'slides'));
+
+%% ------------------------------------------------------------------ settings
+o.SAMPLE = [1981 4; 2025 2];        % [1981 4; 2019 4] for the sample of the paper
+o.MEASURE = 'sd';
+o.SMALL_DURABLES = false;
+o.PREVIOUS_QUARTER = true;
+o.TRIMMING = 'pooled';
+o.SPENDING = 'total';
+o.NEWS = 'federal';
+o.NEWS_MEASURE = 'cleaned';
+o.EXTRAS = {'GS1', 'VIX'};
+o.PRIOR = 'minnesota';
+o.TIGHTNESS = 0.5;
+o.LAGS = 4;
+o.TREND = false;
+FLOOR = 0.05;                       % weight of the quarters outside a group in the VAR of that group
+SEED = 2028;
+% the definitions: name, first and last quarter of each period [year quarter year quarter], title
+DEF = {'dl',  [1992 2 1994 4; 2002 2 2008 4; 2020 1 2021 4], 'Fiscally-led quarters'; ...
+       'zlb', [2008 4 2015 4; 2020 1 2021 4],                'Policy rate at the lower bound'};
+%% ---------------------------------------------------------------------------
+
+[d, cfg, extras, lab] = sl_setup(root, o, 0);
+out = @(name) fullfile(cfg.out, name);
+cols = sl_cols(extras, 'INEQ'); p = cfg.p;
+y = sl_matrix(d, cols); T = size(y, 1);
+w = sl_covid_w(d, y, cfg); if isempty(w), w = ones(T, 1); end
+key = 4 * d.YEAR + d.QUARTER;
+MAIN = [{'FEDGOV'}, extras(1), {'C_ndsv', 'GDP', 'INEQ'}]; [~, im] = ismember(MAIN, cols);
+label = cell(1, numel(im)); for i = 1:numel(im), label{i} = sl_label(MAIN{i}); end
+label{1} = lab.spending;
+SHOCK = [find(strcmp(cols, 'F_cl')), 1]; SNAME = {'news', 'surprise'};
+H = min(16, cfg.hor - 1);
+% the statistics that are printed: name, variable, quarters after the shock
+ST = {'1-year rate, quarters 1 to 4', extras{1}, 1:4; 'inequality, impact', 'INEQ', 0; 'inequality, quarters 0 to 2', 'INEQ', 0:2; ...
+      'inequality, quarters 0 to 8', 'INEQ', 0:8; 'consumption, quarter 4', 'C_ndsv', 4; 'GDP, quarter 4', 'GDP', 4};
+
+for k = 1:size(DEF, 1)
+    Z = zeros(T, 1); per = DEF{k, 2};
+    for i = 1:size(per, 1), Z(key >= 4 * per(i, 1) + per(i, 2) & key <= 4 * per(i, 3) + per(i, 4)) = 1; end
+    fprintf('\n%s (%s): %d quarters in the group, %d other quarters\n', DEF{k, 3}, DEF{k, 1}, sum(Z), T - sum(Z));
+    PR = {1 - Z, Z}; IR = cell(1, 2);
+    for r = 1:2
+        sl_set_seed(SEED);
+        om = FLOOR + (1 - FLOOR) * PR{r};               % weight of each quarter
+        opt = cfg; opt.w = w ./ sqrt(om); opt.cal = w == 1; opt.nobs = sum(om(p + 1:end));
+        IR{r} = sl_minnesota_irf(y, opt);               % draws x horizons x variables x shocks
+    end
+    nd = min(size(IR{1}, 1), size(IR{2}, 1));
+    for s = 1:2
+        fprintf('  %s shock: other quarters | group [68%% band] | P(larger in the other quarters)\n', SNAME{s});
+        for j = 1:size(ST, 1)
+            v = strcmp(cols, ST{j, 2});
+            a = mean(IR{1}(1:nd, ST{j, 3} + 1, v, SHOCK(s)), 2); b = mean(IR{2}(1:nd, ST{j, 3} + 1, v, SHOCK(s)), 2);
+            qa = sl_pctile(a, [16 50 84]); qb = sl_pctile(b, [16 50 84]);
+            fprintf('    %-30s %+.2f [%+.2f, %+.2f] | %+.2f [%+.2f, %+.2f] | %.2f\n', ST{j, 1}, qa(2), qa(1), qa(3), qb(2), qb(1), qb(3), mean(a > b));
+        end
+        A = cell(1, numel(im)); B = A;
+        for i = 1:numel(im), A{i} = IR{1}(:, 1:H + 1, im(i), SHOCK(s)); B{i} = IR{2}(:, 1:H + 1, im(i), SHOCK(s)); end
+        sl_figure_shocks(A, B, label, {'Other quarters', DEF{k, 3}}, out(['regime_' DEF{k, 1} '_' SNAME{s} '.png']), true, [], sl_shock_colours(SNAME{s}));
+    end
+end
