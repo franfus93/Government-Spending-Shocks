@@ -21,8 +21,8 @@
 %  Output in Figures/:
 %    components_inequality.png  model 1: the response of inequality to the news shock (left)
 %                               and to the surprise shock (right), one row per measure of spending
-%    components_surprise.png    model 2: the federal surprise (left) and the state-and-local
-%                               surprise (right)
+%    components_surprise.png    the surprise shock to total spending of the baseline (left) and, from
+%                               model 2, the federal surprise (centre) and the state-and-local surprise (right)
 %    components_news.png        the news shock in the baseline (left) and in model 2 (right)
 %
 %  Run from the repository root:  >> spending_components
@@ -77,7 +77,7 @@ for i = 1:nc
     c4 = sl_get(news, cols, 'C_ndsv'); r4 = sl_get(news, cols, 'GS1');
     fprintf('    news:     inequality on impact %+.2f [%+.2f, %+.2f]; consumption quarter 4 %+.2f; 1-year rate quarter 4 %+.2f\n', ...
         e(2), e(1), e(3), median(c4(:, 5)), median(r4(:, 5)));
-    if i == 1, BASE = news; end                           % the news shock of the baseline, for the last figure
+    if i == 1, BASE = news; BASES = sur; end              % the two shocks of the baseline, for the last figures
 end
 % news on the left and surprise on the right, as in the other figures; the same vertical axis in
 % every panel, so that the rows can be compared
@@ -87,8 +87,7 @@ for i = 1:nc
     lo = min([lo, min(qa(1, :)), min(qb(1, :))]); hi = max([hi, max(qa(2, :)), max(qb(2, :))]);
 end
 pad = 0.06 * (hi - lo);
-ROWS = {'Total', 'Federal', 'Defence', 'Non-Defence', 'State and Local'};   % short labels: the rows are low
-sl_figure_shocks(IN, IS, ROWS, {'News shock', 'Surprise shock'}, out('components_inequality.png'), SAME_SCALE, [], [], [lo - pad, hi + pad], 1.6);   % shorter rows: one variable, five models
+sl_figure_shocks(IN, IS, COMP(:, 2)', {'News shock', 'Surprise shock'}, out('components_inequality.png'), SAME_SCALE, [], [], [lo - pad, hi + pad]);
 
 %% 2. Federal and state-and-local spending in the same model
 fprintf('\n2. Federal and state-and-local spending in the same model\n');
@@ -119,9 +118,19 @@ for s = 1:3
     end
     fprintf('    P(inequality falls over two years) %.2f\n', fall(P{s, end}));
 end
-ROWS2 = {'Total Spending', 'Federal Spending', 'State and Local', 'Real GDP', 'Consumption', 'Inequality'};   % short labels: the rows are low
-sl_figure_shocks(P(1, :), P(2, :), ROWS2, {'Surprise shock, federal', 'Surprise shock, state and local'}, ...
-    out('components_surprise.png'), SAME_SCALE, [], sl_shock_colours('surprise'), [], 1.8);   % six rows, slightly lower so that the figure shares its page with the text
+% Figure: the surprise shock to total spending of the baseline, and the two surprise shocks of this model,
+% side by side. Rows as in the main figure; total spending in this model is the implied response.
+W = {'FEDGOV', 'Government Spending'; 'GS1', '1-Year Treasury Rate'; 'C_ndsv', 'Consumption'; 'GDP', 'Real GDP'; 'INEQ', 'Consumption Inequality'};
+T3 = cell(1, 3); for s = 1:3, T3{s} = cell(1, size(W, 1)); end
+for j = 1:size(W, 1)
+    T3{1}{j} = sl_get(BASES, cols, W{j, 1});
+    for s = 1:2
+        if j == 1, T3{s + 1}{j} = P{s, 1}; else, T3{s + 1}{j} = irf(:, :, strcmp(cols2, W{j, 1}), s); end
+    end
+end
+red = sl_shock_colours('surprise');
+sl_figure_columns(T3, W(:, 2)', {'Total spending', 'Federal spending', 'State and local spending'}, ...
+    out('components_surprise.png'), SAME_SCALE, red(1, :));
 
 %% the news shock: baseline against the model with the two components
 V = {'GS1', '1-Year Treasury Rate'; 'C_ndsv', 'Consumption'; 'GDP', 'Real GDP'; 'INEQ', 'Consumption Inequality'};
