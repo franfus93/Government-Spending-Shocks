@@ -23,8 +23,8 @@
 %                    responses in the other quarters (left) and in the group (right): median,
 %                    68% band and, lighter, 90% band
 %    regime_<definition>_news_samples.png, regime_<definition>_surprise_samples.png, in Figures/
-%                    the two samples side by side: the group in colour (median, 68% and 90%
-%                    bands) and the other quarters in black (median and, dashed, 68% band)
+%                    the two samples side by side: the other quarters in colour (median, 68% and
+%                    90% bands) and the group in black (median and, dashed, 68% band)
 %  and, printed, the responses and the posterior probability that each is larger in the other
 %  quarters than in the group.
 %
@@ -106,14 +106,14 @@ for k = 1:size(DEF, 1)
 end
 end
 
-%% the two samples side by side: the group in colour, the other quarters in black (median and 68% band)
+%% the two samples side by side: the other quarters in colour, the group in black (median and 68% band)
 if numel(SAMPLES) == 2
     nm = cell(1, 2); for sm = 1:2, nm{sm} = sprintf('%dQ%d-%dQ%d', SAMPLES{sm}(1, :), SAMPLES{sm}(2, :)); end
     for k = 1:size(DEF, 1)
         for s = 1:2
             c = sl_shock_colours(SNAME{s});
-            sl_figure_shocks(KEEP{1, k, s, 2}, KEEP{2, k, s, 2}, label, nm, fullfile(root, 'Figures', ['regime_' DEF{k, 1} '_' SNAME{s} '_samples.png']), ...
-                true, [], c, [], [], {KEEP{1, k, s, 1}, KEEP{2, k, s, 1}});
+            sl_figure_shocks(KEEP{1, k, s, 1}, KEEP{2, k, s, 1}, label, nm, fullfile(root, 'Figures', ['regime_' DEF{k, 1} '_' SNAME{s} '_samples.png']), ...
+                true, [], c, [], [], {KEEP{1, k, s, 2}, KEEP{2, k, s, 2}});
         end
     end
 end
