@@ -25,6 +25,10 @@
 %    regime_<definition>_news_samples.png, regime_<definition>_surprise_samples.png, in Figures/
 %                    the two samples side by side: the other quarters in colour (median, 68% and
 %                    90% bands) and the group in black (median and, dashed, 68% band)
+%    regime_<definition>.png, in Figures/ (the figure of the paper for 'zlb')
+%                    sample of the paper: the news shock (left) and the surprise shock (right) for
+%                    the interest rate, GDP and inequality, the other quarters in colour and the
+%                    group in black; last row, the difference between the two responses of inequality
 %  and, printed, the responses and the posterior probability that each is larger in the other
 %  quarters than in the group.
 %
@@ -116,4 +120,18 @@ if numel(SAMPLES) == 2
                 true, [], c, [], [], {KEEP{1, k, s, 2}, KEEP{2, k, s, 2}});
         end
     end
+end
+
+%% one figure per definition, sample of the paper: the news shock (left) and the surprise shock (right);
+%  the other quarters in colour, the group in black; last row, the difference between the two responses
+%  of inequality (other quarters less group)
+ROW = [2 4 5];                                          % of MAIN: the interest rate, GDP, inequality
+for k = 1:size(DEF, 1)
+    P = cell(1, 2); O = cell(1, 2);
+    for s = 1:2
+        a = KEEP{1, k, s, 1}; b = KEEP{1, k, s, 2}; nd = min(size(a{5}, 1), size(b{5}, 1));
+        P{s} = [a(ROW), {a{5}(1:nd, :) - b{5}(1:nd, :)}]; O{s} = [b(ROW), {[]}];
+    end
+    sl_figure_shocks(P{1}, P{2}, [label(ROW), {'Difference in Inequality'}], {'News shock', 'Surprise shock'}, ...
+        fullfile(root, 'Figures', ['regime_' DEF{k, 1} '.png']), true, [], [], [], [], O);
 end

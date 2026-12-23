@@ -15,7 +15,8 @@ function sl_figure_shocks(A, B, labels, names, file, same, vline, colour, ylims,
 %   rowh    optional, height of a row in inches (default 2.05); the width is always 9 inches, so
 %           that the lettering has the same size in every figure shown at the same width
 %   over    optional, {A0, B0}: draws of a second set of responses, drawn over each column as a black
-%           line (median) with dashed lines (68% band), for comparison
+%           line (median) with dashed lines (68% band), for comparison; an empty entry for a row
+%           draws nothing over it
 %   vline   optional, [left right]: horizon at which a dotted vertical line is drawn in each
 %           column (NaN for none). With one draw per variable only the line is drawn (no band).
 if nargin < 6 || isempty(same), same = true; end
@@ -33,7 +34,7 @@ for i = 1:nr
     for c = 1:2
         q{c} = sl_pctile(P{c}{i}, [16 50 84 5 95]);     % rows: 68% band and median, then 90% band
         lo = min(min(q{c}(4, :)), 0); hi = max(max(q{c}(5, :)), 0);
-        if ~isempty(O), qo{c} = sl_pctile(O{c}{i}, [16 50 84]); lo = min(lo, min(qo{c}(1, :))); hi = max(hi, max(qo{c}(3, :))); end
+        if ~isempty(O) && ~isempty(O{c}{i}), qo{c} = sl_pctile(O{c}{i}, [16 50 84]); lo = min(lo, min(qo{c}(1, :))); hi = max(hi, max(qo{c}(3, :))); end
         pad = 0.06 * (hi - lo);
         lim(c, :) = [lo - pad, hi + pad];
     end
@@ -47,7 +48,7 @@ for i = 1:nr
         plot([h(1) h(end)], [0 0], '-', 'Color', [0.45 0.45 0.45], 'LineWidth', 0.6);
         if ~isnan(vline(c)), plot([vline(c) vline(c)], lim(c, :), ':', 'Color', [0.35 0.35 0.35], 'LineWidth', 1.0); end
         plot(h, q{c}(2, :), '-', 'Color', DARK, 'LineWidth', 2.0);
-        if ~isempty(O), plot(h, qo{c}(2, :), 'k-', 'LineWidth', 1.4); plot(h, qo{c}(1, :), 'k--', 'LineWidth', 0.8); plot(h, qo{c}(3, :), 'k--', 'LineWidth', 0.8); end
+        if ~isempty(O) && ~isempty(O{c}{i}), plot(h, qo{c}(2, :), 'k-', 'LineWidth', 1.4); plot(h, qo{c}(1, :), 'k--', 'LineWidth', 0.8); plot(h, qo{c}(3, :), 'k--', 'LineWidth', 0.8); end
         hold off;
         xlim([h(1) h(end)]); if lim(c, 2) > lim(c, 1), ylim(lim(c, :)); end
         set(gca, 'XTick', 0:4:h(end), 'FontName', 'Times', 'FontSize', 13, 'Box', 'off', 'TickDir', 'out', 'Layer', 'top');
