@@ -60,7 +60,7 @@ FLOOR = 0.05;                       % weight of the quarters outside a group in 
 SEED = 2028;
 % the definitions: name, first and last quarter of each period [year quarter year quarter], title
 DEF = {'dl',  [1992 2 1994 4; 2002 2 2008 4; 2020 1 2021 4], 'Fiscally-led quarters'; ...
-       'zlb', [2008 4 2015 4; 2020 1 2021 4],                'Policy rate at the lower bound'};
+       'zlb', [2008 4 2015 4; 2020 1 2021 4],                'At the lower bound'};
 %% ---------------------------------------------------------------------------
 
 KEEP = cell(numel(SAMPLES), size(DEF, 1), 2, 2);          % sample, definition, shock, {other quarters, group}
@@ -126,6 +126,7 @@ end
 %  colour, the group in black) and the difference between the two (right; other quarters less group)
 ROW = [2 5];                                            % of MAIN: the interest rate and inequality
 blue = sl_shock_colours('news');
+OTHER = {'Other quarters', 'Away from the lower bound'};      % name of the other quarters in the legend, by definition
 for k = 1:size(DEF, 1)
     a = KEEP{1, k, 1, 1}; b = KEEP{1, k, 1, 2}; nd = min(size(a{5}, 1), size(b{5}, 1));
     D = cell(1, numel(ROW)); for j = 1:numel(ROW), D{j} = a{ROW(j)}(1:nd, :) - b{ROW(j)}(1:nd, :); end
@@ -133,5 +134,5 @@ for k = 1:size(DEF, 1)
     fprintf('%s, news shock: the difference in the interest rate is largest in quarter %d (%+.2f), that in inequality in quarter %d (%+.2f); correlation over quarters 0 to 12, inequality one quarter later: %.2f\n', ...
         DEF{k, 1}, h1 - 1, m1(h1), h2 - 1, m2(h2), corr(m1(1:12)', m2(2:13)'));
     sl_figure_shocks(a(ROW), D, label(ROW), {'Response', 'Difference'}, fullfile(root, 'Figures', ['regime_' DEF{k, 1} '.png']), ...
-        true, [], [blue(1, :); blue(1, :)], [], [], {b(ROW), {[], []}});
+        true, [], [blue(1, :); blue(1, :)], [], [], {b(ROW), {[], []}}, {OTHER{k}, DEF{k, 3}});
 end
