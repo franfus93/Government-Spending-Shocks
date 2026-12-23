@@ -1,4 +1,4 @@
-function sl_figure_shocks(A, B, labels, names, file, same, vline, colour, ylims, rowh, over)
+function sl_figure_shocks(A, B, labels, names, file, same, vline, colour, ylims, rowh, over, legnames)
 % SL_FIGURE_SHOCKS  Impulse responses to two shocks side by side: one row per variable, the
 %   first shock in the left column and the second in the right one. Median, 68% band and,
 %   lighter, 90% band.
@@ -17,15 +17,18 @@ function sl_figure_shocks(A, B, labels, names, file, same, vline, colour, ylims,
 %   over    optional, {A0, B0}: draws of a second set of responses, drawn over each column as a black
 %           line (median) with dashed lines (68% band), for comparison; an empty entry for a row
 %           draws nothing over it
+%   legnames optional, with over: {name of the responses in colour, name of those in black}, for a
+%           legend below the panels
 %   vline   optional, [left right]: horizon at which a dotted vertical line is drawn in each
 %           column (NaN for none). With one draw per variable only the line is drawn (no band).
 if nargin < 6 || isempty(same), same = true; end
 if nargin < 7 || isempty(vline), vline = [NaN NaN]; end
 if nargin < 8 || isempty(colour), colour = sl_shock_colours(); end
 if nargin < 10 || isempty(rowh), rowh = 2.05; end
-nr = numel(labels); w = 9; hgt = rowh * nr + 0.5;
+leg = nargin >= 12 && ~isempty(legnames); extra = 0.45 * leg;          % room for the legend, in inches
+nr = numel(labels); w = 9; hgt = rowh * nr + 0.5 + extra;
 [~, nm] = fileparts(file); fig = sl_fig_open(w, hgt, nm);
-ml = 1.00 / w; mr = 0.15 / w; mt = 0.50 / hgt; mb = 0.40 / hgt; gx = 0.60 / w; gy = 0.38 / hgt;
+ml = 1.00 / w; mr = 0.15 / w; mt = 0.50 / hgt; mb = (0.40 + extra) / hgt; gx = 0.60 / w; gy = 0.38 / hgt;
 aw = (1 - ml - mr - gx) / 2; ah = (1 - mt - mb - (nr - 1) * gy) / nr;
 P = {A, B};
 if nargin >= 11 && ~isempty(over), O = over; else, O = {}; end
@@ -57,5 +60,6 @@ for i = 1:nr
         if i == 1, title(names{c}, 'FontName', 'Times', 'FontSize', 16, 'FontWeight', 'normal'); end
     end
 end
+if leg, sl_legend([0.05, 0.04 / hgt, 0.90, 0.36 / hgt], {legnames{1}, colour(1, :), '-', 2.0; legnames{2}, [0 0 0], '-', 1.4}); end
 sl_fig_save(fig, file);
 end
