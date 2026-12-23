@@ -58,7 +58,9 @@ SAME_SCALE = true;              % true: the two panels of a row have the same ve
 LAST_QUARTER = [2025 2];        % the end of the longest sample (the inequality series end in 2025Q2)
 %% ---------------------------------------------------------------------------
 
-sl_set_seed(2029);
+SEED = 2029;                    % every model starts from the same seed, so that its results do not depend on
+                                %   the models estimated before it
+sl_set_seed(SEED);
 cfg = sl_config(root, o.SAMPLE);
 out = @(name) fullfile(cfg.out, name);
 SHOCKS = {'News shock', 'Surprise shock'};
@@ -67,24 +69,24 @@ pick = @(R, names) cellfun(@(n) find(strcmp(R.cols, n)), names);     % positions
 %% 1. Factor-augmented VAR
 fprintf('\n1. FAVAR\n');
 v = o; v.EXTRAS = {};
-R = sl_run_var(root, v, true);
+sl_set_seed(SEED); R = sl_run_var(root, v, true);
 k = pick(R, {'FEDGOV', 'C_ndsv', 'GDP', 'INEQ'});
 sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out('robustness_favar.png'), SAME_SCALE);
 
 %% 2. Flat prior
 fprintf('\n2. Flat prior\n');
 v = o; v.PRIOR = 'flat';
-R = sl_run_var(root, v);
+sl_set_seed(SEED); R = sl_run_var(root, v);
 k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
 sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out('robustness_prior.png'), SAME_SCALE);
 
 %% 3-4. Other measures of inequality, and the two halves of the distribution
-M = {'9010', '90-10 Difference'; '9050', '90-50 Difference'; '5010', '50-10 Difference'; 'gini', 'Gini Coefficient'};
+M = {'9010', '90-10 Difference'; '9050', '90-50 Difference'; '5010', '50-10 Difference'; 'gini_log', 'Gini Coefficient'};
 N = cell(1, 4); S = cell(1, 4);
 for i = 1:4
     fprintf('\n3-4. Inequality measured by: %s\n', lower(M{i, 2}));
     v = o; v.MEASURE = M{i, 1};
-    R = sl_run_var(root, v);
+    sl_set_seed(SEED); R = sl_run_var(root, v);
     N{i} = R.news{pick(R, {'INEQ'})}; S{i} = R.sur{pick(R, {'INEQ'})};
 end
 sl_figure_shocks(N, S, M(:, 2)', SHOCKS, out('robustness_inequality.png'), SAME_SCALE);
@@ -94,7 +96,7 @@ C = {'previous', 'previous survey'; 'greenbook', 'Greenbook'};
 for i = 1:size(C, 1)
     fprintf('\n5. News variable cleaned with: %s\n', C{i, 2});
     v = o; v.NEWS_MEASURE = C{i, 1};
-    R = sl_run_var(root, v);
+    sl_set_seed(SEED); R = sl_run_var(root, v);
     k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
     sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out(['robustness_cleaning_' C{i, 1} '.png']), SAME_SCALE);
 end
@@ -102,7 +104,7 @@ end
 %% 6. Consumption with small durables
 fprintf('\n6. Inequality of consumption including small durables\n');
 v = o; v.SMALL_DURABLES = true;
-R = sl_run_var(root, v);
+sl_set_seed(SEED); R = sl_run_var(root, v);
 k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
 sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out('robustness_durables.png'), SAME_SCALE);
 
@@ -113,7 +115,7 @@ SAMPLES = {[o.SAMPLE(1, :); 2008 4], 'robustness_sample_2008.png'; [o.SAMPLE(1, 
 for i = 1:size(SAMPLES, 1)
     fprintf('\n7. Sample %dQ%d to %dQ%d\n', SAMPLES{i, 1}');
     v = o; v.SAMPLE = SAMPLES{i, 1};
-    R = sl_run_var(root, v);
+    sl_set_seed(SEED); R = sl_run_var(root, v);
     k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
     sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out(SAMPLES{i, 2}), SAME_SCALE);
 end
@@ -124,7 +126,7 @@ end
 fprintf('\n8. News variable: the forecast revision n\n');
 MAINV = {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'};
 v = o; v.NEWS_MEASURE = 'revision';
-Rn = sl_run_var(root, v);
+sl_set_seed(SEED); Rn = sl_run_var(root, v);
 k = pick(Rn, MAINV);
 sl_figure_shocks(Rn.news(k), Rn.sur(k), Rn.label(k), SHOCKS, out('robustness_revision.png'), SAME_SCALE);
 report = @(R) fprintf('  news: P(inequality rises on impact) %.2f;  consumption after four quarters %+.2f, P(lower) %.2f;  spending after two years %+.2f\n', ...
@@ -135,7 +137,7 @@ report(Rn);
 %  (a) the horizon: the forecasts for the same three quarters, in levels and cleaned as in the baseline
 fprintf('\n8a. News variable: F(1,3), cleaned\n');
 v = o; v.NEWS_MEASURE = 'three_quarters';
-report(sl_run_var(root, v));
+sl_set_seed(SEED); report(sl_run_var(root, v));
 %  (b) the response of three forward-looking variables, added to the model one at a time
 fprintf('\n8b. Response to the news shock of a variable added to the model: median [68%% band], P(positive)\n');
 ADDED = {'FY', 'GDP growth forecast, impact', 1; 'CONF', 'consumer confidence, one quarter', 2; 'SP500', 'real stock prices, impact', 1};
@@ -143,7 +145,7 @@ KIND = {'cleaned', 'baseline'; 'raw', 'F not cleaned'; 'revision', 'revision n'}
 for a = 1:size(ADDED, 1)
     for i = 1:size(KIND, 1)
         v = o; v.NEWS_MEASURE = KIND{i, 1}; v.EXTRAS = [o.EXTRAS, ADDED(a, 1)];
-        R = sl_run_var(root, v);
+        sl_set_seed(SEED); R = sl_run_var(root, v);
         z = R.news{strcmp(R.cols, ADDED{a, 1})}(:, ADDED{a, 3}); q = sl_pctile(z, [16 50 84]);
         fprintf('  >> %-34s %-14s %+.2f [%+.2f, %+.2f]  P %.2f\n', ADDED{a, 2}, KIND{i, 2}, q(2), q(1), q(3), mean(z > 0));
     end
@@ -151,9 +153,9 @@ end
 %  (c) the shock from n regressed on the shocks from the two parts of F(1,4): the part that the
 %      cleaning keeps (the baseline news variable) and the part that it removes
 fprintf('\n8c. The news shock regressed on the shocks from the kept and the removed part of F(1,4)\n');
-v = o; Rk = sl_run_var(root, v);
-v = o; v.NEWS_MEASURE = 'removed'; Rr = sl_run_var(root, v);
-v = o; v.NEWS_MEASURE = 'raw'; Rw = sl_run_var(root, v);
+sl_set_seed(SEED); v = o; Rk = sl_run_var(root, v);
+sl_set_seed(SEED); v = o; v.NEWS_MEASURE = 'removed'; Rr = sl_run_var(root, v);
+sl_set_seed(SEED); v = o; v.NEWS_MEASURE = 'raw'; Rw = sl_run_var(root, v);
 DEP = {'F not cleaned', Rw.shock; 'revision n', Rn.shock};
 for i = 1:2
     Xr = [ones(numel(Rk.shock), 1), Rk.shock, Rr.shock]; b = Xr \ DEP{i, 2}; res = DEP{i, 2} - Xr * b;
@@ -165,7 +167,7 @@ end
 %% 9. Inflation added to the model
 fprintf('\n9. Model with PCE inflation\n');
 v = o; v.EXTRAS = [o.EXTRAS, {'INFL'}];
-R = sl_run_var(root, v);
+sl_set_seed(SEED); R = sl_run_var(root, v);
 k = pick(R, {'FEDGOV', 'GS1', 'INFL', 'C_ndsv', 'GDP', 'INEQ'});
 lab9 = R.label(k); lab9{3} = 'Inflation';
 sl_figure_shocks(R.news(k), R.sur(k), lab9, SHOCKS, out('robustness_inflation.png'), SAME_SCALE);
@@ -182,7 +184,7 @@ fprintf('  inflation after surprise: impact %+.2f [%+.2f, %+.2f];  two years %+.
 %  before SPF forecasters answer (sl_greenbook_gdp.m).
 fprintf('\n10. News variable: Greenbook forecasts of federal spending\n');
 v = o; v.NEWS_MEASURE = 'greenbook_spending';
-R = sl_run_var(root, v);
+sl_set_seed(SEED); R = sl_run_var(root, v);
 k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
 sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out('robustness_greenbook_news.png'), SAME_SCALE);
 report(R);
