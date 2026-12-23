@@ -87,7 +87,8 @@ for i = 1:nc
     lo = min([lo, min(qa(1, :)), min(qb(1, :))]); hi = max([hi, max(qa(2, :)), max(qb(2, :))]);
 end
 pad = 0.06 * (hi - lo);
-sl_figure_shocks(IN, IS, COMP(:, 2)', {'News shock', 'Surprise shock'}, out('components_inequality.png'), SAME_SCALE, [], [], [lo - pad, hi + pad]);
+ROWS = {'Total', 'Federal', 'Defence', 'Non-Defence', 'State and Local'};   % short labels: the rows are low
+sl_figure_shocks(IN, IS, ROWS, {'News shock', 'Surprise shock'}, out('components_inequality.png'), SAME_SCALE, [], [], [lo - pad, hi + pad], 1.6);   % shorter rows: one variable, five models
 
 %% 2. Federal and state-and-local spending in the same model
 fprintf('\n2. Federal and state-and-local spending in the same model\n');
