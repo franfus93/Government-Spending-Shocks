@@ -6,6 +6,8 @@ function [d, label] = sl_news_measure(d, choice)
 %           'gdp_forecast'      F(1,4) cleaned of the SPF GDP growth forecast only
 %           'previous'          F(1,4) cleaned of the previous survey round's SPF GDP growth forecast
 %           'greenbook'         F(1,4) cleaned of the Greenbook GDP growth forecast (data to 2019Q4)
+%           'greenbook_spending' the Greenbook (Fed staff) forecast of federal spending growth over the next
+%                               four quarters, cleaned of the Greenbook GDP growth forecast and its revision
 %           'revision'          the forecast revision n as it is
 %           'revision_cleaned'  n cleaned of the SPF GDP growth forecast and its revision
 %           'three_quarters'    F(1,3), the forecasts for the three quarters that n covers, cleaned of
@@ -25,6 +27,10 @@ switch choice
         need(d, 'F_prev', choice); d.F_cl = d.F_prev; label = 'F_t(1,4), cleaned';
     case 'greenbook'
         need(d, 'F_gb', choice); d.F_cl = d.F_gb; label = 'F_t(1,4), cleaned';
+    case 'greenbook_spending'
+        need(d, 'F_GB', choice); base = d.F_cl;
+        [d.F_cl, b, ~, r2] = sl_clean(d.F_GB, [d.FY_gb, d.nY_gb]); label = 'Greenbook F_t(1,4), cleaned';
+        fprintf('news variable: Greenbook forecast of federal spending growth, cleaned of the Greenbook GDP growth forecast and its revision (coefficients %.2f, %.2f, R2 = %.2f); correlation with the main news variable %.2f\n', b(2), b(3), r2, corr(d.F_cl, base));
     case 'revision'
         d.F_cl = d.N; label = 'n_t';
     case 'revision_cleaned'
@@ -42,7 +48,7 @@ switch choice
             '''revision'', ''revision_cleaned'', ''three_quarters'' or ''removed'', not ''%s'''], choice);
 end
 if any(isnan(d.F_cl)), error('sl_news_measure:missing', 'The news variable ''%s'' is not available for the whole sample', choice); end
-if ~any(strcmp(choice, {'gdp_forecast', 'revision_cleaned', 'three_quarters', 'removed'})), fprintf('news variable: %s\n', describe(choice)); end
+if ~any(strcmp(choice, {'gdp_forecast', 'greenbook_spending', 'revision_cleaned', 'three_quarters', 'removed'})), fprintf('news variable: %s\n', describe(choice)); end
 end
 
 function need(d, field, choice)
