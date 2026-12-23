@@ -15,6 +15,7 @@
 %                             inequality in each of the four models
 %    robustness_cleaning_previous.png, robustness_cleaning_greenbook.png
 %                             the news variable cleaned in two other ways
+%    robustness_cleaning_var.png   F(1,4) not cleaned, GDP growth forecast ordered before it in the VAR
 %
 %    robustness_durables.png  consumption inequality measured on consumption that includes small durables
 %    robustness_sample_2008.png, robustness_sample_long.png
@@ -24,12 +25,13 @@
 %    robustness_revision.png  the news variable is the revision of the forecasts, n, of Forni and
 %                             Gambetti (2016), instead of the cleaned sum of the forecasts; three
 %                             further checks on why it differs are printed (no figure)
+%    robustness_revision_var.png   the forecast revision, GDP growth forecast ordered before it in the VAR
 %    robustness_inflation.png PCE inflation added to the model
 %    robustness_greenbook_news.png  news variable built from the Greenbook (Fed staff) forecasts
 %  It also prints the informational sufficiency test without the VIX.
 %
 %  Output in Figures/. The main numbers of each check are printed.
-%  Twenty-seven models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
+%  Twenty-nine models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
 %  a smaller number of draws for a quick run).
 %
 %  Run from the repository root:  >> robustness
@@ -101,6 +103,18 @@ for i = 1:size(C, 1)
     sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out(['robustness_cleaning_' C{i, 1} '.png']), SAME_SCALE);
 end
 
+%% 5b. The outlook for economic activity controlled for within the VAR, in place of the cleaning regression
+%  The news variable is F(1,4) as it is, and the SPF forecast of GDP growth is ordered before it: the
+%  news shock is then orthogonal, by construction, to the innovation in the outlook.
+fprintf('\n5b. F(1,4) not cleaned, with the GDP growth forecast ordered before it in the VAR\n');
+v = o; v.NEWS_MEASURE = 'raw'; v.BEFORE = {'FY'};
+sl_set_seed(SEED); R = sl_run_var(root, v);
+k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
+sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out('robustness_cleaning_var.png'), SAME_SCALE);
+zc = R.news{k(3)}(:, 5); qc = sl_pctile(zc, [16 50 84]);
+fprintf('  news: consumption after four quarters %+.2f [%+.2f, %+.2f], P(lower) %.2f;  1-year rate after two quarters %+.2f;  spending after two years %+.2f\n', ...
+    qc(2), qc(1), qc(3), mean(zc < 0), median(R.news{k(2)}(:, 3)), median(R.news{k(1)}(:, 9)));
+
 %% 6. Consumption with small durables
 fprintf('\n6. Inequality of consumption including small durables\n');
 v = o; v.SMALL_DURABLES = true;
@@ -163,6 +177,19 @@ for i = 1:2
     fprintf('  >> shock from %-14s = %.2f (t %.1f) x kept + %.2f (t %.1f) x removed;  R2 %.2f;  correlation with the baseline shock %.2f\n', ...
         DEP{i, 1}, b(2), b(2) / se(2), b(3), b(3) / se(3), 1 - var(res) / var(DEP{i, 2}), corr(DEP{i, 2}, Rk.shock));
 end
+
+%  (d) the outlook controlled for within the VAR: the GDP growth forecast ordered before n, as in 5b
+fprintf('\n8d. Forecast revision n, with the GDP growth forecast ordered before it in the VAR\n');
+v = o; v.NEWS_MEASURE = 'revision'; v.BEFORE = {'FY'};
+sl_set_seed(SEED); R = sl_run_var(root, v);
+k = pick(R, MAINV);
+sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out('robustness_revision_var.png'), SAME_SCALE);
+zc = R.news{strcmp(R.cols, 'C_ndsv')}(:, 5); qc = sl_pctile(zc, [16 50 84]); zi = R.news{strcmp(R.cols, 'INEQ')}(:, 1); qi = sl_pctile(zi, [16 50 84]);
+fprintf('  news: inequality on impact %+.2f [%+.2f, %+.2f];  consumption after four quarters %+.2f [%+.2f, %+.2f], P(lower) %.2f;  1-year rate after two quarters %+.2f;  spending after two years %+.2f\n', ...
+    qi(2), qi(1), qi(3), qc(2), qc(1), qc(3), mean(zc < 0), median(R.news{strcmp(R.cols, 'GS1')}(:, 3)), median(R.news{strcmp(R.cols, 'FEDGOV')}(:, 9)));
+zc = Rn.news{strcmp(Rn.cols, 'C_ndsv')}(:, 5); qc = sl_pctile(zc, [16 50 84]);
+fprintf('  for comparison, n as in 8: consumption after four quarters %+.2f [%+.2f, %+.2f];  baseline: consumption %+.2f, spending after two years %+.2f\n', ...
+    qc(2), qc(1), qc(3), median(Rk.news{strcmp(Rk.cols, 'C_ndsv')}(:, 5)), median(Rk.news{strcmp(Rk.cols, 'FEDGOV')}(:, 9)));
 
 %% 9. Inflation added to the model
 fprintf('\n9. Model with PCE inflation\n');

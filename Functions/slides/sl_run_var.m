@@ -1,6 +1,8 @@
 function R = sl_run_var(root, o, favar, level)
 % SL_RUN_VAR  Estimate one version of the model and return the responses to the two shocks.
 %   o       settings, as in slides_bvar.m (SAMPLE, MEASURE, ..., EXTRAS, PRIOR, TIGHTNESS, LAGS, TREND)
+%           o.BEFORE, optional: cell array of variables ordered after spending and before the news
+%           variable, so that the news shock is orthogonal to their innovations (default none)
 %   favar   optional, true: FRED-QD factors are added one at a time (up to six) until the model
 %           is informationally sufficient, as in slides_favar.m (default false)
 %   level   optional, significance level of the sufficiency tests that choose the factors (0.10)
@@ -11,6 +13,7 @@ function R = sl_run_var(root, o, favar, level)
 if nargin < 3 || isempty(favar), favar = false; end
 if nargin < 4 || isempty(level), level = 0.10; end
 if favar, nload = 6; else, nload = 0; end
+before = {}; if isfield(o, 'BEFORE'), before = o.BEFORE; end      % variables ordered between spending and the news variable
 [d, cfg, extras, lab] = sl_setup(root, o, nload);
 top = getenv('SLIDES_FIGURE_DIR'); if isempty(top), top = fullfile(root, 'Figures'); end
 f = cfg.out;                                           % folders made by sl_setup and not used here
@@ -19,13 +22,13 @@ nf = 0;
 if favar
     nf = 6;
     for k = 0:6
-        cn = sl_cols(extras, 'INEQ', 'F_cl', {}, k);
+        cn = sl_cols(extras, 'INEQ', 'F_cl', before, k);
         t = sl_sufficiency(d, cn, 'F_cl', d.FACTORS, k, cfg.p, sl_covid_w(d, sl_matrix(d, cn), cfg), cfg.trend);
         if sum(t.surprise < level) + sum(t.news < level) == 0, nf = k; break; end
     end
     fprintf('factors: %d\n', nf);
 end
-cols = sl_cols(extras, 'INEQ', 'F_cl', {}, nf);
+cols = sl_cols(extras, 'INEQ', 'F_cl', before, nf);
 if cfg.optimal
     yy = sl_matrix(d, cols); cfg.w = sl_covid_w(d, yy, cfg);
     cfg.lam = sl_tightness(yy, cfg); cfg = rmfield(cfg, 'w');
