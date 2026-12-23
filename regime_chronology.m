@@ -25,10 +25,15 @@
 %    regime_<definition>_news_samples.png, regime_<definition>_surprise_samples.png, in Figures/
 %                    the two samples side by side: the other quarters in colour (median, 68% and
 %                    90% bands) and the group in black (median and, dashed, 68% band)
-%    regime_<definition>.png, in Figures/ (the figure of the paper for 'zlb')
-%                    sample of the paper, news shock, for the interest rate and inequality:
-%                    the responses (left; the other quarters in colour, the group in black) and
-%                    the difference between the two (right)
+%    regime_<definition>_news_diff.png, regime_<definition>_surprise_diff.png, in Figures/ (the
+%                    figures of the paper, for 'dl')
+%                    sample of the paper, for the interest rate and inequality: the responses (left;
+%                    the other quarters in colour, the group in black) and the difference between
+%                    the two (right)
+%    regime_<definition>_shocks.png, in Figures/ (the figure of the paper, for 'dl')
+%                    sample of the paper: the news shock (left) and the surprise shock (right) for
+%                    the interest rate and inequality, the other quarters in colour and the group
+%                    in black
 %  and, printed, the responses and the posterior probability that each is larger in the other
 %  quarters than in the group.
 %
@@ -100,7 +105,7 @@ for k = 1:size(DEF, 1)
             v = strcmp(cols, ST{j, 2});
             a = mean(IR{1}(1:nd, ST{j, 3} + 1, v, SHOCK(s)), 2); b = mean(IR{2}(1:nd, ST{j, 3} + 1, v, SHOCK(s)), 2);
             qa = sl_pctile(a, [16 50 84]); qb = sl_pctile(b, [16 50 84]);
-            fprintf('    %-30s %+.2f [%+.2f, %+.2f] | %+.2f [%+.2f, %+.2f] | %.2f\n', ST{j, 1}, qa(2), qa(1), qa(3), qb(2), qb(1), qb(3), mean(a > b));
+            fprintf('    %-30s %+.2f [%+.2f, %+.2f] | %+.2f [%+.2f, %+.2f] | %.2f   (P(positive): %.2f | %.2f)\n', ST{j, 1}, qa(2), qa(1), qa(3), qb(2), qb(1), qb(3), mean(a > b), mean(a > 0), mean(b > 0));
         end
         A = cell(1, numel(im)); B = A;
         for i = 1:numel(im), A{i} = IR{1}(:, 1:H + 1, im(i), SHOCK(s)); B{i} = IR{2}(:, 1:H + 1, im(i), SHOCK(s)); end
@@ -122,17 +127,26 @@ if numel(SAMPLES) == 2
     end
 end
 
-%% one figure per definition, sample of the paper, news shock: the responses (left; the other quarters in
+%% one figure per definition and shock, sample of the paper: the responses (left; the other quarters in
 %  colour, the group in black) and the difference between the two (right; other quarters less group)
 ROW = [2 5];                                            % of MAIN: the interest rate and inequality
-blue = sl_shock_colours('news');
 OTHER = {'Other quarters', 'Away from the lower bound'};      % name of the other quarters in the legend, by definition
 for k = 1:size(DEF, 1)
-    a = KEEP{1, k, 1, 1}; b = KEEP{1, k, 1, 2}; nd = min(size(a{5}, 1), size(b{5}, 1));
-    D = cell(1, numel(ROW)); for j = 1:numel(ROW), D{j} = a{ROW(j)}(1:nd, :) - b{ROW(j)}(1:nd, :); end
-    m1 = median(D{1}(:, 1:13)); m2 = median(D{2}(:, 1:13)); [~, h1] = max(abs(m1)); [~, h2] = max(abs(m2));
-    fprintf('%s, news shock: the difference in the interest rate is largest in quarter %d (%+.2f), that in inequality in quarter %d (%+.2f); correlation over quarters 0 to 12, inequality one quarter later: %.2f\n', ...
-        DEF{k, 1}, h1 - 1, m1(h1), h2 - 1, m2(h2), corr(m1(1:12)', m2(2:13)'));
-    sl_figure_shocks(a(ROW), D, label(ROW), {'Response', 'Difference'}, fullfile(root, 'Figures', ['regime_' DEF{k, 1} '.png']), ...
-        true, [], [blue(1, :); blue(1, :)], [], [], {b(ROW), {[], []}}, {OTHER{k}, DEF{k, 3}});
+    for s = 1:2
+        a = KEEP{1, k, s, 1}; b = KEEP{1, k, s, 2}; nd = min(size(a{5}, 1), size(b{5}, 1));
+        D = cell(1, numel(ROW)); for j = 1:numel(ROW), D{j} = a{ROW(j)}(1:nd, :) - b{ROW(j)}(1:nd, :); end
+        m1 = median(D{1}(:, 1:13)); m2 = median(D{2}(:, 1:13)); [~, h1] = max(abs(m1)); [~, h2] = max(abs(m2));
+        fprintf('%s, %s shock: the difference in the interest rate is largest in quarter %d (%+.2f), that in inequality in quarter %d (%+.2f)\n', ...
+            DEF{k, 1}, SNAME{s}, h1 - 1, m1(h1), h2 - 1, m2(h2));
+        c = sl_shock_colours(SNAME{s});
+        sl_figure_shocks(a(ROW), D, label(ROW), {'Response', 'Difference'}, fullfile(root, 'Figures', ['regime_' DEF{k, 1} '_' SNAME{s} '_diff.png']), ...
+            true, [], [c(1, :); c(1, :)], [], [], {b(ROW), {[], []}}, {OTHER{k}, DEF{k, 3}});
+    end
+end
+
+%% one figure per definition, sample of the paper: the news shock (left) and the surprise shock (right) for
+%  the interest rate and inequality; the other quarters in colour, the group in black
+for k = 1:size(DEF, 1)
+    sl_figure_shocks(KEEP{1, k, 1, 1}(ROW), KEEP{1, k, 2, 1}(ROW), label(ROW), {'News shock', 'Surprise shock'}, ...
+        fullfile(root, 'Figures', ['regime_' DEF{k, 1} '_shocks.png']), true, [], [], [], [], {KEEP{1, k, 1, 2}(ROW), KEEP{1, k, 2, 2}(ROW)}, {OTHER{k}, DEF{k, 3}});
 end
