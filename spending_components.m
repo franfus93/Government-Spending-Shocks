@@ -99,19 +99,29 @@ irf = sl_minnesota_irf(y, opt);                          % draws x horizons x va
 SHOCK = {'federal surprise', 'state-and-local surprise', 'news'};
 SHOW = {'FEDGOV', 'Federal Spending'; 'GOV_SL', 'State and Local Spending'; 'GDP', 'Real GDP'; ...
         'C_ndsv', 'Consumption'; 'INEQ', 'Consumption Inequality'};
+% Total spending is not in this model. Its response is the one implied by those of its two components,
+% with the weights of a regression of its growth rate on theirs (the shares of the components in the total).
+dT = diff(d.GOV_TOTAL); Xw = [diff(d.GOV_FEDERAL), diff(d.GOV_SL)]; wT = Xw \ dT;
+fprintf('  total spending from its components: weights %.2f (federal) and %.2f (state and local), R2 %.3f\n', wT(1), wT(2), 1 - sum((dT - Xw * wT) .^ 2) / sum((dT - mean(dT)) .^ 2));
+SHOW = [{'TOTAL', 'Total Spending'}; SHOW];
 P = cell(3, size(SHOW, 1));
 for s = 1:3
     fprintf('\n  %s\n', SHOCK{s});
     for j = 1:size(SHOW, 1)
-        P{s, j} = irf(:, :, strcmp(cols2, SHOW{j, 1}), s);
+        if j == 1
+            P{s, j} = wT(1) * irf(:, :, strcmp(cols2, 'FEDGOV'), s) + wT(2) * irf(:, :, strcmp(cols2, 'GOV_SL'), s);
+        else
+            P{s, j} = irf(:, :, strcmp(cols2, SHOW{j, 1}), s);
+        end
         a = med(P{s, j}, 0); b = med(P{s, j}, 4); c = med(P{s, j}, 8);
         fprintf('    %-26s impact %+.2f [%+.2f, %+.2f]   quarter 4 %+.2f [%+.2f, %+.2f]   quarter 8 %+.2f [%+.2f, %+.2f]\n', ...
             lower(SHOW{j, 2}), a(2), a(1), a(3), b(2), b(1), b(3), c(2), c(1), c(3));
     end
     fprintf('    P(inequality falls over two years) %.2f\n', fall(P{s, end}));
 end
-sl_figure_shocks(P(1, :), P(2, :), SHOW(:, 2)', {'Surprise shock, federal', 'Surprise shock, state and local'}, ...
-    out('components_surprise.png'), SAME_SCALE, [], sl_shock_colours('surprise'));
+ROWS2 = {'Total Spending', 'Federal Spending', 'State and Local', 'Real GDP', 'Consumption', 'Inequality'};   % short labels: the rows are low
+sl_figure_shocks(P(1, :), P(2, :), ROWS2, {'Surprise shock, federal', 'Surprise shock, state and local'}, ...
+    out('components_surprise.png'), SAME_SCALE, [], sl_shock_colours('surprise'), [], 1.8);   % six rows, slightly lower so that the figure shares its page with the text
 
 %% the news shock: baseline against the model with the two components
 V = {'GS1', '1-Year Treasury Rate'; 'C_ndsv', 'Consumption'; 'GDP', 'Real GDP'; 'INEQ', 'Consumption Inequality'};
