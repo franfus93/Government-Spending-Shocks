@@ -132,7 +132,7 @@ end
 %% one figure per definition and shock, sample of the paper: the responses (left; the other quarters in
 %  colour, the group in black) and the difference between the two (right; other quarters less group)
 ROW = [2 5];                                            % of MAIN: the interest rate and inequality
-OTHER = {'Other quarters', 'Away from the lower bound'};      % name of the other quarters in the legend, by definition
+OTHER = {'Non-fiscally-led quarters', 'Away from the lower bound'};      % name of the other quarters in the legend, by definition
 for k = 1:size(DEF, 1)
     for s = 1:2
         a = KEEP{1, k, s, 1}; b = KEEP{1, k, s, 2}; nd = min(size(a{5}, 1), size(b{5}, 1));
