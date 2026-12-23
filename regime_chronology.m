@@ -28,7 +28,8 @@
 %    regime_<definition>.png, in Figures/ (the figure of the paper for 'zlb')
 %                    sample of the paper: the news shock (left) and the surprise shock (right) for
 %                    the interest rate, GDP and inequality, the other quarters in colour and the
-%                    group in black; last row, the difference between the two responses of inequality
+%                    group in black; last two rows, the differences between the two responses of the
+%                    interest rate and of inequality
 %  and, printed, the responses and the posterior probability that each is larger in the other
 %  quarters than in the group.
 %
@@ -123,15 +124,19 @@ if numel(SAMPLES) == 2
 end
 
 %% one figure per definition, sample of the paper: the news shock (left) and the surprise shock (right);
-%  the other quarters in colour, the group in black; last row, the difference between the two responses
-%  of inequality (other quarters less group)
+%  the other quarters in colour, the group in black; last two rows, the difference between the two
+%  responses of the interest rate and of inequality (other quarters less group)
 ROW = [2 4 5];                                          % of MAIN: the interest rate, GDP, inequality
 for k = 1:size(DEF, 1)
     P = cell(1, 2); O = cell(1, 2);
     for s = 1:2
         a = KEEP{1, k, s, 1}; b = KEEP{1, k, s, 2}; nd = min(size(a{5}, 1), size(b{5}, 1));
-        P{s} = [a(ROW), {a{5}(1:nd, :) - b{5}(1:nd, :)}]; O{s} = [b(ROW), {[]}];
+        dr = a{2}(1:nd, :) - b{2}(1:nd, :); di = a{5}(1:nd, :) - b{5}(1:nd, :);
+        P{s} = [a(ROW), {dr, di}]; O{s} = [b(ROW), {[], []}];
+        m1 = median(dr(:, 1:13)); m2 = median(di(:, 1:13)); [~, h1] = max(abs(m1)); [~, h2] = max(abs(m2));
+        fprintf('%s, %s shock: the difference in the interest rate is largest in quarter %d (%+.2f), that in inequality in quarter %d (%+.2f); correlation over quarters 0 to 12, inequality one quarter later: %.2f\n', ...
+            DEF{k, 1}, SNAME{s}, h1 - 1, m1(h1), h2 - 1, m2(h2), corr(m1(1:12)', m2(2:13)'));
     end
-    sl_figure_shocks(P{1}, P{2}, [label(ROW), {'Difference in Inequality'}], {'News shock', 'Surprise shock'}, ...
+    sl_figure_shocks(P{1}, P{2}, [label(ROW), {'Difference in Rate', 'Difference in Inequality'}], {'News shock', 'Surprise shock'}, ...
         fullfile(root, 'Figures', ['regime_' DEF{k, 1} '.png']), true, [], [], [], [], O);
 end
