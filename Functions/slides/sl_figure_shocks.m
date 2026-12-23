@@ -62,7 +62,7 @@ for i = 1:nr
 end
 if leg
     E = {legnames{1}, colour(1, :), '-', 2.0; legnames{2}, [0 0 0], '-', 1.4};
-    if any(colour(1, :) ~= colour(2, :)), E = [{'', colour(1, :), '-', 2.0}; {legnames{1}, colour(2, :), '-', 2.0}; E(2, :)]; end   % two colours: both lines before the first name
+    if any(colour(1, :) ~= colour(2, :)), E(1, 2:4) = {[0.72 0.72 0.72], 'patch', 0}; end   % columns of different colours: a grey band for the first name
     sl_legend([0.05, 0.04 / hgt, 0.90, 0.36 / hgt], E);
 end
 sl_fig_save(fig, file);
