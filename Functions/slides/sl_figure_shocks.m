@@ -18,7 +18,8 @@ function sl_figure_shocks(A, B, labels, names, file, same, vline, colour, ylims,
 %           line (median) with dashed lines (68% band), for comparison; an empty entry for a row
 %           draws nothing over it
 %   legnames optional, with over: {name of the responses in colour, name of those in black}, for a
-%           legend below the panels
+%           legend below the panels. When the two columns have different colours, the first name
+%           is written inside the bottom panel of each column, at the top right, with a square of its colour
 %   vline   optional, [left right]: horizon at which a dotted vertical line is drawn in each
 %           column (NaN for none). With one draw per variable only the line is drawn (no band).
 if nargin < 6 || isempty(same), same = true; end
@@ -52,6 +53,14 @@ for i = 1:nr
         if ~isnan(vline(c)), plot([vline(c) vline(c)], lim(c, :), ':', 'Color', [0.35 0.35 0.35], 'LineWidth', 1.0); end
         plot(h, q{c}(2, :), '-', 'Color', DARK, 'LineWidth', 2.0);
         if ~isempty(O) && ~isempty(O{c}{i}), plot(h, qo{c}(2, :), 'k-', 'LineWidth', 1.4); plot(h, qo{c}(1, :), 'k--', 'LineWidth', 0.8); plot(h, qo{c}(3, :), 'k--', 'LineWidth', 0.8); end
+        if leg && i == nr && any(colour(1, :) ~= colour(2, :))
+            % the name of the responses in colour, with a square of the colour of this column, at the top right
+            xr = h(end) - h(1); yr = lim(c, 2) - lim(c, 1); dx = 0.18 / (aw * w) * xr; dy = 0.18 / (ah * hgt) * yr;
+            tw = 0.078 * numel(legnames{1}) / (aw * w) * xr;                 % rough width of the name
+            px = h(end) - 0.03 * xr - tw - dx - 0.015 * xr; py = lim(c, 2) - 0.05 * yr - dy;
+            fill([px, px + dx, px + dx, px], [py, py, py + dy, py + dy], DARK + 0.45 * (1 - DARK), 'EdgeColor', 'none');
+            text(px + dx + 0.015 * xr, py + dy / 2, legnames{1}, 'FontName', 'Times', 'FontSize', 13, 'VerticalAlignment', 'middle');
+        end
         hold off;
         xlim([h(1) h(end)]); if lim(c, 2) > lim(c, 1), ylim(lim(c, :)); end
         set(gca, 'XTick', 0:4:h(end), 'FontName', 'Times', 'FontSize', 13, 'Box', 'off', 'TickDir', 'out', 'Layer', 'top');
@@ -62,19 +71,9 @@ for i = 1:nr
 end
 if leg
     if any(colour(1, :) ~= colour(2, :))
-        % columns of different colours: a square of each colour, side by side, before the first name
-        axes('Position', [0.05, 0.04 / hgt, 0.90, 0.36 / hgt], 'Visible', 'off'); axis([0 1 0 1]); hold on;
-        sx = 0.20 / (0.90 * w); sy = 0.20 / 0.36; gap = 0.03 / (0.90 * w);            % squares of 0.2 inches
-        wt = [2 * sx + gap + 0.012 + 0.011 * numel(legnames{1}) + 0.04, 0.07 + 0.011 * numel(legnames{2})];
-        x = (1 - sum(wt)) / 2; y0 = (1 - sy) / 2;
-        for c = 1:2
-            xc = x + (c - 1) * (sx + gap); tone = colour(c, :) + 0.45 * (1 - colour(c, :));
-            fill([xc, xc + sx, xc + sx, xc], [y0, y0, y0 + sy, y0 + sy], tone, 'EdgeColor', 'none');
-        end
-        text(x + 2 * sx + gap + 0.012, 0.5, legnames{1}, 'FontName', 'Times', 'FontSize', 14, 'VerticalAlignment', 'middle');
-        x = x + wt(1); plot([x, x + 0.04], [0.5 0.5], 'k-', 'LineWidth', 1.4);
-        text(x + 0.05, 0.5, legnames{2}, 'FontName', 'Times', 'FontSize', 14, 'VerticalAlignment', 'middle');
-        hold off; set(gca, 'Visible', 'off');
+        % columns of different colours: the first name is written inside the bottom panel of each column
+        % (see above); the legend below the panels has the second name only
+        sl_legend([0.05, 0.04 / hgt, 0.90, 0.36 / hgt], {legnames{2}, [0 0 0], '-', 1.4});
     else
         sl_legend([0.05, 0.04 / hgt, 0.90, 0.36 / hgt], {legnames{1}, colour(1, :), '-', 2.0; legnames{2}, [0 0 0], '-', 1.4});
     end
