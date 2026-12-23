@@ -25,6 +25,7 @@
 %    robustness_revision.png  the news variable is the revision of the forecasts, n, of Forni and
 %                             Gambetti (2016), instead of the cleaned sum of the forecasts; three
 %                             further checks on why it differs are printed (no figure)
+%    robustness_revision_var.png   the forecast revision, GDP growth forecast ordered before it in the VAR
 %    robustness_inflation.png PCE inflation added to the model
 %    robustness_greenbook_news.png  news variable built from the Greenbook (Fed staff) forecasts
 %  It also prints the informational sufficiency test without the VIX.
@@ -181,6 +182,8 @@ end
 fprintf('\n8d. Forecast revision n, with the GDP growth forecast ordered before it in the VAR\n');
 v = o; v.NEWS_MEASURE = 'revision'; v.BEFORE = {'FY'};
 sl_set_seed(SEED); R = sl_run_var(root, v);
+k = pick(R, MAINV);
+sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out('robustness_revision_var.png'), SAME_SCALE);
 zc = R.news{strcmp(R.cols, 'C_ndsv')}(:, 5); qc = sl_pctile(zc, [16 50 84]); zi = R.news{strcmp(R.cols, 'INEQ')}(:, 1); qi = sl_pctile(zi, [16 50 84]);
 fprintf('  news: inequality on impact %+.2f [%+.2f, %+.2f];  consumption after four quarters %+.2f [%+.2f, %+.2f], P(lower) %.2f;  1-year rate after two quarters %+.2f;  spending after two years %+.2f\n', ...
     qi(2), qi(1), qi(3), qc(2), qc(1), qc(3), mean(zc < 0), median(R.news{strcmp(R.cols, 'GS1')}(:, 3)), median(R.news{strcmp(R.cols, 'FEDGOV')}(:, 9)));
