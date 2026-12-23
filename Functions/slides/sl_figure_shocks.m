@@ -1,4 +1,4 @@
-function sl_figure_shocks(A, B, labels, names, file, same, vline, colour, ylims, rowh)
+function sl_figure_shocks(A, B, labels, names, file, same, vline, colour, ylims, rowh, over)
 % SL_FIGURE_SHOCKS  Impulse responses to two shocks side by side: one row per variable, the
 %   first shock in the left column and the second in the right one. Median, 68% band and,
 %   lighter, 90% band.
@@ -14,6 +14,9 @@ function sl_figure_shocks(A, B, labels, names, file, same, vline, colour, ylims,
 %           whose rows are to be compared (default: one axis per row)
 %   rowh    optional, height of a row in inches (default 2.05); the width is always 9 inches, so
 %           that the lettering has the same size in every figure shown at the same width
+%   over    optional, {A0, B0}: draws of a second set of responses, drawn over each column as a black
+%           line (median) with dashed lines (68% band), for comparison; an empty entry for a row
+%           draws nothing over it
 %   vline   optional, [left right]: horizon at which a dotted vertical line is drawn in each
 %           column (NaN for none). With one draw per variable only the line is drawn (no band).
 if nargin < 6 || isempty(same), same = true; end
@@ -25,11 +28,14 @@ nr = numel(labels); w = 9; hgt = rowh * nr + 0.5;
 ml = 1.00 / w; mr = 0.15 / w; mt = 0.50 / hgt; mb = 0.40 / hgt; gx = 0.60 / w; gy = 0.38 / hgt;
 aw = (1 - ml - mr - gx) / 2; ah = (1 - mt - mb - (nr - 1) * gy) / nr;
 P = {A, B};
+if nargin >= 11 && ~isempty(over), O = over; else, O = {}; end
 for i = 1:nr
-    q = cell(1, 2); lim = zeros(2, 2);
+    q = cell(1, 2); qo = cell(1, 2); lim = zeros(2, 2);
     for c = 1:2
         q{c} = sl_pctile(P{c}{i}, [16 50 84 5 95]);     % rows: 68% band and median, then 90% band
-        lo = min(min(q{c}(4, :)), 0); hi = max(max(q{c}(5, :)), 0); pad = 0.06 * (hi - lo);
+        lo = min(min(q{c}(4, :)), 0); hi = max(max(q{c}(5, :)), 0);
+        if ~isempty(O) && ~isempty(O{c}{i}), qo{c} = sl_pctile(O{c}{i}, [16 50 84]); lo = min(lo, min(qo{c}(1, :))); hi = max(hi, max(qo{c}(3, :))); end
+        pad = 0.06 * (hi - lo);
         lim(c, :) = [lo - pad, hi + pad];
     end
     if same, lim = repmat([min(lim(:, 1)), max(lim(:, 2))], 2, 1); end
@@ -41,7 +47,9 @@ for i = 1:nr
         fill([h, fliplr(h)], [q{c}(3, :), fliplr(q{c}(1, :))], PALE, 'EdgeColor', 'none'); hold on;
         plot([h(1) h(end)], [0 0], '-', 'Color', [0.45 0.45 0.45], 'LineWidth', 0.6);
         if ~isnan(vline(c)), plot([vline(c) vline(c)], lim(c, :), ':', 'Color', [0.35 0.35 0.35], 'LineWidth', 1.0); end
-        plot(h, q{c}(2, :), '-', 'Color', DARK, 'LineWidth', 2.0); hold off;
+        plot(h, q{c}(2, :), '-', 'Color', DARK, 'LineWidth', 2.0);
+        if ~isempty(O) && ~isempty(O{c}{i}), plot(h, qo{c}(2, :), 'k-', 'LineWidth', 1.4); plot(h, qo{c}(1, :), 'k--', 'LineWidth', 0.8); plot(h, qo{c}(3, :), 'k--', 'LineWidth', 0.8); end
+        hold off;
         xlim([h(1) h(end)]); if lim(c, 2) > lim(c, 1), ylim(lim(c, :)); end
         set(gca, 'XTick', 0:4:h(end), 'FontName', 'Times', 'FontSize', 13, 'Box', 'off', 'TickDir', 'out', 'Layer', 'top');
         if i < nr, set(gca, 'XTickLabel', {}); end
