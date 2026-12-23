@@ -22,6 +22,9 @@
 %    regime_<definition>_news.png, regime_<definition>_surprise.png
 %                    responses in the other quarters (left) and in the group (right): median,
 %                    68% band and, lighter, 90% band
+%    regime_<definition>_news_samples.png, regime_<definition>_surprise_samples.png, in Figures/
+%                    the two samples side by side: the group in colour (median, 68% and 90%
+%                    bands) and the other quarters in black (median and, dashed, 68% band)
 %  and, printed, the responses and the posterior probability that each is larger in the other
 %  quarters than in the group.
 %
@@ -56,6 +59,7 @@ DEF = {'dl',  [1992 2 1994 4; 2002 2 2008 4; 2020 1 2021 4], 'Fiscally-led quart
        'zlb', [2008 4 2015 4; 2020 1 2021 4],                'Policy rate at the lower bound'};
 %% ---------------------------------------------------------------------------
 
+KEEP = cell(numel(SAMPLES), size(DEF, 1), 2, 2);          % sample, definition, shock, {other quarters, group}
 for sm = 1:numel(SAMPLES)
 o.SAMPLE = SAMPLES{sm};
 [d, cfg, extras, lab] = sl_setup(root, o, 0);
@@ -97,6 +101,19 @@ for k = 1:size(DEF, 1)
         A = cell(1, numel(im)); B = A;
         for i = 1:numel(im), A{i} = IR{1}(:, 1:H + 1, im(i), SHOCK(s)); B{i} = IR{2}(:, 1:H + 1, im(i), SHOCK(s)); end
         sl_figure_shocks(A, B, label, {'Other quarters', DEF{k, 3}}, out(['regime_' DEF{k, 1} '_' SNAME{s} '.png']), true, [], sl_shock_colours(SNAME{s}));
+        KEEP{sm, k, s, 1} = A; KEEP{sm, k, s, 2} = B;
     end
 end
+end
+
+%% the two samples side by side: the group in colour, the other quarters in black (median and 68% band)
+if numel(SAMPLES) == 2
+    nm = cell(1, 2); for sm = 1:2, nm{sm} = sprintf('%dQ%d-%dQ%d', SAMPLES{sm}(1, :), SAMPLES{sm}(2, :)); end
+    for k = 1:size(DEF, 1)
+        for s = 1:2
+            c = sl_shock_colours(SNAME{s});
+            sl_figure_shocks(KEEP{1, k, s, 2}, KEEP{2, k, s, 2}, label, nm, fullfile(root, 'Figures', ['regime_' DEF{k, 1} '_' SNAME{s} '_samples.png']), ...
+                true, [], c, [], [], {KEEP{1, k, s, 1}, KEEP{2, k, s, 1}});
+        end
+    end
 end
