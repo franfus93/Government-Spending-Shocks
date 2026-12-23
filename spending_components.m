@@ -19,8 +19,8 @@
 %     and the news shock (which moves neither within the quarter).
 %
 %  Output in Figures/:
-%    components_inequality.png  model 1: the response of inequality to the surprise shock (left)
-%                               and to the news shock (right), one row per measure of spending
+%    components_inequality.png  model 1: the response of inequality to the news shock (left)
+%                               and to the surprise shock (right), one row per measure of spending
 %    components_surprise.png    model 2: the federal surprise (left) and the state-and-local
 %                               surprise (right)
 %    components_news.png        the news shock in the baseline (left) and in model 2 (right)
@@ -79,8 +79,15 @@ for i = 1:nc
         e(2), e(1), e(3), median(c4(:, 5)), median(r4(:, 5)));
     if i == 1, BASE = news; end                           % the news shock of the baseline, for the last figure
 end
-C2 = sl_shock_colours(); C2 = C2([2 1], :);              % surprise (red) on the left, news (blue) on the right
-sl_figure_shocks(IS, IN, COMP(:, 2)', {'Surprise shock', 'News shock'}, out('components_inequality.png'), SAME_SCALE, [], C2);
+% news on the left and surprise on the right, as in the other figures; the same vertical axis in
+% every panel, so that the rows can be compared
+lo = 0; hi = 0;
+for i = 1:nc
+    qa = sl_pctile(IN{i}, [5 95]); qb = sl_pctile(IS{i}, [5 95]);
+    lo = min([lo, min(qa(1, :)), min(qb(1, :))]); hi = max([hi, max(qa(2, :)), max(qb(2, :))]);
+end
+pad = 0.06 * (hi - lo);
+sl_figure_shocks(IN, IS, COMP(:, 2)', {'News shock', 'Surprise shock'}, out('components_inequality.png'), SAME_SCALE, [], [], [lo - pad, hi + pad]);
 
 %% 2. Federal and state-and-local spending in the same model
 fprintf('\n2. Federal and state-and-local spending in the same model\n');
@@ -102,7 +109,7 @@ for s = 1:3
     end
     fprintf('    P(inequality falls over two years) %.2f\n', fall(P{s, end}));
 end
-sl_figure_shocks(P(1, :), P(2, :), SHOW(:, 2)', {'Federal surprise', 'State-and-local surprise'}, ...
+sl_figure_shocks(P(1, :), P(2, :), SHOW(:, 2)', {'Surprise shock, federal', 'Surprise shock, state and local'}, ...
     out('components_surprise.png'), SAME_SCALE, [], sl_shock_colours('surprise'));
 
 %% the news shock: baseline against the model with the two components

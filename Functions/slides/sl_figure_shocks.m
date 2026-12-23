@@ -1,4 +1,4 @@
-function sl_figure_shocks(A, B, labels, names, file, same, vline, colour)
+function sl_figure_shocks(A, B, labels, names, file, same, vline, colour, ylims)
 % SL_FIGURE_SHOCKS  Impulse responses to two shocks side by side: one row per variable, the
 %   first shock in the left column and the second in the right one. Median, 68% band and,
 %   lighter, 90% band.
@@ -10,6 +10,8 @@ function sl_figure_shocks(A, B, labels, names, file, same, vline, colour)
 %           so that the sizes of the two responses can be compared
 %   colour  optional, 2 x 3: the colour of the left and of the right column (default: blue for
 %           the news shock on the left, red for the surprise shock on the right; sl_shock_colours.m)
+%   ylims   optional, [low high]: the same vertical axis in every panel of the figure, for figures
+%           whose rows are to be compared (default: one axis per row)
 %   vline   optional, [left right]: horizon at which a dotted vertical line is drawn in each
 %           column (NaN for none). With one draw per variable only the line is drawn (no band).
 if nargin < 6 || isempty(same), same = true; end
@@ -28,6 +30,7 @@ for i = 1:nr
         lim(c, :) = [lo - pad, hi + pad];
     end
     if same, lim = repmat([min(lim(:, 1)), max(lim(:, 2))], 2, 1); end
+    if nargin >= 9 && ~isempty(ylims), lim = repmat(ylims(:)', 2, 1); end
     for c = 1:2
         axes('Position', [ml + (c - 1) * (aw + gx), 1 - mt - i * ah - (i - 1) * gy, aw, ah]); %#ok<LAXES>
         h = 0:size(q{c}, 2) - 1; DARK = colour(c, :); PALE = DARK + 0.66 * (1 - DARK); PALER = DARK + 0.86 * (1 - DARK);
