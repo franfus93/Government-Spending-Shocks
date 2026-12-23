@@ -15,6 +15,7 @@ every column, its definition and its source. Rerun it after updating a source fi
 | `csv/spf_mean_rfedgov_growth.csv`, `csv/spf_mean_rgdp_growth.csv` | SPF mean forecasts of federal spending growth and GDP growth | Philadelphia Fed (CSV copies of `spreadsheets/SPF_Mean_*.xlsx`) |
 | `csv/spf_mean_rfedgov_level.csv`, `csv/spf_mean_rslgov_level.csv` | SPF mean level forecasts of federal and of state and local spending, used for the forecast of total government spending | Philadelphia Fed (CSV copies of `spreadsheets/SPF_Mean_*_Level.xlsx`) |
 | `csv/greenbook_grgdp.csv` | Greenbook forecasts of GDP growth | sheet of `spreadsheets/GBweb_Row_Format.xlsx` |
+| `csv/greenbook_grgovf.csv` | Greenbook forecasts of real federal spending growth | sheet `gRGOVF` of `spreadsheets/GBweb_Row_Format.xlsx` |
 | `csv/cgks_inequality_published.csv` | published inequality series of Coibion et al. (2017), for comparison | their replication package, `CGSS17/` |
 | `cex/CGK_Expenditures.zip` | household file of Coibion et al. (2017), to 2011 | their replication package |
 | `cex/CEX_households_raw.zip` | household consumption from the raw survey files, 2006 onwards | `cex_build_households.m` |

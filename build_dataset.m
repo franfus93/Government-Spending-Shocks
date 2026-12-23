@@ -35,7 +35,10 @@
 %                         state and local spending
 %  FY, nY, FY_prev        the same for real GDP growth; FY_prev is FY of the        csv/spf_mean_rgdp_growth.csv
 %                         previous survey round
-%  FY_gb                  Greenbook forecast of GDP growth, same horizon (to 2019)  csv/greenbook_grgdp.csv
+%  FY_gb, nY_gb           Greenbook forecast of GDP growth, same horizon, and its   csv/greenbook_grgdp.csv
+%                         revision (to 2019)
+%  F_GB                   Greenbook forecast of federal spending growth over the    csv/greenbook_grgovf.csv
+%                         next four quarters (to 2019)
 %  SD, P9010, P9050,      consumption inequality built by cex_inequality.m, times 100      Tables/cex_inequality.csv
 %  P5010, GINI            (to 2025Q2): standard deviation of log consumption, 90-10, 90-50
 %                         and 50-10 gaps of log consumption, Gini of consumption.
@@ -128,8 +131,11 @@ d.F_TOTAL = get(lk, ft); d.N_TOTAL = get(lk, nt);
 [d.FY, d.nY, d.FY_prev] = sl_spf_sums(fullfile(dat, 'csv', 'spf_mean_rgdp_growth.csv'), 'DRGDP', key);
 
 % ---- Greenbook forecast of GDP growth
-[gk, gb] = sl_greenbook_gdp(fullfile(dat, 'csv', 'greenbook_grgdp.csv'));
-d.FY_gb = get(gk, gb);
+[gk, gb, gr] = sl_greenbook_gdp(fullfile(dat, 'csv', 'greenbook_grgdp.csv'));
+d.FY_gb = get(gk, gb); d.nY_gb = get(gk, gr);
+% ---- Greenbook forecast of federal spending growth: the news variable of the Fed staff
+[gk, gb] = sl_greenbook_gdp(fullfile(dat, 'csv', 'greenbook_grgovf.csv'), 'gRGOVF');
+d.F_GB = get(gk, gb);
 
 % ---- consumption inequality (cex_inequality.m): every version, under the suffix of the table
 X = sl_read_csv(fullfile(root, 'Tables', 'cex_inequality.csv'));

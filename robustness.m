@@ -25,9 +25,10 @@
 %                             Gambetti (2016), instead of the cleaned sum of the forecasts; three
 %                             further checks on why it differs are printed (no figure)
 %    robustness_inflation.png PCE inflation added to the model
+%    robustness_greenbook_news.png  news variable built from the Greenbook (Fed staff) forecasts
 %
 %  Output in Figures/. The main numbers of each check are printed.
-%  Twenty-six models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
+%  Twenty-seven models are estimated: allow some minutes (set the environment variable SLIDES_DRAWS to
 %  a smaller number of draws for a quick run).
 %
 %  Run from the repository root:  >> robustness
@@ -172,3 +173,18 @@ zp = R.news{k(3)}; zq = R.sur{k(3)}; qp = sl_pctile(zp, [16 50 84]); qq = sl_pct
 fprintf('  inflation after news:     impact %+.2f [%+.2f, %+.2f], P(falls) %.2f;  two quarters %+.2f [%+.2f, %+.2f];  two years %+.2f [%+.2f, %+.2f]\n', ...
     qp(2, 1), qp(1, 1), qp(3, 1), mean(zp(:, 1) < 0), qp(2, 3), qp(1, 3), qp(3, 3), qp(2, 9), qp(1, 9), qp(3, 9));
 fprintf('  inflation after surprise: impact %+.2f [%+.2f, %+.2f];  two years %+.2f [%+.2f, %+.2f]\n', qq(2, 1), qq(1, 1), qq(3, 1), qq(2, 9), qq(1, 9), qq(3, 9));
+
+%% 10. News variable built from the forecasts of the Federal Reserve staff (Greenbook)
+%  The same object as the main news variable, from a different set of forecasters: the Greenbook
+%  forecast of federal spending growth over the next four quarters, cleaned of the Greenbook
+%  forecast of GDP growth and its revision. The Greenbook used for a quarter is the latest one
+%  before SPF forecasters answer (sl_greenbook_gdp.m).
+fprintf('\n10. News variable: Greenbook forecasts of federal spending\n');
+v = o; v.NEWS_MEASURE = 'greenbook_spending';
+R = sl_run_var(root, v);
+k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
+sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out('robustness_greenbook_news.png'), SAME_SCALE);
+report(R);
+zi = R.news{k(5)}; zc = R.news{k(3)}; zr = R.news{k(2)}; q = sl_pctile(zi(:, 1), [5 16 50 84 95]);
+fprintf('  inequality on impact %+.2f, 68%% [%+.2f, %+.2f], 90%% [%+.2f, %+.2f];  after one quarter %+.2f;  1-year rate after two quarters %+.2f\n', ...
+    q(3), q(2), q(4), q(1), q(5), median(zi(:, 2)), median(zr(:, 3)));
