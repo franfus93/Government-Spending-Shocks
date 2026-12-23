@@ -16,7 +16,9 @@
 %    robustness_cleaning_previous.png, robustness_cleaning_greenbook.png
 %                             the news variable cleaned in two other ways
 %    robustness_cleaning_var.png   F(1,4) not cleaned, GDP growth forecast ordered before it in the VAR
-%    robustness_cleaning.png  the news shock in these three cases, side by side (the figure of the paper)
+%    robustness_cleaning.png, robustness_cleaning_surprise.png
+%                             the news and the surprise shock in these three cases, side by side (the
+%                             figures of the paper)
 %
 %    robustness_durables.png  consumption inequality measured on consumption that includes small durables
 %    robustness_sample_2008.png, robustness_sample_long.png
@@ -97,14 +99,14 @@ sl_figure_shocks(N, S, M(:, 2)', SHOCKS, out('robustness_inequality.png'), SAME_
 %% 5. Other ways of cleaning the news variable: one figure for each, and (after 5b) one figure with
 %%    the responses to the news shock in the three cases side by side
 C = {'previous', 'previous survey'; 'greenbook', 'Greenbook'};
-CLEAN = cell(1, 3);                    % responses to the news shock, for the figure with the three cases
+CLEAN = cell(1, 3); CLEANS = cell(1, 3);   % responses to the news and to the surprise shock, for the figures with the three cases
 for i = 1:size(C, 1)
     fprintf('\n5. News variable cleaned with: %s\n', C{i, 2});
     v = o; v.NEWS_MEASURE = C{i, 1};
     sl_set_seed(SEED); R = sl_run_var(root, v);
     k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
     sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out(['robustness_cleaning_' C{i, 1} '.png']), SAME_SCALE);
-    CLEAN{i} = R.news(k);
+    CLEAN{i} = R.news(k); CLEANS{i} = R.sur(k);
 end
 
 %% 5b. The outlook for economic activity controlled for within the VAR, in place of the cleaning regression
@@ -115,8 +117,11 @@ v = o; v.NEWS_MEASURE = 'raw'; v.BEFORE = {'FY'};
 sl_set_seed(SEED); R = sl_run_var(root, v);
 k = pick(R, {'FEDGOV', 'GS1', 'C_ndsv', 'GDP', 'INEQ'});
 sl_figure_shocks(R.news(k), R.sur(k), R.label(k), SHOCKS, out('robustness_cleaning_var.png'), SAME_SCALE);
-CLEAN{3} = R.news(k);
-sl_figure_columns(CLEAN, R.label(k), {'Previous survey', 'Greenbook', 'GDP forecast in the VAR'}, out('robustness_cleaning.png'), SAME_SCALE);
+CLEAN{3} = R.news(k); CLEANS{3} = R.sur(k);
+CNAMES = {'Previous survey', 'Greenbook', 'GDP forecast in the VAR'};
+sl_figure_columns(CLEAN, R.label(k), CNAMES, out('robustness_cleaning.png'), SAME_SCALE);
+red = sl_shock_colours('surprise');
+sl_figure_columns(CLEANS, R.label(k), CNAMES, out('robustness_cleaning_surprise.png'), SAME_SCALE, red(1, :));
 zc = R.news{k(3)}(:, 5); qc = sl_pctile(zc, [16 50 84]);
 fprintf('  news: consumption after four quarters %+.2f [%+.2f, %+.2f], P(lower) %.2f;  1-year rate after two quarters %+.2f;  spending after two years %+.2f\n', ...
     qc(2), qc(1), qc(3), mean(zc < 0), median(R.news{k(2)}(:, 3)), median(R.news{k(1)}(:, 9)));
