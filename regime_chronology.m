@@ -14,8 +14,8 @@
 %           2020Q1-2021Q4.
 %
 %  In both cases the other group is every other quarter of the sample. The VAR is estimated once
-%  per group on the whole sample, each quarter of the group with weight one and each other
-%  quarter with weight FLOOR, as in slides_regime.m. Prior, lags and identification as in
+%  per group, on the quarters of that group only (FLOOR = 0; with FLOOR > 0 the other quarters
+%  enter with that weight, as in slides_regime.m). Prior, lags and identification as in
 %  slides_bvar.m; the volatility of the Covid quarters is scaled as in Lenza and Primiceri (2022).
 %
 %  Output, for each definition, in Figures/ (sample of the paper) and in Figures/1981Q4-2025Q2/:
@@ -61,7 +61,9 @@ o.PRIOR = 'minnesota';
 o.TIGHTNESS = 0.5;
 o.LAGS = 4;
 o.TREND = false;
-FLOOR = 0.05;                       % weight of the quarters outside a group in the VAR of that group
+FLOOR = 0;                          % weight of the quarters outside a group in the VAR of that group: 0, each VAR is
+                                    % estimated on the quarters of its group only (a positive weight shrinks the
+                                    % estimates of a group towards those of the whole sample)
 SEED = 2028;
 % the definitions: name, first and last quarter of each period [year quarter year quarter], title
 DEF = {'dl',  [1992 2 1994 4; 2002 2 2008 4; 2020 1 2021 4], 'Fiscally-led quarters'; ...
@@ -94,7 +96,7 @@ for k = 1:size(DEF, 1)
     PR = {1 - Z, Z}; IR = cell(1, 2);
     for r = 1:2
         sl_set_seed(SEED);
-        om = FLOOR + (1 - FLOOR) * PR{r};               % weight of each quarter
+        om = max(FLOOR + (1 - FLOOR) * PR{r}, 1e-8);    % weight of each quarter (1e-8 for zero: the quarter drops out)
         opt = cfg; opt.w = w ./ sqrt(om); opt.cal = w == 1; opt.nobs = sum(om(p + 1:end));
         IR{r} = sl_minnesota_irf(y, opt);               % draws x horizons x variables x shocks
     end

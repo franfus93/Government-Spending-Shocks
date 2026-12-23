@@ -61,9 +61,23 @@ for i = 1:nr
     end
 end
 if leg
-    E = {legnames{1}, colour(1, :), '-', 2.0; legnames{2}, [0 0 0], '-', 1.4};
-    if any(colour(1, :) ~= colour(2, :)), E = [{'', colour(1, :), '-', 2.0}; {legnames{1}, colour(2, :), '-', 2.0}; E(2, :)]; end   % two colours: both lines before the first name
-    sl_legend([0.05, 0.04 / hgt, 0.90, 0.36 / hgt], E);
+    if any(colour(1, :) ~= colour(2, :))
+        % columns of different colours: a square of each colour, side by side, before the first name
+        axes('Position', [0.05, 0.04 / hgt, 0.90, 0.36 / hgt], 'Visible', 'off'); axis([0 1 0 1]); hold on;
+        sx = 0.20 / (0.90 * w); sy = 0.20 / 0.36; gap = 0.03 / (0.90 * w);            % squares of 0.2 inches
+        wt = [2 * sx + gap + 0.012 + 0.011 * numel(legnames{1}) + 0.04, 0.07 + 0.011 * numel(legnames{2})];
+        x = (1 - sum(wt)) / 2; y0 = (1 - sy) / 2;
+        for c = 1:2
+            xc = x + (c - 1) * (sx + gap); tone = colour(c, :) + 0.45 * (1 - colour(c, :));
+            fill([xc, xc + sx, xc + sx, xc], [y0, y0, y0 + sy, y0 + sy], tone, 'EdgeColor', 'none');
+        end
+        text(x + 2 * sx + gap + 0.012, 0.5, legnames{1}, 'FontName', 'Times', 'FontSize', 14, 'VerticalAlignment', 'middle');
+        x = x + wt(1); plot([x, x + 0.04], [0.5 0.5], 'k-', 'LineWidth', 1.4);
+        text(x + 0.05, 0.5, legnames{2}, 'FontName', 'Times', 'FontSize', 14, 'VerticalAlignment', 'middle');
+        hold off; set(gca, 'Visible', 'off');
+    else
+        sl_legend([0.05, 0.04 / hgt, 0.90, 0.36 / hgt], {legnames{1}, colour(1, :), '-', 2.0; legnames{2}, [0 0 0], '-', 1.4});
+    end
 end
 sl_fig_save(fig, file);
 end
