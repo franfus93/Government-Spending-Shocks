@@ -1,4 +1,4 @@
-function sl_figure_shocks(A, B, labels, names, file, same, vline, colour, ylims)
+function sl_figure_shocks(A, B, labels, names, file, same, vline, colour, ylims, rowh)
 % SL_FIGURE_SHOCKS  Impulse responses to two shocks side by side: one row per variable, the
 %   first shock in the left column and the second in the right one. Median, 68% band and,
 %   lighter, 90% band.
@@ -12,12 +12,15 @@ function sl_figure_shocks(A, B, labels, names, file, same, vline, colour, ylims)
 %           the news shock on the left, red for the surprise shock on the right; sl_shock_colours.m)
 %   ylims   optional, [low high]: the same vertical axis in every panel of the figure, for figures
 %           whose rows are to be compared (default: one axis per row)
+%   rowh    optional, height of a row in inches (default 2.05); the width is always 9 inches, so
+%           that the lettering has the same size in every figure shown at the same width
 %   vline   optional, [left right]: horizon at which a dotted vertical line is drawn in each
 %           column (NaN for none). With one draw per variable only the line is drawn (no band).
 if nargin < 6 || isempty(same), same = true; end
 if nargin < 7 || isempty(vline), vline = [NaN NaN]; end
 if nargin < 8 || isempty(colour), colour = sl_shock_colours(); end
-nr = numel(labels); w = 9; hgt = 2.05 * nr + 0.5;
+if nargin < 10 || isempty(rowh), rowh = 2.05; end
+nr = numel(labels); w = 9; hgt = rowh * nr + 0.5;
 [~, nm] = fileparts(file); fig = sl_fig_open(w, hgt, nm);
 ml = 1.00 / w; mr = 0.15 / w; mt = 0.50 / hgt; mb = 0.40 / hgt; gx = 0.60 / w; gy = 0.38 / hgt;
 aw = (1 - ml - mr - gx) / 2; ah = (1 - mt - mb - (nr - 1) * gy) / nr;
